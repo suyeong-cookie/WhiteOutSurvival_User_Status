@@ -132,6 +132,13 @@ h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgu
 .fight small{grid-column:1/-1;text-align:center;color:#a3acd6;font-size:12px}
 @media(prefers-reduced-motion:no-preference){.fbar i{animation:push .9s cubic-bezier(.2,.9,.3,1)}@keyframes push{from{width:50%}}.vs-x{animation:vs .5s cubic-bezier(.2,1.6,.4,1)}@keyframes vs{from{transform:translate(-50%,-50%) skewX(-10deg) scale(2.4);opacity:0}}}
 @media(max-width:760px){.vs-h{min-height:190px}.vs-s{padding:14px 18px}.vs-s b{font-size:22px}.vs-x{font-size:44px}.castle{width:120px!important}.fights{padding:4px 14px 16px}.vs-f{padding:12px 12px 0}.vs-f .btn{padding:0 14px}}
+
+/* 파이어 크리스탈 배지와 병사 */
+.fcb{display:inline-block!important;width:26px!important;height:27px!important;vertical-align:-7px;aspect-ratio:auto!important;filter:drop-shadow(0 1px 1px #0005)}.fcb text{fill:#fff;font:800 23px/1 Pretendard,system-ui,sans-serif;stroke:#2a0b0b;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}.tile dd .fcb{width:34px!important;height:35px!important;vertical-align:-9px}
+.sold{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.so{background:var(--tile);border-radius:12px;padding:20px 4px 12px;display:flex;flex-direction:column;align-items:center;text-align:center}.so>b{margin-top:8px;word-break:keep-all;line-height:1.25}.so>span{font-size:13px;color:var(--sub)}
+.sh{position:relative;width:84px;height:96px;--c:#8fa3bf;--d:#5c7191}.so.ace .sh{--c:#f0a552;--d:#c56a1d}.so.red .sh{--c:#e0524c;--d:#a3201f}
+.sh::before,.sh i{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}.sh::before{background:linear-gradient(#fff,#dfe8f8 70%,#8fa9d8)}.sh i{inset:5px;background:linear-gradient(var(--c),var(--d))}
+.sh .pic{position:absolute;left:5px;bottom:5px;width:74px;height:91px;background:none;border-radius:0;object-fit:contain;object-position:bottom}.sh .fcb{position:absolute;top:-8px;right:-10px;width:38px!important;height:40px!important}.sh em{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font:700 11px/18px Pretendard,system-ui;color:#fff;background:#66758f;border:1.5px solid #e8eefb;padding:0 9px;clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%)}
 </style>
 </head>
 <body>

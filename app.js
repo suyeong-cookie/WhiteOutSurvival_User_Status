@@ -10,7 +10,17 @@ function fmt(v) {
   return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1);
 }
 const when = t => t ? new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
-const furnace = n => !isNum(n) ? '–' : n >= 35 ? `${n} (FC${Math.floor((n - 30) / 5)})` : String(n);
+// 게임 속 파이어 크리스탈 배지: 1~3 갈색 테, 4~5 파란 테, 6부터 보라 꽃
+const ring = (r, deg) => [24 + r * Math.cos(deg * Math.PI / 180), 26 + r * Math.sin(deg * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
+const hex6 = r => 'M' + [0, 1, 2, 3, 4, 5].map(k => ring(r, k * 60 - 90)).join('L') + 'Z';
+const flower = (R, r) => 'M' + ring(R, -90) + [0, 1, 2, 3, 4, 5].map(k => { const d = k * 60 - 90; return `Q${ring(R * .8, d + 19)} ${ring(r, d + 30)}Q${ring(R * .8, d + 41)} ${ring(R, d + 60)}`; }).join('') + 'Z';
+const FC_ART = [
+  `<path d="${hex6(24)}" fill="#4f3a36"/><path d="${hex6(22.5)}" fill="#947a72"/><path d="${hex6(18.5)}" fill="#4a0f0c"/>`,
+  `<path d="${hex6(24)}" fill="#174a86"/><path d="${hex6(22.5)}" fill="#4aa8f0"/><path d="${hex6(20.5)}" fill="#a9e4ff"/><path d="${hex6(18.5)}" fill="#4a0f0c"/>`,
+].map(a => a + `<path d="${hex6(17.5)}" fill="#d81f12"/><path d="M24 26 ${ring(17.5, -90)}L${ring(17.5, -30)}Z" fill="#f0402a"/><path d="M24 26 ${ring(17.5, 90)}L${ring(17.5, 150)}Z" fill="#a8140d"/><path d="M11 25 21 20l3-7 4 8 9 3-9 5-3 9-5-8z" fill="#ff8a1c"/>`);
+FC_ART.push(`<path d="${hex6(25)}" fill="#4b0b6e"/><path d="${hex6(23.5)}" fill="#a31fd0"/><path d="${flower(25, 17)}" fill="#f07bf5" stroke="#7a1aa0" stroke-width="1"/><path d="${flower(21.5, 13.5)}" fill="#ffc0ff"/><path d="${flower(20, 11.5)}" fill="#5c0d14"/><path d="${flower(18.5, 10.5)}" fill="#cf2416"/><circle cx="24" cy="26" r="9" fill="#f2701c"/>`);
+const fc = n => `<svg class="fcb" viewBox="-1 0 50 52" role="img" aria-label="FC${esc(n)}"><title>FC${esc(n)}</title>${FC_ART[n >= 6 ? 2 : n >= 4 ? 1 : 0]}<text x="24" y="33.5" text-anchor="middle"${n > 9 ? ' textLength="23" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(n)}</text></svg>`;
+const furnace = n => !isNum(n) ? '–' : n >= 35 ? fc(Math.floor((n - 30) / 5)) : String(n);
 const stage = n => { n %= 10000; return n > 0 ? `${Math.ceil(n / 10)}-${(n - 1) % 10 + 1}` : '–'; };
 
 // ── 이름표 ──────────────────────────────
@@ -33,7 +43,8 @@ const KSTAT = [
   ['active_7d', '7일 활동 인원', 'bar'], ['tc_pushers_7d', '7일간 용광로 올린 인원', 'bar'], ['alliance_count', '연맹 수', 'text'], ['age_days', '왕국 나이(일)', 'text'], ['health', '건강도', 'text'],
 ];
 const KNAME = Object.fromEntries(KSTAT.map(([k, n]) => [k, n]));
-const TROOP = { infantry: '보병', lancer: '창병', marksman: '궁병' };
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const TROOP = { infantry: '방패병', lancer: '창병', marksman: '궁병' };
 const HERO = { Magnus: '마그누스', Gregory: '그레고리', Xura: '쇠라', Freya: '프레야', Blanchette: '블랑쉬', Jeronimo: '제로니모', Hector: '헥터', Reina: '레이나', Lynn: '린', Gwen: '그웬', Wayne: '웨인', Renee: '르네', Norah: '노라', Alonso: '알론소', Flint: '플린트', Mia: '미아', Molly: '몰리', Natalia: '나탈리아', Logan: '로건', Philly: '필리', Edith: '에디스', Gordon: '고든', Bradley: '브래들리' };
 const GEAR = { helmet: '투구', gloves: '장갑', armor: '갑옷', boots: '신발' };
 const FSTATE = { protected: '보호 중', vulnerable: '공격 가능', capturing: '점령 중', unoccupied: '빈 시설', locked: '잠김' };
@@ -253,7 +264,7 @@ function kPlayers(W, head) {
 }
 
 const EV = { out: '서버 이전', left: '연맹 탈퇴', new: '새로 등장', move: '연맹 이동', name: '닉네임 변경', fc: '용광로 상승' };
-const evText = e => ({ out: `[${esc(e.from)}]에서 왕국 #${esc(e.to)}(으)로 이전`, left: `[${esc(e.from)}] 명단에서 나감`, new: `[${esc(e.to)}] 명단에 새로 등장`, move: `[${esc(e.from)}]에서 [${esc(e.to)}](으)로 이동`, name: `이전 닉네임 ${esc(e.from)}`, fc: `FC${esc(e.from)}에서 FC${esc(e.to)}(으)로` })[e.t] || '';
+const evText = e => ({ out: `[${esc(e.from)}]에서 왕국 #${esc(e.to)}(으)로 이전`, left: `[${esc(e.from)}] 명단에서 나감`, new: `[${esc(e.to)}] 명단에 새로 등장`, move: `[${esc(e.from)}]에서 [${esc(e.to)}](으)로 이동`, name: `이전 닉네임 ${esc(e.from)}`, fc: `${fc(e.from)} → ${fc(e.to)}` })[e.t] || '';
 async function kChanges(W, head) {
   const [ev, h] = await Promise.all([get(`events/${W.kid}.json`), get(`phist/${W.kid}.json`)]);
   let f = '';
@@ -328,7 +339,7 @@ async function pagePlayer(kid, c, tab = '') {
   main.innerHTML = head + `<section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(p.shield_endtime * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.tracked ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
   <section class="card sec"><h2>속성</h2><dl class="tiles kv">${!m.ranks.personal_power ? tile('전투력', fmt(m.p)) : ''}${!m.ranks.kills ? tile('처치', fmt(m.k)) : ''}${attr.map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `왕국 ${kid}에서 <b>#${m.ranks[b][0]}</b>`)).join('')}</dl>${attr.length < 4 ? none(`나머지 항목은 왕국 순위 ${W.tracked ? 100 : 50}위 안에 들어야 나옵니다.`) : ''}</section>
   <section class="card sec"><h2>경기장 영웅</h2>${heroes.length ? `<div class="heroes">${heroes.map(heroCard).join('')}</div>` : none('아직 수집 전입니다. 전투력이 높은 플레이어부터 매일 자동으로 받고 있습니다.')}</section>
-  ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="troops">${troops.map(t => `<div><div class="tp">${img(t.icon, 'm', PERSON)}${t.fire_crystal_level ? `<b>${esc(t.fire_crystal_level)}</b>` : ''}</div><b>${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}${t.fire_crystal_level ? `<br>FC${esc(t.fire_crystal_level)}` : ''}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">장비 전투력 합계 <b>${fmt(m.ranks.chief_gear[1])}</b>, 왕국 ${m.ranks.chief_gear[0]}위</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">보석 전투력 합계 <b>${fmt(m.ranks.chief_charm[1])}</b>, 왕국 ${m.ranks.chief_charm[0]}위</p>` : '') : `<div class="troops">${(cg.items || []).map(x => `<div title="${esc(x.name)}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
+  ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="sold">${troops.map(t => `<div class="so ${t.tier >= 11 ? 'red' : t.tier >= 10 ? 'ace' : ''}"><div class="sh"><i></i>${img(t.icon, '', PERSON)}${t.fire_crystal_level ? fc(t.fire_crystal_level) : ''}<em>${ROMAN[t.tier] || esc(t.tier)}</em></div><b>${t.tier === 11 ? '헬리오스 ' : t.tier === 10 ? '에이스 ' : ''}${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">장비 전투력 합계 <b>${fmt(m.ranks.chief_gear[1])}</b>, 왕국 ${m.ranks.chief_gear[0]}위</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">보석 전투력 합계 <b>${fmt(m.ranks.chief_charm[1])}</b>, 왕국 ${m.ranks.chief_charm[0]}위</p>` : '') : `<div class="troops">${(cg.items || []).map(x => `<div title="${esc(x.name)}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
   ${['furnace', ...STAGE].some(b => m.ranks[b]) ? `<section class="card sec"><h2>왕국 랭킹</h2><dl class="tiles kv">${['furnace', ...STAGE].filter(b => m.ranks[b]).map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `<b>#${m.ranks[b][0]}</b>`)).join('')}</dl></section>` : ''}`;
 }
 
