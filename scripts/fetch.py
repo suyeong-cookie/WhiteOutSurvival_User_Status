@@ -23,7 +23,7 @@ KEY = os.environ.get("WOS_KEY", "").strip()
 TOP_PLAYERS = max(0, min(50, int(os.environ.get("TOP_PLAYERS") or 10)))
 
 DAILY_RESERVE = 50         # 이만큼은 남겨 두고 멈춘다
-BULK_RESERVE = 150         # 대량 수집은 이만큼 남기고 멈춘다 (나머지 시간 갱신용)
+HOURLY_CALLS = 50          # 매시간 전체 왕국 목록(43회)과 추적 왕국을 갱신하는 데 드는 호출
 PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
 ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
@@ -484,11 +484,16 @@ def fetch_members(kid, tags):
     write_json(path, k)
 
 
+def bulk_reserve():
+    """오늘 남은 시간 동안 매시간 갱신할 몫은 남겨 둔다."""
+    return 100 + HOURLY_CALLS * (23 - datetime.now(timezone.utc).hour)
+
+
 def fetch_bulk(tracked):
     """하루 한도를 중요한 순서로 쓴다.
     1) 상위 왕국 순위  2) 첫 화면 왕국 명단  3) 추적 왕국 전원  4) 첫 화면 왕국 영웅
     5) 나머지 왕국을 전투력 순서대로"""
-    budget = min(RUN_CALLS, max(0, (quota["day"] or 0) - BULK_RESERVE))
+    budget = min(RUN_CALLS, max(0, (quota["day"] or 0) - bulk_reserve()))
     print(f"  대량 수집에 {budget}회 사용")
     ts_path, kt_path = DATA / "detail_ts.json", DATA / "k50_ts.json"
     ts, kt = read_json(ts_path, {}), read_json(kt_path, {})
@@ -574,10 +579,10 @@ def fetch_bulk(tracked):
 
 
 def fetch_summary():
-    """전체 서버 목록 (하루 1번)."""
+    """전체 서버 목록 (매시간)."""
     path = DATA / "summary.json"
     old = read_json(path, {})
-    if is_recent(old) or (quota["day"] is not None and quota["day"] < COMFORT):
+    if time.time() - old.get("ts", 0) < 50 * 60 or (quota["day"] or 0) < DAILY_RESERVE + HOURLY_CALLS:
         return
     size, found, page = 96, {}, 1
     while page <= 400:
@@ -830,7 +835,7 @@ def main():
     print(f"끝. 오늘 남은 호출 {quota['day']}회")
     # 충분히 일했고 한도도 남았으면 바로 이어서 한 번 더 돌린다 (헛도는 반복은 막는다)
     spent, left = (begin or 0) - (quota["day"] or 0), quota["day"] or 0
-    if os.environ.get("GITHUB_OUTPUT") and spent >= 200 and left >= BULK_RESERVE + 150:
+    if os.environ.get("GITHUB_OUTPUT") and spent >= 200 and left >= bulk_reserve() + 150:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write("more=1\n")
     if ok == 0:
