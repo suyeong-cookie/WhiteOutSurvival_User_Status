@@ -119,21 +119,30 @@ const li = (W, m, i, val) => `<a class="li" href="#/p/${W.kid}/${m.c}"><span cla
 const none = t => `<p class="sub">${t}</p>`;
 const tabs = (items, cur) => `<nav class="tabs">${items.map(([h, n]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 
-function duel(rows, la, lb) {
+// 서버전 대결 화면. rows: [이름, 왼쪽, 오른쪽, 종류, 표시] 또는 '소제목'
+const CASTLE = `<svg class="castle" viewBox="0 0 160 130" aria-hidden="true"><ellipse cx="80" cy="108" rx="70" ry="18" fill="#0006"/><path d="M8 88 80 56l72 32-72 34z" fill="#4a4658"/><path d="M8 88v10l72 32 72-32V88l-72 34z" fill="#2b2936"/><path d="M30 86 80 64l50 22-50 24z" fill="#7a2b22"/><path d="M38 86 80 68l42 18-42 20z" fill="#ff7a2d" opacity=".55"/><g fill="#5c566c"><path d="M10 92V66h16v30zM134 96V66h16v26zM70 124V98h20v26z"/></g><g fill="#3c3848"><path d="M8 66h20l-4-8H12zM132 66h20l-4-8h-12zM67 98h26l-5-9H72z"/></g><path d="M48 92V58l32-14 32 14v34l-32 14z" fill="#6f5446"/><path d="M80 44v62l32-14V58z" fill="#54402f"/><path d="M56 60V40l24-11 24 11v20L80 70z" fill="#8b6b55"/><path d="M80 29v41l24-10V40z" fill="#6b5040"/><g fill="#ffc24a"><path d="M62 72h7v13h-7zM91 72h7v13h-7zM65 47h6v10h-6zM89 47h6v10h-6zM76 112h8v10h-8z"/></g><path d="M80 2c9 10 15 14 12 24-2 6-7 8-12 8s-10-2-12-8c-3-9 6-11 5-19 4 2 5 5 5 9 3-3 4-8 2-14z" fill="#ff8a1f"/><path d="M80 15c5 5 7 8 6 12-1 4-3 5-6 5s-5-1-6-5c0-4 4-6 6-12z" fill="#ffe27a"/><path d="M8 58h20l-10-5zM132 58h20l-10-5zM52 41l28-13 28 13-28 11z" fill="#eaf4ff" opacity=".85"/></svg>`;
+const CROWN = '<svg class="crown" viewBox="0 0 24 18" aria-label="우세"><path d="M2 16 0 4l7 5 5-9 5 9 7-5-2 12z" fill="currentColor"/></svg>';
+const side = (pic, kind, name, sub, href) => `<a class="vs-s" href="${href}">${pic}<small>${kind}</small><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</a>`;
+function duel(rows, la, lb, left = '', right = '', form = '') {
   let w = [0, 0, 0], h = '';
-  for (const [name, a, b, kind, show = fmt] of rows) {
+  for (const r of rows) {
+    if (typeof r === 'string') { h += `<h3>${r}</h3>`; continue; }
+    const [name, a, b, kind, show = fmt] = r;
     if (a == null && b == null) continue;
     let win = 0, diff = '';
-    if (isNum(a) && isNum(b) && kind === 'bar' && a !== b) {
+    const both = isNum(a) && isNum(b) && kind === 'bar';
+    if (both && a !== b) {
       win = a > b ? 1 : 2; w[win]++;
       const lo = Math.min(a, b), hi = Math.max(a, b);
-      if (lo > 0) diff = hi / lo >= 2 ? `${(hi / lo).toFixed(1)}배` : `${((hi / lo - 1) * 100).toFixed(1)}%`;
+      if (lo > 0) diff = hi / lo >= 2 ? `${(hi / lo).toFixed(1)}배 차이` : `${((hi / lo - 1) * 100).toFixed(1)}% 차이`;
     }
-    const mx = Math.max(a || 0, b || 0), bar = (s, v) => `<div class="bar ${s}">${kind === 'bar' && isNum(v) && v > 0 ? `<i style="width:${v / mx * 100}%"></i>` : ''}</div>`;
-    h += `<div class="duel"><div class="va${win === 1 ? ' win' : ''}">${show(a)}</div>${bar('a', a)}<div class="l">${name}${diff ? `<small>${diff} 차이</small>` : ''}</div>${bar('b', b)}<div class="vb${win === 2 ? ' win' : ''}">${show(b)}</div></div>`;
+    const p = both && a >= 0 && b >= 0 && a + b > 0 ? Math.min(96, Math.max(4, a / (a + b) * 100)) : null;
+    const exact = v => isNum(v) ? v.toLocaleString() : '–';
+    h += `<div class="fight" title="${esc(exact(a))} / ${esc(exact(b))}"><span class="fa${win === 1 ? ' win' : ''}">${win === 1 ? CROWN : ''}${show(a)}</span><span class="fn">${name}</span><span class="fb${win === 2 ? ' win' : ''}">${show(b)}${win === 2 ? CROWN : ''}</span>${p != null ? `<div class="fbar"><i style="width:${p.toFixed(1)}%"></i></div>${diff ? `<small>${diff}</small>` : ''}` : ''}</div>`;
   }
-  const t = w[1] + w[2], v = !t ? '' : w[1] === w[2] ? '앞서는 항목 수가 같습니다.' : `${t}개 항목 중 ${Math.max(w[1], w[2])}개에서 ${esc(w[1] > w[2] ? la : lb)} 우세`;
-  return `<p class="verdict">${v}</p>${h}`;
+  const t = w[1] + w[2], lead = w[1] === w[2] ? '' : w[1] > w[2] ? la : lb;
+  const score = t ? `<p class="score"><b class="${w[1] > w[2] ? 'up' : ''}">${w[1]}</b><span>${lead ? `${esc(lead)} 우세` : '막상막하'}</span><b class="${w[2] > w[1] ? 'up' : ''}">${w[2]}</b></p>` : '';
+  return `<div class="arena">${left ? `<div class="vs-h">${left}<span class="vs-x" aria-label="대">VS</span>${right}</div>` : ''}${form}${score}<div class="fights">${h}</div></div>`;
 }
 
 function chart(el, series) {
@@ -261,7 +270,7 @@ async function kSvs(W, head) {
   const seasons = Object.entries(book || {}).sort((x, y) => y[0] - x[0]);
   const season = ([n, s]) => {
     const sc = s.scores, opp = sc?.opponent ?? s.match?.opponent?.kid, rows = (s.players?.rows || []);
-    return `<section class="card"><h2>SvS 시즌 ${esc(n)}: #${W.kid} 대 #${esc(opp ?? '부전승')}</h2>${sc ? duel([['합계', sc.score, sc.opponent_score, 'bar'], ...(sc.days || []).map(d => [`준비 ${esc(d.day)}일차`, d.state_score, d.opponent_score, 'bar'])], '#' + W.kid, '#' + opp) : ''}${opp ? `<div class="acts" style="margin-top:12px"><a class="btn" href="#/vs/${W.kid}/${esc(opp)}">두 왕국 전력 비교</a></div>` : ''}${rows.length ? `<h3>개인 점수</h3>${rows.slice(0, 50).map(r => `<div class="li"><span class="no">${esc(r.rank)}</span>${face(W.by[r.chief_id]?.v || r.avatar_url)}<span class="nm"><b>${esc(r.nick_name)}</b><small>[${esc(r.alliance_abbr)}] 왕국 #${esc(r.kid)}</small></span><span class="val">${fmt(r.score)}</span></div>`).join('')}` : ''}</section>`;
+    return `<section class="card"><h2>SvS 시즌 ${esc(n)}: #${W.kid} 대 #${esc(opp ?? '부전승')}</h2>${sc ? duel([['합계', sc.score, sc.opponent_score, 'bar'], ...(sc.days || []).map(d => [`준비 ${esc(d.day)}일차`, d.state_score, d.opponent_score, 'bar'])], '#' + W.kid, '#' + opp, side(CASTLE, '왕국', '#' + W.kid, '', '#/k/' + W.kid), side(CASTLE, '왕국', '#' + esc(opp), '', '#/k/' + esc(opp))) : ''}${opp ? `<div class="acts" style="margin-top:12px"><a class="btn" href="#/vs/${W.kid}/${esc(opp)}">두 왕국 전력 비교</a></div>` : ''}${rows.length ? `<h3>개인 점수</h3>${rows.slice(0, 50).map(r => `<div class="li"><span class="no">${esc(r.rank)}</span>${face(W.by[r.chief_id]?.v || r.avatar_url)}<span class="nm"><b>${esc(r.nick_name)}</b><small>[${esc(r.alliance_abbr)}] 왕국 #${esc(r.kid)}</small></span><span class="val">${fmt(r.score)}</span></div>`).join('')}` : ''}</section>`;
   };
   main.innerHTML = head + `<div class="acts">${out('state/' + W.kid, 'SvS·성 전투 기록')}</div>${seasons.map(season).join('')}<section class="card"><form class="bar-f" id="opf" style="margin:0"><input id="op" inputmode="numeric" placeholder="상대 왕국 번호" aria-label="상대 왕국 번호"><button class="btn">상대 왕국과 비교</button></form></section><div class="two"><section class="card"><div class="row"><h2>전투 기록 (처치 증가)</h2><select id="sp2" aria-label="기간">${opts({ 2: '최근 1일', 4: '최근 3일', 8: '최근 7일', 31: '최근 30일' }, 2)}</select></div><div id="kl"></div></section><section class="card"><div class="row"><h2>왕국 처치 추이</h2></div><div id="ch"></div></section></div>`;
   $('#opf').onsubmit = e => { e.preventDefault(); const k = $('#op').value.replace(/\D/g, ''); if (k) location.hash = `#/vs/${W.kid}/${k}`; };
@@ -286,8 +295,8 @@ function pageAlliance(W, aid) {
   };
   if ($('#vs')) $('#vs').onchange = e => {
     const b = W.al[e.target.value]; if (!b) { $('#vr').innerHTML = ''; return; }
-    const f = (n, g) => [n, g(a), g(b), 'bar'];
-    $('#vr').innerHTML = `<section class="card"><h2>[${esc(a.abbr)}] 대 [${esc(b.abbr)}]</h2>${duel([f('연맹 전투력', x => x.power), f('멤버', x => x.members.length), f('평균 전투력', x => avg(x.members, 'p')), f('상위 10명 전투력', x => sum(x.members.slice(0, 10), 'p')), f('처치 합계', x => sum(x.members, 'k')), f('FC8 이상 인원', x => x.members.filter(m => m.f >= 70).length), f('보유 시설', x => W.fs.filter(q => q.owner?.aid === x.aid).length)], `[${a.abbr}]`, `[${b.abbr}]`)}</section>`;
+    const f = (n, g) => [n, g(a), g(b), 'bar'], al = x => side(flag(x.flag, 'xl'), '연맹', `[${esc(x.abbr)}]`, esc(x.name), `#/k/${W.kid}/a/${x.aid}`);
+    $('#vr').innerHTML = `<div style="margin-bottom:16px">${duel([f('연맹 전투력', x => x.power), f('멤버', x => x.members.length), f('평균 전투력', x => avg(x.members, 'p')), f('상위 10명 전투력', x => sum(x.members.slice(0, 10), 'p')), f('처치 합계', x => sum(x.members, 'k')), f('FC8 이상 인원', x => x.members.filter(m => m.f >= 70).length), f('보유 시설', x => W.fs.filter(q => q.owner?.aid === x.aid).length)], `[${a.abbr}]`, `[${b.abbr}]`, al(a), al(b))}</div>`;
   };
 }
 const sum = (a, k) => a.reduce((s, m) => s + (m[k] || 0), 0), avg = (a, k) => a.length ? Math.round(sum(a, k) / a.length) : 0;
@@ -327,18 +336,19 @@ async function pagePlayer(kid, c, tab = '') {
 async function pageVs(x, y) {
   const [K, index] = await Promise.all([kingdoms(), get('index.json')]);
   x ||= index?.servers[0]?.kid || K.list[0].kid; y ||= K.list.find(k => k.kid !== x).kid;
-  main.innerHTML = `<section class="hero"><h1>왕국 비교</h1></section><section class="card"><form class="pick"><label><i class="key ka"></i><input id="x" inputmode="numeric" value="${esc(x)}" aria-label="왼쪽 왕국"></label><button class="btn">비교</button><label><i class="key kb"></i><input id="y" inputmode="numeric" value="${esc(y)}" aria-label="오른쪽 왕국"></label></form><div id="vr"></div></section>`;
-  $('.pick').onsubmit = e => { e.preventDefault(); location.hash = `#/vs/${$('#x').value.replace(/\D/g, '')}/${$('#y').value.replace(/\D/g, '')}`; };
-  const a = K.by[x], b = K.by[y];
-  $('#vr').innerHTML = a && b ? duel(KSTAT.map(([k, n, t]) => [n, a[k], b[k], t]), '#' + x, '#' + y) + `<div class="acts"><a class="btn" href="#/k/${a.kid}">#${a.kid} 보기</a><a class="btn" href="#/k/${b.kid}">#${b.kid} 보기</a></div>` : none('없는 왕국 번호입니다.');
+  const a = K.by[x], b = K.by[y], G = { power: '전투력', hero_total: '영웅과 장비', troop_power: '병력과 육성', player_count: '왕국 상태' };
+  const form = `<form class="vs-f"><input id="x" inputmode="numeric" value="${esc(x)}" aria-label="왼쪽 왕국 번호"><button class="btn">대결!</button><input id="y" inputmode="numeric" value="${esc(y)}" aria-label="오른쪽 왕국 번호"></form>`;
+  const s = (k, n) => side(CASTLE, '왕국', '#' + esc(n), k ? `총전투력 ${k.rank.toLocaleString()}위` : '없는 왕국', '#/k/' + esc(n));
+  main.innerHTML = `<section class="hero"><h1>왕국 대결</h1><p>왕국 번호를 바꿔 어느 쪽이 강한지 확인해 보세요.</p></section>` + duel(a && b ? KSTAT.flatMap(([k, n, t]) => [...(G[k] ? [G[k]] : []), [n, a[k], b[k], t]]) : [], '#' + x, '#' + y, s(a, x), s(b, y), form);
+  $('.vs-f').onsubmit = e => { e.preventDefault(); location.hash = `#/vs/${$('#x').value.replace(/\D/g, '')}/${$('#y').value.replace(/\D/g, '')}`; };
 }
 async function pageVsp(A, B) {
   const load = async s => { const [k, c] = (s || '').split('-'); if (!c) return null; const W = await world(k); return W.by[c] ? { W, m: W.by[c] } : null; };
   const a = await load(A); if (!a) { main.innerHTML = none('플레이어를 찾지 못했습니다.'); return; }
-  const b = await load(B), who = o => `<a class="li" href="#/p/${o.W.kid}/${o.m.c}"><span></span>${face(o.m.v, 'm')}<span class="nm"><b>${esc(o.m.n)}</b><small>${tagOf(o.W, o.m)} 왕국 #${o.W.kid}</small></span></a>`;
+  const b = await load(B), who = o => side(face(o.m.v, 'xl'), `${tagOf(o.W, o.m)} 왕국 #${o.W.kid}`, esc(o.m.n), '', `#/p/${o.W.kid}/${o.m.c}`);
   const gear = m => m.w ? (m.w.heroes || []).flatMap(h => h.gear || []).reduce((s, g) => s + (g.enhancement_level || 0), 0) : null, ex = m => m.w ? (m.w.heroes || []).reduce((s, h) => s + (h.exclusive_gear_level || 0), 0) : null;
   const f = (n, g, show) => [n, g(a.m), g(b.m), 'bar', show];
-  main.innerHTML = `<section class="hero"><h1>플레이어 비교</h1></section><section class="card"><div class="two" style="margin:0">${who(a)}${b ? who(b) : '<div></div>'}</div>${b ? duel([f('전투력', m => m.p), f('처치', m => m.k), f('용광로', m => m.f, furnace), ...Object.keys(BOARD).filter(k => !['personal_power', 'kills', 'furnace'].includes(k) && (a.m.ranks[k] || b.m.ranks[k])).map(k => f(BOARD[k], m => m.ranks[k]?.[1], v => v == null ? '순위 밖' : score(k, v))), f('영웅 장비 강화 합계', gear), f('전용 장비 레벨 합계', ex)], a.m.n, b.m.n) : ''}</section><section class="card"><h2>${b ? '상대 바꾸기' : '비교할 상대 고르기'}</h2><div class="bar-f"><input id="q" type="search" placeholder="왕국 #${a.W.kid}의 닉네임 또는 영주 ID" aria-label="상대 검색"></div><div id="res"></div></section>`;
+  main.innerHTML = `<section class="hero"><h1>플레이어 비교</h1></section>${b ? duel([f('전투력', m => m.p), f('처치', m => m.k), f('용광로', m => m.f, furnace), ...Object.keys(BOARD).filter(k => !['personal_power', 'kills', 'furnace'].includes(k) && (a.m.ranks[k] || b.m.ranks[k])).map(k => f(BOARD[k], m => m.ranks[k]?.[1], v => v == null ? '순위 밖' : score(k, v))), f('영웅 장비 강화 합계', gear), f('전용 장비 레벨 합계', ex)], a.m.n, b.m.n, who(a), who(b)) : `<section class="card">${face(a.m.v, 'm')} <b>${esc(a.m.n)}</b></section>`}<section class="card" style="margin-top:16px"><h2>${b ? '상대 바꾸기' : '비교할 상대 고르기'}</h2><div class="bar-f"><input id="q" type="search" placeholder="왕국 #${a.W.kid}의 닉네임 또는 영주 ID" aria-label="상대 검색"></div><div id="res"></div></section>`;
   const draw = q => $('#res').innerHTML = a.W.members.filter(m => m !== a.m && `${m.n} ${m.c}`.toLowerCase().includes(q)).slice(0, 12).map((m, i) => li(a.W, m, i + 1, fmt(m.p)).replace(`#/p/${a.W.kid}/${m.c}`, `#/vsp/${A}/${a.W.kid}-${m.c}`)).join('');
   $('#q').oninput = e => draw(e.target.value.trim().toLowerCase()); draw('');
 }
