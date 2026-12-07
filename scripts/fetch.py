@@ -207,6 +207,12 @@ def save_history(kid, state):
     write_json(path, rows[-400:])
 
 
+def fetch_facilities(kid):
+    rows = call(f"/states/{kid}/facilities").get("facilities")
+    if rows:
+        write_json(DATA / "facilities" / f"{kid}.json", {"fetched_at": now_iso(), "facilities": rows})
+
+
 def fetch_players(kid, boards):
     path = DATA / "players" / f"{kid}.json"
     old = read_json(path, {})
@@ -214,10 +220,9 @@ def fetch_players(kid, boards):
     # 영웅 정보가 빈 사람이 있으면 다음 회차에 다시 받는다 (하루 3번까지)
     missing = any(not p.get("heroes") for p in old.get("players", []))
     tries = old.get("tries", 1) if recent else 0
-    if recent and (not missing or tries >= 3):
-        return
     ids = [str(r["chief_id"]) for r in boards.get("personal_power", []) if r.get("chief_id")][:TOP_PLAYERS]
-    if not ids:
+    short = len(old.get("players", [])) < len(ids) * 0.8
+    if not ids or (recent and (not (missing or short) or tries >= 3)):
         return
     resp = call(f"/players?ids={','.join(ids)}&include=base,heroes,chief_gear,troops&wait=60", cost=len(ids))
     players = resp.get("players")
@@ -262,6 +267,13 @@ def main():
                 raise
             except Exception as e:
                 print(f"::warning::{s['kid']} 실패: {e}")
+        for kid, r in results.items():
+            try:
+                fetch_facilities(kid)
+            except OutOfQuota:
+                raise
+            except Exception as e:
+                print(f"::warning::{kid} 시설 실패: {e}")
         if TOP_PLAYERS:
             for kid, r in results.items():
                 try:

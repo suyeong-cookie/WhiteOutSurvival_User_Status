@@ -42,7 +42,7 @@ jobs:
         run: python3 scripts/fetch.py
         env:
           WOS_KEY: ${{ secrets.WOS_KEY }}
-          TOP_PLAYERS: "10" # 서버마다 상세 조회할 상위 인원 (하루 1번, 1명 = 호출 1회)
+          TOP_PLAYERS: "30" # 서버마다 상세 조회할 상위 인원 (하루 1번, 1명 = 호출 1회)
 
       - name: 데이터 저장
         env:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>화이트아웃 서버 비교</title>
+<title>화이트아웃 서버 현황</title>
 <meta name="description" content="화이트아웃 서바이벌 서버의 전투력, 영웅, 장비를 나란히 비교합니다.">
 <style>
 :root{color-scheme:light;--bg:#eef2f6;--card:#fff;--ink:#17212b;--sub:#566472;--line:#dbe2e9;--a:#257de0;--b:#f47230;--hover:#f4f7fa}
@@ -71,19 +71,68 @@ footer{color:var(--sub);font-size:13px}footer a{color:inherit}
  .duel{grid-template-columns:72px 1fr 1fr 72px;gap:2px 6px}.duel .l{grid-column:1/-1;grid-row:1}.duel .l small{display:inline;margin-left:6px}
  .pick{gap:8px}.pick select{padding:8px 4px;font-size:14px}.btn{padding:8px}.va,.vb{font-size:13px}.pd{padding-left:4px}
 }
+
+/* 게임풍 화면 */
+:root{--ice:#dcecf9;--none:#8592a0}
+@media(prefers-color-scheme:dark){:root{--ice:#1d2b3a;--none:#75828f}}
+.top{background:#0f2942;color:#fff;overflow:hidden;position:relative}
+.top .wrap{padding-bottom:0;position:relative}
+.top .sub,.top nav button{color:#b4cbe0}
+.top nav{border:0;margin:0;overflow-x:auto}.top nav button{white-space:nowrap}
+.top nav button[aria-selected=true]{color:#fff;border-color:#8fd0ff}
+.top select{background:#1b3c5c;border-color:#3a5f82;color:#fff;font-weight:700}
+.top header select{margin-left:auto}
+.peaks{position:absolute;inset:auto 0 0 0;width:100%;height:120px;pointer-events:none}
+.hero{padding:20px 0 26px;display:flex;flex-wrap:wrap;gap:18px 48px;align-items:flex-end}
+.hero h2{font-size:56px;line-height:1;margin:0;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hero p{margin:6px 0 0;color:#b4cbe0;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 32px;margin:0}
+.stats dt{font-size:13px;color:#b4cbe0}.stats dd{margin:0;font-size:22px;font-weight:700}
+.body{padding-top:16px}
+.av{width:40px;height:40px;border-radius:10px;object-fit:cover;background:var(--ice);flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--sub);overflow:hidden}
+.av.s{width:28px;height:28px;border-radius:7px;font-size:12px}.av.l{width:76px;height:76px;border-radius:16px;font-size:26px}
+.li{display:grid;grid-template-columns:26px auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left}
+button.li,button.pc{cursor:pointer}button.li:hover{background:var(--hover)}
+.li b,.pc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.li>span:first-child{text-align:center;color:var(--sub);font-weight:700}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}.two>*{min-width:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:none;font:inherit;color:inherit;text-align:left}
+.pc:hover{background:var(--hover)}.pc .av{width:56px;height:56px;border-radius:13px}
+.pc small,.li small{color:var(--sub);font-size:13px;display:block}
+dialog{border:0;border-radius:16px;padding:22px;background:var(--card);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:90vh}
+dialog::backdrop{background:#0a1a2bb0}
+.ph{display:flex;gap:16px;align-items:center}.ph>div{min-width:0;flex:1}.ph h2{font-size:20px;overflow-wrap:anywhere}.ph .btn{align-self:flex-start}
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.hc{background:var(--bg);border-radius:12px;padding:12px;font-size:13px}.hc .ph{gap:10px;margin-bottom:8px}
+.hc ul{margin:0;padding:0;list-style:none;color:var(--sub)}.hc li{display:flex;justify-content:space-between;gap:8px}.hc li b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px 18px}.chips span{display:flex;gap:8px;align-items:center}
+.mapbox{position:relative;border-radius:12px;overflow:hidden;background:var(--ice)}
+.mapbox svg{aspect-ratio:1;cursor:grab;user-select:none}
+.mapbox svg [data-i]{cursor:pointer}
+.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}.zoom .btn{background:var(--card);width:40px;height:40px;padding:0;font-size:18px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:20px;align-items:start}
+.info{background:var(--bg);border-radius:12px;padding:14px;margin-bottom:14px;min-height:76px}
+.row label{display:flex;gap:6px;align-items:center}.ctl{display:flex;flex-wrap:wrap;gap:8px 18px}
+.dia{width:11px;height:11px;transform:rotate(45deg);display:inline-block;flex:none;margin:0 3px}
+@media(max-width:760px){.two,.mapgrid{grid-template-columns:minmax(0,1fr)}.hero h2{font-size:44px}.stats dd{font-size:19px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><h1>화이트아웃 서버 비교</h1><p class="sub" id="updated"></p></header>
+<div class="top"><svg class="peaks" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#163652" d="M0 120V80L130 28 250 84 400 12 560 92 700 40 850 88 1010 18 1200 78V120Z"/><path fill="#1c4162" d="M0 120V104L180 62 330 108 520 56 690 112 900 60 1060 106 1200 70V120Z"/></svg>
+<div class="wrap"><header><h1>화이트아웃 서버 현황</h1><p class="sub" id="updated"></p><select id="srv" aria-label="서버 선택" hidden></select></header>
 <nav role="tablist" aria-label="화면">
+ <button role="tab" data-tab="home">서버 홈</button>
+ <button role="tab" data-tab="map">지도</button>
+ <button role="tab" data-tab="players">플레이어</button>
  <button role="tab" data-tab="compare">1:1 비교</button>
  <button role="tab" data-tab="list">전체 서버</button>
- <button role="tab" data-tab="players">상위 플레이어</button>
-</nav>
+</nav><div id="hero"></div></div></div>
+<div class="wrap body">
 <main id="main"><p class="sub">불러오는 중…</p></main>
-<footer>데이터 출처: <a href="https://whiteoutstats.com" rel="noopener">whiteoutstats.com</a>. 1시간마다 갱신하며 실제 게임과 차이가 날 수 있습니다.</footer>
+<footer>데이터 출처: <a href="https://whiteoutstats.com" rel="noopener">whiteoutstats.com</a>. 1시간마다 갱신하며 실제 게임과 차이가 날 수 있습니다. 공식 사이트가 아닌 팬 페이지이며, 게임 이미지의 권리는 Century Games에 있습니다.</footer>
 </div>
+<dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -188,19 +237,103 @@ async function list(){
 
 const arr=(v,...ks)=>Array.isArray(v)?v:v&&typeof v==='object'?(ks.map(k=>v[k]).find(Array.isArray)||[]):[];
 const furnace=n=>!isNum(n)?'–':n>=35?'FC'+Math.floor((n-30)/5):Math.min(n,30);
-function player(w,i){
-  const p=w.player||w,al=p.alliance,heroes=arr(w.heroes,'heroes','items'),cg=w.chief_gear||{},items=arr(cg,'items'),troops=arr(w.troops,'troops','items');
-  const tr=troops.map(t=>`${TROOP[t.type]||esc(t.type)} T${esc(t.tier)}${t.fire_crystal_level?` FC${esc(t.fire_crystal_level)}`:''}`).join(', ');
-  const gear=g=>`${esc(g.name||g.slot)} +${esc(g.enhancement_level??0)}${g.refine_level?` (숙련 ${esc(g.refine_level)})`:''}`;
-  return `<details${i?'':' open'}><summary><span>${i+1}</span><b>${al?.abbr?`[${esc(al.abbr)}] `:''}${esc(p.nick_name)} <small>용광로 ${furnace(p.furnace_level)}</small></b><span class="num">${fmt(p.power)}</span></summary><div class="pd">
-  <h3>병력</h3>${tr||'<span class="sub">정보 없음</span>'}
-  <h3>아레나 방어 영웅</h3>${heroes.length?`<div class="scroll"><table><thead><tr><th class="t">영웅</th><th>레벨</th><th>별</th><th>전용무기</th><th class="t">장비</th></tr></thead><tbody>${heroes.map(h=>`<tr><td class="t"><b>${esc(h.name)}</b></td><td>${esc(h.level??'–')}</td><td>${esc(h.star_label??h.stars??h.star??'–')}</td><td>${h.exclusive_gear_level?'Lv.'+esc(h.exclusive_gear_level):'–'}</td><td class="t" style="max-width:none;white-space:normal;min-width:240px">${arr(h.gear).map(gear).join(', ')||'–'}</td></tr>`).join('')}</tbody></table></div>`:'<span class="sub">정보 없음</span>'}
-  <h3>치프 장비</h3>${cg.hidden?'<span class="sub">본인이 비공개로 설정했습니다.</span>':items.length?`<div class="scroll"><table><tbody>${items.map(x=>`<tr><td class="t">${esc(x.name||x.slot)}</td><td class="t">${esc(x.quality??'')}${x.tier?' T'+esc(x.tier):''}${x.star?' ★'+esc(x.star):''}</td><td>${fmt(x.score)}</td></tr>`).join('')}</tbody></table></div>`:'<span class="sub">정보 없음</span>'}</div></details>`;
+
+const url=u=>!u?'':u.startsWith('/')?'https://whiteoutstats.com'+u:u.startsWith('https://')?u:'';
+const ini=s=>esc([...String(s||'?').trim()][0]||'?');
+const av=(u,name,c='')=>url(u)?`<img class="av ${c}" src="${esc(url(u))}" alt="" data-n="${ini(name)}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="av ${c}" aria-hidden="true">${ini(name)}</span>`;
+// 사진이 안 뜨면 이름 첫 글자로 대신한다
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.classList.contains('av')){const s=document.createElement('span');s.className=i.className;s.textContent=i.dataset.n;i.replaceWith(s)}else if(i.tagName==='image')i.remove()},true);
+const P=w=>w.player||w;
+const troopText=w=>arr(w.troops,'troops').map(t=>`${TROOP[t.type]||esc(t.type)} T${esc(t.tier)}${t.fire_crystal_level?` FC${esc(t.fire_crystal_level)}`:''}`);
+
+// 사진·깃발 찾기용 정보 모으기
+async function extras(kid){
+  const[p,f]=await Promise.all([get(`players/${kid}.json`),get(`facilities/${kid}.json`)]);
+  const ps=p?.players||[],fs=f?.facilities||[],al={},by={};
+  for(const x of fs)if(x.owner?.aid)al[x.owner.aid]={...x.owner};
+  for(const w of ps){const q=P(w);by[w.chief_id??q.chief_id]=w;if(q.alliance?.aid)al[q.alliance.aid]={...al[q.alliance.aid],...q.alliance}}
+  return{ps,fs,al,by,pt:p?.fetched_at,ft:f?.fetched_at};
 }
+
+function showPlayer(w){
+  const p=P(w),al=p.alliance,heroes=arr(w.heroes,'heroes','items'),cg=w.chief_gear||{},items=arr(cg,'items'),troops=arr(w.troops,'troops','items'),tt=troopText(w);
+  const gear=g=>`<li><span>${esc(g.name||g.slot)}</span><b>+${esc(g.enhancement_level??0)}${g.refine_level?` / 숙련 ${esc(g.refine_level)}`:''}</b></li>`;
+  const d=$('#dlg');
+  d.innerHTML=`<div class="ph">${av(p.avatar_url,p.nick_name,'l')}<div><h2>${esc(p.nick_name)}</h2><p class="sub">${al?`[${esc(al.abbr)}] ${esc(al.name)} ${esc(al.rank_label)}`:'연맹 없음'}</p><p class="sub">전투력 <b>${fmt(p.power)}</b>, 처치 <b>${fmt(p.kills)}</b>, 용광로 <b>${furnace(p.furnace_level)}</b>${isNum(p.x)?`, 좌표 <b>${p.x}:${p.y}</b>`:''}</p></div><button class="btn" aria-label="닫기">✕</button></div>
+  <h3>병력</h3><div class="chips">${troops.map((x,i)=>`<span>${av(x.icon,TROOP[x.type]||x.type,'s')}${tt[i]}</span>`).join('')||'<span class="sub">정보 없음</span>'}</div>
+  <h3>아레나 방어 영웅</h3>${heroes.length?`<div class="heroes">${heroes.map(h=>`<div class="hc"><div class="ph">${av(h.icon,h.name)}<div><b>${esc(h.name)}</b><br><span class="sub">Lv.${esc(h.level??'–')} ★${esc(h.stars??'–')}${h.exclusive_gear_level?` 전용 ${esc(h.exclusive_gear_level)}`:''}</span></div></div><ul>${arr(h.gear).map(gear).join('')||'<li>장비 없음</li>'}</ul></div>`).join('')}</div>`:'<span class="sub">정보 없음</span>'}
+  <h3>치프 장비</h3>${cg.hidden?'<span class="sub">본인이 비공개로 설정했습니다.</span>':items.length?`<div class="chips">${items.map(x=>`<span>${av(x.icon,x.name||x.slot,'s')}<span>${esc(x.name||x.slot)}${x.tier?' T'+esc(x.tier):''}${x.star?' ★'+esc(x.star):''}</span></span>`).join('')}</div>`:'<span class="sub">정보 없음</span>'}`;
+  d.querySelector('button').onclick=()=>d.close();
+  d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}};
+  d.showModal();d.scrollTop=0;
+}
+const bindPlayers=X=>main.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>showPlayer(X.by[b.dataset.p]));
+
+async function home(){
+  const[S,X]=await Promise.all([get(`states/${st.a}.json`),extras(st.a)]);
+  if(!S)throw Error('no data');
+  if(st.board==='alliance_power')st.board='personal_power';
+  const pb={...BOARDS};delete pb.alliance_power;
+  const rows=(S.boards[st.board]||[]).slice(0,20).map((r,i)=>{
+    const w=X.by[r.chief_id],a=X.al[r.aid],tag=w?'button':'div';
+    return `<${tag} class="li"${w?` data-p="${esc(r.chief_id)}"`:''}><span>${i+1}</span>${av(w&&P(w).avatar_url,r.nick_name)}<span style="min-width:0"><b>${esc(r.nick_name)}</b><small>${a?`[${esc(a.abbr)}] ${esc(a.name)}`:'&nbsp;'}</small></span><span class="num">${fmt(r.score)}</span></${tag}>`}).join('');
+  const als=(S.boards.alliance_power||[]).slice(0,20).map((r,i)=>`<div class="li"><span>${i+1}</span>${av(X.al[r.aid]?.flag_url,r.abbr)}<span style="min-width:0"><b>[${esc(r.abbr)}] ${esc(r.name)}</b></span><span class="num">${fmt(r.score)}</span></div>`).join('');
+  main.innerHTML=`<div class="two"><section class="card"><div class="row"><h2>플레이어 순위</h2><select id="board" aria-label="순위 종류">${opts(pb,st.board)}</select></div>${rows||'<p class="sub">데이터가 없습니다.</p>'}</section><section class="card"><div class="row"><h2 style="line-height:42px">연맹 전투력 순위</h2></div>${als||'<p class="sub">데이터가 없습니다.</p>'}</section></div>`;
+  $('#board').onchange=e=>{st.board=e.target.value;render()};
+  bindPlayers(X);
+}
+
 async function players(){
-  const d=await get(`players/${st.a}.json`);
-  main.innerHTML=`<section class="card"><div class="row"><div><h2>상위 플레이어</h2><p class="sub">${d?when(d.fetched_at)+' 기준, 하루 1번 갱신. ':''}영웅은 아레나 방어 팀이라 집결 때와 다를 수 있습니다.</p></div><select id="a" aria-label="서버">${srvOpts(st.a)}</select></div>${d?d.players.map(player).join(''):'<p>이 서버의 플레이어 상세가 아직 없습니다.</p>'}</section>`;
-  $('#a').onchange=e=>{st.a=e.target.value;render()};
+  const X=await extras(st.a);
+  main.innerHTML=`<section class="card"><h2>상위 플레이어</h2><p class="sub" style="margin-bottom:14px">누르면 영웅과 장비가 나옵니다. ${X.pt?when(X.pt)+' 기준, 하루 1번 갱신. ':''}영웅은 아레나 방어 팀이라 집결 때와 다를 수 있습니다.</p><div class="pgrid">${X.ps.map(w=>{const p=P(w);return `<button class="pc" data-p="${esc(w.chief_id??p.chief_id)}">${av(p.avatar_url,p.nick_name)}<span style="min-width:0"><b>${esc(p.nick_name)}</b><small>${p.alliance?`[${esc(p.alliance.abbr)}] `:''}용광로 ${furnace(p.furnace_level)}</small><span class="num">${fmt(p.power)}</span></span></button>`}).join('')||'<p>플레이어 정보가 아직 없습니다.</p>'}</div></section>`;
+  bindPlayers(X);
+}
+
+const FS={protected:'보호 중',vulnerable:'공격 가능',capturing:'점령 중',unoccupied:'빈 시설',locked:'잠김'};
+async function map(){
+  const X=await extras(st.a),cnt={};
+  for(const f of X.fs)if(f.owner?.aid)(cnt[f.owner.aid]??={o:f.owner,n:[0,0,0,0,0]}).n[f.level]++;
+  const own=Object.entries(cnt).map(([aid,c])=>({aid,...c,t:c.n.reduce((x,y)=>x+y,0)})).sort((x,y)=>y.t-x.t);
+  const col={};own.slice(0,3).forEach((o,i)=>col[o.aid]=['var(--a)','var(--b)','#00b08c'][i]);
+  const color=aid=>col[aid]||'var(--none)';
+  const pts=[...X.fs.filter(f=>isNum(f.x)&&isNum(f.y)).map(f=>({f,x:f.x,y:f.y})),...X.ps.filter(w=>isNum(P(w).x)&&P(w).x>0).map(w=>({w,x:P(w).x,y:P(w).y}))];
+  const N=1200;
+  const mark=(m,i)=>{
+    if(m.f){const s=4+(+m.f.level||1)*1.6,e=!m.f.owner?.aid;return `<g class="mf" data-i="${i}" data-x="${m.x}" data-y="${N-m.y}"><circle r="13" fill="transparent"/><rect x="${-s}" y="${-s}" width="${2*s}" height="${2*s}" rx="2" transform="rotate(45)" fill="${e?'var(--card)':color(m.f.owner.aid)}" stroke="${e?'var(--none)':'var(--card)'}" stroke-width="2"/></g>`}
+    const p=P(m.w),u=url(p.avatar_url);
+    return `<g class="mp" data-i="${i}" data-x="${m.x}" data-y="${N-m.y}"><circle r="15" fill="var(--card)" stroke="${color(p.alliance?.aid)}" stroke-width="3"/><text text-anchor="middle" y="5" style="font-weight:700">${ini(p.nick_name)}</text>${u?`<image href="${esc(u)}" x="-14" y="-14" width="28" height="28" clip-path="url(#rd)" preserveAspectRatio="xMidYMid slice"/>`:''}</g>`};
+  let grid='';for(let v=200;v<N;v+=200)grid+=`<path d="M${v} 0V${N}M0 ${v}H${N}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`;
+  main.innerHTML=`<section class="card"><div class="row"><div><h2>서버 지도</h2><p class="sub">상위 플레이어 위치는 ${X.pt?when(X.pt):'–'}, 시설은 ${X.ft?when(X.ft):'–'} 기준입니다.</p></div><div class="ctl"><label><input type="checkbox" id="sf" checked> 시설</label><label><input type="checkbox" id="sp" checked> 플레이어</label></div></div>
+  ${pts.length?`<div class="mapgrid"><div class="mapbox"><svg role="img" aria-label="서버 지도" viewBox="0 0 ${N} ${N}"><defs><clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${grid}<g data-x="600" data-y="600"><path d="M-11 8V-5l5 4 6-9 6 9 5-4V8Z" fill="var(--ink)"/><text y="24" text-anchor="middle">중앙 성</text></g>${pts.map(mark).join('')}</svg><div class="zoom"><button class="btn" data-z="0.6" aria-label="확대">+</button><button class="btn" data-z="1.667" aria-label="축소">−</button><button class="btn" data-z="0" aria-label="전체 보기">⟲</button></div></div>
+  <div><div class="info" id="info" aria-live="polite"><span class="sub">지도에서 시설이나 플레이어를 누르면 정보가 나옵니다.</span></div><table><caption>시설 보유 연맹</caption><thead><tr><th class="t">연맹</th><th>Lv4</th><th>Lv3</th><th>Lv2</th><th>Lv1</th><th>합계</th></tr></thead><tbody>${own.map(o=>`<tr><td class="t" style="max-width:130px"><i class="dia" style="background:${color(o.aid)}"></i> [${esc(o.o.abbr)}]</td>${[4,3,2,1].map(l=>`<td>${o.n[l]||'–'}</td>`).join('')}<td><b>${o.t}</b></td></tr>`).join('')||'<tr><td class="t" colspan="6">시설 데이터가 없습니다.</td></tr>'}</tbody></table><p class="sub" style="margin-top:8px">◆ 시설은 클수록 레벨이 높고, 시설이 많은 세 연맹만 색으로 구분합니다.</p></div></div>`:'<p>지도 데이터가 아직 없습니다.</p>'}</section>`;
+  if(!pts.length)return;
+  const svg=$('.mapbox svg');let vx=0,vy=0,vw=N;
+  const draw=()=>{vw=Math.min(N,Math.max(100,vw));vx=Math.min(N-vw,Math.max(0,vx));vy=Math.min(N-vw,Math.max(0,vy));svg.setAttribute('viewBox',`${vx} ${vy} ${vw} ${vw}`);svg.style.touchAction=vw<N?'none':'auto';
+    const k=vw/svg.clientWidth;svg.querySelectorAll('[data-x]').forEach(g=>g.setAttribute('transform',`translate(${g.dataset.x} ${g.dataset.y}) scale(${k})`))};
+  const zoom=(z,cx=.5,cy=.5)=>{const o=vw;vw=z?Math.min(N,Math.max(100,vw*z)):N;vx+=(o-vw)*cx;vy+=(o-vw)*cy;draw()};
+  main.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>zoom(+b.dataset.z));
+  svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?.8:1.25,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false});
+  let drag=null,moved=false;
+  svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,vx,vy];moved=false};
+  svg.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;svg.setPointerCapture(e.pointerId)}const k=vw/svg.clientWidth;vx=drag[2]-dx*k;vy=drag[3]-dy*k;draw()};
+  svg.onpointerup=svg.onpointercancel=()=>drag=null;
+  svg.onclick=e=>{
+    const g=e.target.closest('[data-i]');if(moved||!g)return;const m=pts[g.dataset.i],el=$('#info');
+    if(m.f){const f=m.f,o=f.owner,end=isNum(f.end_time)&&f.end_time*1000>Date.now();
+      el.innerHTML=`<div class="ph">${o?.aid?av(o.flag_url,o.abbr):''}<div><b>${esc(f.name)}</b><br><span class="sub">${o?.aid?`[${esc(o.abbr)}] ${esc(o.name)}`:'주인 없음'}, ${FS[f.state]||'확인 중'}${end?` (${when(f.end_time*1000)}까지)`:''}<br>좌표 ${f.x}:${f.y}${f.buff?`, ${esc(f.buff.name)} +${esc(f.buff.pct)}%`:''}</span></div></div>`}
+    else{const p=P(m.w);el.innerHTML=`<div class="ph">${av(p.avatar_url,p.nick_name)}<div><b>${esc(p.nick_name)}</b><br><span class="sub">${p.alliance?`[${esc(p.alliance.abbr)}] `:''}전투력 ${fmt(p.power)}, 좌표 ${p.x}:${p.y}</span></div></div><button class="btn" style="margin-top:10px">영웅과 장비 보기</button>`;el.querySelector('button').onclick=()=>showPlayer(m.w)}
+  };
+  const vis=()=>{svg.querySelectorAll('.mf').forEach(g=>g.style.display=$('#sf').checked?'':'none');svg.querySelectorAll('.mp').forEach(g=>g.style.display=$('#sp').checked?'':'none')};
+  $('#sf').onchange=$('#sp').onchange=vis;draw();new ResizeObserver(draw).observe(svg);
+}
+
+async function banner(){
+  const el=$('#hero');$('#srv').hidden=index.servers.length<2||!['home','map','players'].includes(st.tab);$('#srv').innerHTML=srvOpts(st.a);
+  if(st.tab!=='home'){el.innerHTML='';return}
+  const s=(await get(`states/${st.a}.json`))?.state;if(!s||st.tab!=='home')return;
+  const L=index.servers.find(x=>x.kid===st.a)?.label;
+  const stat=(n,v)=>`<div><dt>${n}</dt><dd class="num">${v}</dd></div>`;
+  el.innerHTML=`<div class="hero"><div><h2>#${esc(st.a)}</h2><p>${L?esc(L)+', ':''}개설 ${fmt(s.age_days)}일, 전투력 전체 ${fmt(s.power_rank)}위, 건강도 ${fmt(s.health)}</p></div><dl class="stats">${stat('총전투력',fmt(s.power))}${stat('7일 증가',fmt(s.power_gain_7d))}${stat('영웅',fmt(s.hero_total))}${stat('치프 장비',fmt(s.chief_gear_power))}${stat('병력',fmt(s.troop_power))}${stat('맵 인원',fmt(s.active_players))}</dl></div>`;
 }
 
 let seq=0;
@@ -208,7 +341,7 @@ async function render(){
   const focus=document.activeElement?.id,my=++seq;
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===st.tab));
   history.replaceState(null,'','?'+new URLSearchParams({tab:st.tab,a:st.a,b:st.b}));
-  try{await({compare,list,players}[st.tab])();if(focus&&my===seq)document.getElementById(focus)?.focus()}
+  try{await banner();await({home,map,compare,list,players}[st.tab])();if(focus&&my===seq)document.getElementById(focus)?.focus()}
   catch(e){console.error(e);main.innerHTML='<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>'}
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;render()});
@@ -218,7 +351,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.datas
   const ids=index.servers.map(s=>s.kid);
   if(!ids.includes(st.a))st.a=ids[0];
   if(!ids.includes(st.b))st.b=ids.find(k=>k!==st.a)||st.a;
-  if(!['compare','list','players'].includes(st.tab))st.tab=ids.length>1?'compare':'list';
+  if(!['home','map','compare','list','players'].includes(st.tab))st.tab='home';$('#srv').onchange=e=>{st.a=e.target.value;render()};
   $('#updated').textContent=when(index.updated_at)+' 갱신';
   render();
 })();
