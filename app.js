@@ -260,7 +260,7 @@ function kPlayers(W, head) {
   main.innerHTML = head + wait(W) + `<div class="bar-f"><input id="q" type="search" placeholder="닉네임, 연맹 태그, 영주 ID" aria-label="플레이어 검색"></div><div id="res"></div>`;
   const draw = () => {
     const s = q.toLowerCase(), rows = s ? W.members.filter(m => `${m.n} ${W.al[m.a]?.abbr || ''} ${m.c}`.toLowerCase().includes(s)) : W.members;
-    $('#res').innerHTML = `<p class="sub">${rows.length.toLocaleString()}명${W.tracked ? ' (상위 연맹 40개 명단)' : ' (순위권과 상위 2개 연맹 명단)'}</p><div class="pgrid">${rows.slice(0, n).map(m => `<a class="pc" href="#/p/${W.kid}/${m.c}">${face(m.v, 'm')}<span class="nm"><b>${esc(m.n)}</b><small>${tagOf(W, m)} 용광로 ${furnace(m.f)}</small><span>${fmt(m.p)}</span></span></a>`).join('')}</div>${rows.length > n ? '<div class="pager"><button class="btn" id="more">더 보기</button></div>' : ''}`;
+    $('#res').innerHTML = `<p class="sub">${rows.length.toLocaleString()}명${W.tracked ? ' (상위 연맹 40개 명단)' : ' (지금까지 모은 명단)'}</p><div class="pgrid">${rows.slice(0, n).map(m => `<a class="pc" href="#/p/${W.kid}/${m.c}">${face(m.v, 'm')}<span class="nm"><b>${esc(m.n)}</b><small>${tagOf(W, m)} 용광로 ${furnace(m.f)}</small><span>${fmt(m.p)}</span></span></a>`).join('')}</div>${rows.length > n ? '<div class="pager"><button class="btn" id="more">더 보기</button></div>' : ''}`;
     if ($('#more')) $('#more').onclick = () => { n += 120; draw(); };
   };
   $('#q').oninput = e => { q = e.target.value.trim(); n = 60; draw(); }; draw();
