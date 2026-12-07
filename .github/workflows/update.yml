@@ -61,7 +61,14 @@ jobs:
         run: mkdir _site && cp index.html app.js logo.jpg _site/ && cp -r data _site/data
 
       - uses: actions/upload-pages-artifact@v5
+      # 올린 직후에는 GitHub이 파일을 못 찾을 때가 있어 잠깐 기다리고, 실패하면 한 번 더 한다
+      - run: sleep 15
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       # 오늘 한도가 남았으면 다음 수집을 스스로 시작
