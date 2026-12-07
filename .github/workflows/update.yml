@@ -2,7 +2,7 @@ name: 데이터 갱신
 
 on:
   schedule:
-    - cron: "17 * * * *" # 매시 17분
+    - cron: "7,27,47 * * * *" # 20분마다 (GitHub이 예약을 자주 건너뛰어서 여유 있게)
   workflow_dispatch:
   push:
     branches: [main]

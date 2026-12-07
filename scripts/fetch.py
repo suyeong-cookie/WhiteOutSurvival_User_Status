@@ -22,15 +22,14 @@ API = os.environ.get("WOS_API") or "https://api.whiteoutstats.com/v1"
 KEY = os.environ.get("WOS_KEY", "").strip()
 TOP_PLAYERS = max(0, min(50, int(os.environ.get("TOP_PLAYERS") or 10)))
 
-DAILY_RESERVE = 300        # 이만큼은 남겨 두고 멈춘다 (직접 조회용)
+DAILY_RESERVE = 150        # 이만큼은 남겨 두고 멈춘다
 PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
 ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
 ALLIANCES = 40             # 연맹원 명단을 받을 상위 연맹 수 (하루 1번, 연맹 1개 = 호출 1회)
-MAP_PLAYERS = 300          # 지도 좌표를 받을 상위 인원 (하루 1번, 1명 = 호출 1회)
-ELITE = 1000               # 다른 왕국에서 영웅·장비까지 받을 최상위 인원
-OTHER_CALLS = 400          # 한 번 실행에서 다른 왕국 수집에 쓸 최대 호출 수
-COMFORT = 1500             # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
+ELITE = 210000             # 다른 왕국에서 영웅·장비까지 받을 인원 (왕국마다 상위 50명)
+RUN_CALLS = 900            # 한 번 실행에서 대량 수집에 쓸 최대 호출 수 (분당 60회라 약 15분)
+COMFORT = 300              # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
 
 CORE_BOARDS = ["personal_power", "hero_total", "chief_gear", "chief_charm",
                "troop_power", "pet_power", "kills", "alliance_power"]
@@ -63,6 +62,7 @@ class OutOfQuota(Exception):
     pass
 
 
+STARTED = time.time()
 quota = {"minute": None, "minute_reset": 0, "day": None}
 
 
@@ -375,26 +375,89 @@ def save_player_history(kid, members):
     write_json(path, h)
 
 
-def fetch_cities(kid):
-    """상위 인원의 지도 좌표."""
-    path = DATA / "cities" / f"{kid}.json"
-    if is_recent(read_json(path, {})):
-        return
-    members = read_json(DATA / "roster" / f"{kid}.json", {}).get("members") or []
-    ids = [str(m["c"]) for m in sorted(members, key=lambda m: -(m["p"] or 0)) if m.get("c")][:MAP_PLAYERS]
-    rows = []
-    for i in range(0, len(ids), 50):
-        if quota["day"] is not None and quota["day"] < COMFORT:
-            print(f"  {kid} 좌표는 한도 때문에 {i}명까지만")
-            break
-        chunk = ids[i:i + 50]
-        resp = call(f"/players?ids={','.join(chunk)}&include=base&max_age=86400", cost=len(chunk))
-        for w in resp.get("players") or []:
-            p = w.get("player") or w
-            if p.get("x") and str(p.get("kid")) == str(kid):
-                rows.append({"c": p.get("chief_id"), "x": p["x"], "y": p["y"], "o": p.get("office") or 0})
-    if rows:
-        write_json(path, {"ts": int(time.time()), "fetched_at": now_iso(), "rows": rows})
+def slim(w):
+    """플레이어 상세에서 화면에 쓰는 것만 남긴다."""
+    out = {k: w.get(k) for k in ("player", "ranks", "chief_gear", "troops")}
+    out["heroes"] = []
+    for h in w.get("heroes") or []:
+        s = {k: h.get(k) for k in ("name", "level", "stars", "icon", "position", "exclusive_gear_level")}
+        s["exclusive_gear"] = {"name": (h.get("exclusive_gear") or {}).get("name")}
+        s["gear"] = [{k: g.get(k) for k in ("slot", "name", "enhancement_level", "refine_level", "quality", "red", "troop")}
+                     for g in h.get("gear") or []]
+        out["heroes"].append(s)
+    return out
+
+
+def fetch_details(pairs, ts):
+    """[(왕국, 영주 ID)] 최대 50명의 영웅·장비·병력·위치를 저장하고, 받은 사람을 돌려준다."""
+    resp = call(f"/players?ids={','.join(c for _, c in pairs)}"
+                "&include=base,heroes,ranks,chief_gear,troops&wait=60", cost=len(pairs))
+    got = {str(w.get("chief_id")): w for w in resp.get("players") or []}
+    now = int(time.time())
+    for kid, c in pairs:
+        w = got.get(c)
+        # 영웅이 아직 비었으면 다음 날 다시 받는다
+        ts[c] = [now, 1 if w and w.get("heroes") else 0]
+        if w:
+            write_json(DATA / "d" / kid / f"{c}.json", {"fetched_at": now_iso(), **slim(w)})
+    return got
+
+
+def due(ts, c, hours):
+    t, full = ts.get(c) or (0, 1)
+    return time.time() - t > (hours if full else min(hours, 22)) * 3600
+
+
+def fetch_bulk(tracked):
+    """남은 무료 한도를 오늘 안에 다 쓰도록 나눠 쓴다.
+    1) 추적 왕국 전원 (하루 1번)  2) 다른 왕국 최상위 플레이어  3) 다른 왕국 순위"""
+    hours = 24 - datetime.now(timezone.utc).hour
+    left = max(0, (quota["day"] or 0) - DAILY_RESERVE - 50)
+    budget = left if hours <= 2 else left / hours
+    budget = int(min(RUN_CALLS, budget))
+    print(f"  대량 수집에 {budget}회 사용")
+    ts_path = DATA / "detail_ts.json"
+    ts = read_json(ts_path, {})
+
+    def spend(pairs, limit):
+        used = 0
+        while pairs and used + min(50, len(pairs)) <= limit and time.time() - STARTED < 1800:
+            chunk, pairs = pairs[:50], pairs[50:]
+            yield chunk, fetch_details(chunk, ts)
+            used += len(chunk)
+
+    used = 0
+    try:
+        for kid in tracked:
+            members = read_json(DATA / "roster" / f"{kid}.json", {}).get("members") or []
+            path = DATA / "cities" / f"{kid}.json"
+            cities = {str(r["c"]): r for r in read_json(path, {}).get("rows", [])}
+            todo = [m for m in members if m.get("c") and due(ts, str(m["c"]), 22)]
+            # 오래된 순, 처음이면 전투력 순
+            todo.sort(key=lambda m: ((ts.get(str(m["c"])) or [0])[0], -(m["p"] or 0)))
+            for chunk, got in spend([(kid, str(m["c"])) for m in todo], budget - used):
+                used += len(chunk)
+                for c, w in got.items():
+                    p = w.get("player") or {}
+                    if str(p.get("kid")) != str(kid) or not p.get("x"):
+                        cities.pop(c, None)
+                    else:
+                        cities[c] = {"c": p.get("chief_id"), "x": p["x"], "y": p["y"], "t": now_iso()}
+                write_json(path, {"fetched_at": now_iso(), "rows": list(cities.values())})
+        total = len(read_json(DATA / "summary.json", {}).get("rows", []))
+        filled = len(read_json(DATA / "k50_ts.json", {})) >= total * 0.98
+        half = int((budget - used) * (0.7 if filled else 0.25))
+        ids = [(str(k), str(c)) for k, c in read_json(DATA / "top_ids.json", []) if c]
+        elite = [p for p in ids if due(ts, p[1], 24 * 45)]
+        elite.sort(key=lambda p: (ts.get(p[1]) or [0])[0])
+        done = 0
+        for chunk, _ in spend(elite, half):
+            done += len(chunk)
+        used += done
+        print(f"  영웅·장비 누적 {len(ts)}명")
+    finally:
+        write_json(ts_path, ts)
+    fetch_others(tracked, budget - used)
 
 
 def fetch_summary():
@@ -432,9 +495,12 @@ OTHER_BOARDS = CORE_BOARDS + ["furnace", "building_power", "research_power", "ma
                               "migrant_score", "labyrinth", "island_prosperity", "rebel_conquest"]
 
 
-def fetch_one_other(kid):
-    """다른 왕국: 랭킹 상위 20명 + 상위 2개 연맹 명단 (호출 3회)."""
-    boards = parse_boards(call(f"/states/{kid}?include=boards&limit=20"))
+def fetch_one_other(kid, rosters):
+    """다른 왕국: 랭킹 상위 50명 (호출 1회) + 상위 2개 연맹 명단과 사진 (호출 2회)."""
+    old = read_json(DATA / "k" / f"{kid}.json", {})
+    boards = parse_boards(call(f"/states/{kid}?include=boards&limit=50"))
+    if not boards:
+        raise ValueError("순위가 비어 있음")
     people, out = {}, {}
     for b in OTHER_BOARDS:
         if b == "alliance_power":
@@ -445,7 +511,9 @@ def fetch_one_other(kid):
                 out.setdefault(b, []).append([r["chief_id"], r["score"]])
     top = boards.get("alliance_power", [])
     flags, rows = {}, []
-    for r in top[:2]:
+    if not rosters:
+        flags, rows = old.get("flags", {}), old.get("m", [])
+    for r in top[:2] if rosters else []:
         try:
             resp = call(f"/alliances/{kid}/{urllib.parse.quote(str(r.get('abbr')), safe='')}?include=info,roster")
         except ApiError:
@@ -460,30 +528,33 @@ def fetch_one_other(kid):
                          (m.get("avatar_url") or "").replace(AVATAR, "")])
     write_json(DATA / "k" / f"{kid}.json", {
         "fetched_at": now_iso(), "b": out, "p": people, "m": rows, "flags": flags,
-        "al": [[r.get("aid"), r.get("abbr"), r.get("name"), r["score"]] for r in top]})
+        "al": [[r.get("aid"), r.get("abbr"), r.get("name"), r["score"]] for r in top[:50]]})
 
 
-def fetch_others(tracked):
+def fetch_others(tracked, n):
     """전체 왕국을 전투력 순서로, 오래된 것부터 돌아가며 수집한다."""
     s = read_json(DATA / "summary.json", {})
     if not s:
         return
-    ts_path = DATA / "k_ts.json"
+    ts_path = DATA / "k50_ts.json"
     ts = read_json(ts_path, {})
     ki, pi = s["fields"].index("kid"), s["fields"].index("power")
     rows = sorted(s["rows"], key=lambda r: -(r[pi] or 0))
     kids = [str(r[ki]) for r in rows if str(r[ki]) not in tracked]
     kids.sort(key=lambda k: ts.get(k, 0))  # 정렬이 안정적이라 안 받은 왕국은 전투력순
-    hours = 24 - datetime.now(timezone.utc).hour
-    left = max(0, (quota["day"] or 0) - 800)
-    n = int(min(OTHER_CALLS, left / hours * 1.5) // 3)
     fails = 0
     try:
-        for kid in kids[:n]:
+        for kid in kids:
+            cost = 3 if kid in ts else 1
+            if n < cost:
+                break
+            n -= cost
+            if time.time() - STARTED > 2100:
+                break
             try:
-                fetch_one_other(kid)
+                fetch_one_other(kid, cost == 3)
                 fails = 0
-            except ApiError as e:
+            except (ApiError, ValueError) as e:
                 print(f"  왕국 {kid} 건너뜀: {e}")
             except (urllib.error.URLError, TimeoutError, ConnectionError):
                 fails += 1
@@ -493,12 +564,12 @@ def fetch_others(tracked):
             ts[kid] = int(time.time())
     finally:
         write_json(ts_path, ts)
-    print(f"  다른 왕국 {min(n, len(kids))}개 수집 (누적 {len(ts)}개)")
+    print(f"  다른 왕국 누적 {len(ts)}개")
 
 
 def build_top(tracked):
     """수집한 왕국 전체에서 상위 100명, 상위 100개 연맹을 뽑는다."""
-    players, alliances = [], []
+    players, alliances, everyone = [], [], {}
     for f in (DATA / "k").glob("*.json"):
         k, kid = read_json(f, {}), f.stem
         if kid in tracked:
@@ -507,6 +578,7 @@ def build_top(tracked):
         tags = {a[0]: a[1] for a in k["al"]}
         for c, score in k["b"].get("personal_power", []):
             n, _, aid = k["p"][str(c)]
+            everyone[c] = (score, kid)
             players.append([kid, c, n, tags.get(aid), score, pic.get(c) or ""])
         for aid, abbr, name, score in k["al"][:5]:
             alliances.append([kid, aid, abbr, name, score, (k["flags"].get(str(aid)) or [None])[0]])
@@ -524,38 +596,10 @@ def build_top(tracked):
             alliances.append([kid, r.get("aid"), r.get("abbr"), r.get("name"), r["score"], flag.get(r.get("aid"))])
     players.sort(key=lambda r: -r[4])
     alliances.sort(key=lambda r: -r[4])
-    write_json(DATA / "top_ids.json", [[r[0], r[1]] for r in players if r[0] not in tracked][:ELITE])
+    best = sorted(((p, kid, c) for c, (p, kid) in everyone.items() if c), key=lambda r: -r[0])[:ELITE]
+    write_json(DATA / "top_ids.json", [[kid, c] for _, kid, c in best])
     write_json(DATA / "top.json", {"fetched_at": now_iso(), "count": len(list((DATA / "k").glob("*.json"))),
                                    "players": players[:100], "alliances": alliances[:100]})
-
-
-def fetch_elite():
-    """다른 왕국 최상위 플레이어의 영웅·장비. 한 번에 100명씩, 5일마다 갱신."""
-    ids = read_json(DATA / "top_ids.json", [])
-    ts_path = DATA / "d_ts.json"
-    ts = read_json(ts_path, {})
-    now = int(time.time())
-    due = [(str(k), str(c)) for k, c in ids if c and now - ts.get(str(c), 0) > 5 * 86400][:100]
-    saved = 0
-    try:
-        for i in range(0, len(due), 50):
-            if quota["day"] is not None and quota["day"] < COMFORT:
-                break
-            chunk = due[i:i + 50]
-            resp = call(f"/players?ids={','.join(c for _, c in chunk)}"
-                        "&include=base,heroes,ranks,chief_gear,troops&wait=60", cost=len(chunk))
-            got = {str(w.get("chief_id")): w for w in resp.get("players") or []}
-            for kid, c in chunk:
-                w = got.get(c)
-                # 영웅이 비었으면 하루 뒤에 다시 시도
-                ts[c] = now if w and w.get("heroes") else now - 4 * 86400
-                if w:
-                    keep = {k: w.get(k) for k in ("player", "heroes", "ranks", "chief_gear", "troops")}
-                    write_json(DATA / "d" / kid / f"{c}.json", {"fetched_at": now_iso(), **keep})
-                    saved += 1
-    finally:
-        write_json(ts_path, ts)
-    print(f"  최상위 플레이어 {saved}명 저장")
 
 
 def fetch_icons():
@@ -565,7 +609,7 @@ def fetch_icons():
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():
-                if k in ("icon", "flag_url") and isinstance(v, str):
+                if k in ("icon", "flag_url", "avatar_url", "v") and isinstance(v, str):
                     urls.add(v)
                 else:
                     walk(v)
@@ -579,12 +623,14 @@ def fetch_icons():
     for f in (DATA / "d").rglob("*.json"):
         walk(read_json(f, {}))
     for f in (DATA / "k").glob("*.json"):
-        urls.update(v[0] for v in read_json(f, {}).get("flags", {}).values() if v[0])
+        k = read_json(f, {})
+        urls.update(v[0] for v in k.get("flags", {}).values() if v[0])
+        urls.update(m[8] for m in k.get("m", []) if m[8].startswith("/"))
     done = 0
     for u in sorted(urls):
         u = u.replace("https://whiteoutstats.com/", "/")
         m = re.fullmatch(r"/(?:assets/icons|static/troops)/([\w-]+\.png)", u)
-        if not m or done >= 100:
+        if not m or done >= 200:
             continue
         path = DATA / "img" / m[1]
         if path.exists():
@@ -640,9 +686,9 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_facilities, kid), (fetch_players, kid, r["boards"])]
         for kid, r in results.items():
-            jobs += [(fetch_roster, kid, r["boards"]), (fetch_cities, kid)]
+            jobs.append((fetch_roster, kid, r["boards"]))
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_elite,), (fetch_icons,), (fetch_others, tracked), (build_top, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_icons,), (build_top, tracked)]
         for fn, *args in jobs:
             try:
                 fn(*args)
@@ -659,7 +705,7 @@ def main():
         path = DATA / "states" / f"{s['kid']}.json"
         if path.exists():
             index.append({**s, "fetched_at": read_json(path, {}).get("fetched_at")})
-    write_json(DATA / "index.json", {"updated_at": now_iso(), "servers": index})
+    write_json(DATA / "index.json", {"updated_at": now_iso(), "calls_left": quota["day"], "servers": index})
     print(f"끝. 오늘 남은 호출 {quota['day']}회")
     if ok == 0:
         sys.exit("모든 서버 수집에 실패했습니다. 위 경고를 확인하세요.")
