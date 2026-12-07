@@ -105,7 +105,7 @@ dialog::backdrop{background:#0a1a2bb0}
 .ph{display:flex;gap:16px;align-items:center}.ph>div{min-width:0;flex:1}.ph h2{font-size:20px;overflow-wrap:anywhere}.ph .btn{align-self:flex-start}
 .heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .hc{background:var(--bg);border-radius:12px;padding:12px;font-size:13px}.hc .ph{gap:10px;margin-bottom:8px}
-.hc ul{margin:0;padding:0;list-style:none;color:var(--sub)}.hc li{display:flex;justify-content:space-between;gap:8px}.hc li b{color:var(--ink)}
+.hc ul{margin:0;padding:0;list-style:none;color:var(--sub)}.hc li{display:flex;justify-content:space-between;gap:8px}.hc li b{color:var(--ink);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px 18px}.chips span{display:flex;gap:8px;align-items:center}
 .mapbox{position:relative;border-radius:12px;overflow:hidden;background:var(--ice)}
 .mapbox svg{aspect-ratio:1;cursor:grab;user-select:none}
@@ -257,7 +257,7 @@ async function extras(kid){
 
 function showPlayer(w){
   const p=P(w),al=p.alliance,heroes=arr(w.heroes,'heroes','items'),cg=w.chief_gear||{},items=arr(cg,'items'),troops=arr(w.troops,'troops','items'),tt=troopText(w);
-  const gear=g=>`<li><span>${esc(g.name||g.slot)}</span><b>+${esc(g.enhancement_level??0)}${g.refine_level?` / 숙련 ${esc(g.refine_level)}`:''}</b></li>`;
+  const gear=g=>`<li title="${esc(g.name)}"><span>${({helmet:'투구',gloves:'장갑',armor:'갑옷',boots:'신발'})[String(g.slot).toLowerCase()]||esc(g.name||g.slot)}</span><b>+${esc(g.enhancement_level??0)}${g.refine_level?` / 숙련 ${esc(g.refine_level)}`:''}</b></li>`;
   const d=$('#dlg');
   d.innerHTML=`<div class="ph">${av(p.avatar_url,p.nick_name,'l')}<div><h2>${esc(p.nick_name)}</h2><p class="sub">${al?`[${esc(al.abbr)}] ${esc(al.name)} ${esc(al.rank_label)}`:'연맹 없음'}</p><p class="sub">전투력 <b>${fmt(p.power)}</b>, 처치 <b>${fmt(p.kills)}</b>, 용광로 <b>${furnace(p.furnace_level)}</b>${isNum(p.x)?`, 좌표 <b>${p.x}:${p.y}</b>`:''}</p></div><button class="btn" aria-label="닫기">✕</button></div>
   <h3>병력</h3><div class="chips">${troops.map((x,i)=>`<span>${av(x.icon,TROOP[x.type]||x.type,'s')}${tt[i]}</span>`).join('')||'<span class="sub">정보 없음</span>'}</div>
