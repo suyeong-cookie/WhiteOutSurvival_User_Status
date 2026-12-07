@@ -10,6 +10,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,12 +24,28 @@ TOP_PLAYERS = max(0, min(50, int(os.environ.get("TOP_PLAYERS") or 10)))
 
 DAILY_RESERVE = 300        # 이만큼은 남겨 두고 멈춘다 (직접 조회용)
 PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
-ROWS = 50                  # 랭킹 보드마다 저장할 줄 수
+ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
-BOARDS = ["personal_power", "hero_total", "chief_gear", "chief_charm",
-          "troop_power", "pet_power", "kills", "alliance_power"]
+ALLIANCES = 40             # 연맹원 명단을 받을 상위 연맹 수 (하루 1번, 연맹 1개 = 호출 1회)
+MAP_PLAYERS = 300          # 지도 좌표를 받을 상위 인원 (하루 1번, 1명 = 호출 1회)
+COMFORT = 1500             # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
+
+CORE_BOARDS = ["personal_power", "hero_total", "chief_gear", "chief_charm",
+               "troop_power", "pet_power", "kills", "alliance_power"]
+BOARDS = CORE_BOARDS + ["alliance_kills", "furnace", "rebel_conquest", "single_hero", "building_power",
+                        "research_power", "island_prosperity", "migrant_score", "labyrinth",
+                        "land_of_heroes", "cave_of_monsters", "charm_mine", "research_center",
+                        "gear_forge", "gaia_heart", "master_power"]
 BOARD_ALIASES = {"lord_equip": "chief_gear", "chief_gear_power": "chief_gear",
-                 "lord_gem": "chief_charm", "chief_charm_power": "chief_charm"}
+                 "lord_gem": "chief_charm", "chief_charm_power": "chief_charm",
+                 "science_power": "research_power", "single_hero_power": "single_hero",
+                 "state_transfer_score": "migrant_score"}
+SUMMARY_FIELDS = ["kid", "age_days", "player_count", "active_players", "active_7d", "alliance_count",
+                  "power", "avg_power", "power_rank", "activity_rank", "health", "power_gain_7d",
+                  "tc_pushers_7d", "alliance_power", "alliance_kills", "gov_power", "kills",
+                  "hero_power", "hero_total", "troop_power", "building_power", "research_power",
+                  "chief_gear_power", "chief_charm_power", "pet_power", "island_prosperity",
+                  "migrant_score", "labyrinth", "master_power"]
 ROW_FIELDS = ["rank", "chief_id", "uid", "nick_name", "aid", "abbr", "name", "score"]
 HISTORY_FIELDS = ["power", "hero_total", "troop_power", "chief_gear_power",
                   "chief_charm_power", "active_players", "player_count"]
@@ -142,6 +159,8 @@ def find_rows(value):
 def clean_rows(rows):
     out = []
     for i, r in enumerate(rows[:ROWS], 1):
+        if r.get("score") is None:
+            continue
         row = {k: r[k] for k in ROW_FIELDS if r.get(k) is not None}
         row.setdefault("rank", i)
         out.append(row)
@@ -178,10 +197,10 @@ def fetch_state(kid, label):
         raise ValueError(f"예상과 다른 응답: 키 {sorted(resp)[:20]}")
     state = {k: v for k, v in state.items() if not isinstance(v, (list, dict))}
     result = {"kid": kid, "label": label, "fetched_at": now_iso(), "state": state,
-              "boards": dict(old.get("boards") or {})}
+              "boards": {k: v for k, v in (old.get("boards") or {}).items() if k in BOARDS}}
 
     boards = parse_boards(resp)
-    missing = [b for b in BOARDS if b not in boards]
+    missing = [b for b in CORE_BOARDS if b not in boards]
     try:
         for b in missing:  # 한 번에 안 온 보드만 따로 받는다
             try:
@@ -224,7 +243,7 @@ def fetch_players(kid, boards):
     short = len(old.get("players", [])) < len(ids) * 0.8
     if not ids or (recent and (not (missing or short) or tries >= 3)):
         return
-    resp = call(f"/players?ids={','.join(ids)}&include=base,heroes,chief_gear,troops&wait=60", cost=len(ids))
+    resp = call(f"/players?ids={','.join(ids)}&include=base,heroes,ranks,chief_gear,troops&wait=60", cost=len(ids))
     players = resp.get("players")
     if isinstance(players, dict):
         players = list(players.values())
@@ -234,6 +253,176 @@ def fetch_players(kid, boards):
     order = {pid: i for i, pid in enumerate(ids)}
     players.sort(key=lambda p: order.get(str(p.get("chief_id")), 999))
     write_json(path, {"ts": old["ts"] if recent else int(time.time()), "tries": tries + 1, "fetched_at": now_iso(), "players": players})
+
+
+def is_recent(old):
+    return time.time() - old.get("ts", 0) < PLAYER_REFRESH_HOURS * 3600
+
+
+def fc_level(furnace):
+    return max(0, (furnace - 30) // 5) if isinstance(furnace, int) else 0
+
+
+def fetch_roster(kid, boards):
+    """상위 연맹의 명단을 받고, 어제 명단과 비교해 변화를 기록한다."""
+    path = DATA / "roster" / f"{kid}.json"
+    old = read_json(path, {})
+    if is_recent(old):
+        return
+    tags = list(dict.fromkeys(r["abbr"] for r in boards.get("alliance_power", []) if r.get("abbr")))[:ALLIANCES]
+    if not tags:
+        return
+
+    def get(tag):
+        return call(f"/alliances/{kid}/{urllib.parse.quote(tag, safe='')}?include=info,roster")
+
+    got = {}
+    for tag in tags:
+        try:
+            got[tag] = get(tag)
+        except ApiError as e:
+            print(f"  {kid} 연맹 {tag} 건너뜀: {e}")
+    stale = [tag for tag, r in got.items() if not r.get("fresh")]
+    if stale:  # 갱신이 끝난 뒤 다시 받는다 (10분 안의 재호출은 무료)
+        time.sleep(45)
+        for tag in stale:
+            try:
+                got[tag] = get(tag)
+            except ApiError:
+                pass
+
+    alliances, members = {}, {}
+    for r in got.values():
+        al = r.get("alliance") or {}
+        rows = r.get("members") or []
+        if not al.get("aid") or not rows:
+            continue
+        alliances[al["aid"]] = {k: al.get(k) for k in
+                                ("aid", "name", "abbr", "power", "count", "leader_name", "flag_url")}
+        for m in rows:
+            if m.get("uid"):
+                members[m["uid"]] = {"u": m["uid"], "c": m.get("chief_id"), "n": m.get("nick_name"),
+                                     "p": m.get("power"), "f": m.get("furnace_level"), "k": m.get("kills"),
+                                     "r": m.get("alliance_rank_label"), "a": al["aid"], "v": m.get("avatar_url")}
+    if not members:
+        raise ValueError("연맹원 명단이 비어 있음")
+    if old.get("members"):
+        record_changes(kid, old, alliances, members)
+    write_json(path, {"ts": int(time.time()), "fetched_at": now_iso(),
+                      "alliances": list(alliances.values()), "members": list(members.values())})
+    save_player_history(kid, members)
+
+
+def record_changes(kid, old, alliances, members):
+    before = {m["u"]: m for m in old["members"]}
+    old_al = {a["aid"]: a for a in old["alliances"]}
+    tag = lambda aid: (alliances.get(aid) or old_al.get(aid) or {}).get("abbr") or "?"
+    today, events, gone = now_iso()[:10], [], []
+
+    def add(kind, m, **extra):
+        events.append({"d": today, "t": kind, "u": m["u"], "c": m["c"], "n": m["n"], "p": m["p"], **extra})
+
+    for u, m in members.items():
+        o = before.get(u)
+        if not o:
+            if m["a"] in old_al:  # 어제 못 본 연맹이면 전원이 새 얼굴이라 제외
+                add("new", m, to=tag(m["a"]))
+            continue
+        if o["n"] != m["n"]:
+            add("name", m, **{"from": o["n"]})
+        if o["a"] != m["a"]:
+            add("move", m, **{"from": tag(o["a"]), "to": tag(m["a"])})
+        if fc_level(m["f"]) > fc_level(o["f"]):
+            add("fc", m, **{"from": fc_level(o["f"]), "to": fc_level(m["f"])})
+    for u, o in before.items():
+        if u not in members and o["a"] in alliances and o.get("c"):
+            gone.append(o)
+    gone.sort(key=lambda m: -(m["p"] or 0))
+    if gone[:50]:  # 다른 서버로 갔는지 확인
+        ids = ",".join(str(m["c"]) for m in gone[:50])
+        try:
+            resp = call(f"/players?ids={ids}&include=base", cost=len(gone[:50]))
+            where = {str(p.get("chief_id")): p.get("player") or p for p in resp.get("players") or []}
+            for m in gone[:50]:
+                p = where.get(str(m["c"]))
+                if p and p.get("kid") and str(p["kid"]) != str(kid):
+                    add("out", m, **{"from": tag(m["a"]), "to": str(p["kid"])})
+                elif p:
+                    add("left", m, **{"from": tag(m["a"])})
+        except (ApiError, OutOfQuota) as e:
+            print(f"  {kid} 이전 확인 건너뜀: {e}")
+    path = DATA / "events" / f"{kid}.json"
+    write_json(path, (events + read_json(path, []))[:1500])
+
+
+def save_player_history(kid, members):
+    """플레이어별 전투력 기록 (최근 60일)."""
+    path = DATA / "phist" / f"{kid}.json"
+    h = read_json(path, {"days": [], "p": {}})
+    today = now_iso()[:10]
+    if today not in h["days"]:
+        h["days"].append(today)
+    i, n = h["days"].index(today), len(h["days"])
+    for u, m in members.items():
+        row = h["p"].setdefault(str(u), [])
+        row.extend([None] * (n - len(row)))
+        row[i] = m["p"]
+    cut = max(0, n - 60)
+    h["days"] = h["days"][cut:]
+    h["p"] = {u: r[cut:] for u, r in h["p"].items() if any(v is not None for v in r[cut:])}
+    write_json(path, h)
+
+
+def fetch_cities(kid):
+    """상위 인원의 지도 좌표."""
+    path = DATA / "cities" / f"{kid}.json"
+    if is_recent(read_json(path, {})):
+        return
+    members = read_json(DATA / "roster" / f"{kid}.json", {}).get("members") or []
+    ids = [str(m["c"]) for m in sorted(members, key=lambda m: -(m["p"] or 0)) if m.get("c")][:MAP_PLAYERS]
+    rows = []
+    for i in range(0, len(ids), 50):
+        if quota["day"] is not None and quota["day"] < COMFORT:
+            print(f"  {kid} 좌표는 한도 때문에 {i}명까지만")
+            break
+        chunk = ids[i:i + 50]
+        resp = call(f"/players?ids={','.join(chunk)}&include=base&max_age=86400", cost=len(chunk))
+        for w in resp.get("players") or []:
+            p = w.get("player") or w
+            if p.get("x") and str(p.get("kid")) == str(kid):
+                rows.append({"c": p.get("chief_id"), "x": p["x"], "y": p["y"], "o": p.get("office") or 0})
+    if rows:
+        write_json(path, {"ts": int(time.time()), "fetched_at": now_iso(), "rows": rows})
+
+
+def fetch_summary():
+    """전체 서버 목록 (하루 1번)."""
+    path = DATA / "summary.json"
+    old = read_json(path, {})
+    if is_recent(old) or (quota["day"] is not None and quota["day"] < COMFORT):
+        return
+    size, found, page = 96, {}, 1
+    while page <= 400:
+        try:
+            resp = call(f"/states?page={page}&size={size}")
+        except ApiError as e:
+            if page == 1 and size == 96 and e.status in (400, 422):
+                size = 24
+                continue
+            raise
+        rows = resp.get("states") or find_rows(resp) or []
+        fresh = [r for r in rows if r.get("kid") is not None and r["kid"] not in found]
+        if not fresh:
+            break
+        for r in fresh:
+            found[r["kid"]] = r
+        page += 1
+    if len(found) < len(old.get("rows", [])) / 2:
+        raise ValueError(f"서버 목록이 너무 적음: {len(found)}")
+    fields = [f for f in SUMMARY_FIELDS if any(r.get(f) is not None for r in found.values())]
+    write_json(path, {"ts": int(time.time()), "fetched_at": now_iso(), "fields": fields,
+                      "rows": [[r.get(f) for f in fields] for r in found.values()]})
+    print(f"  전체 서버 {len(found)}개")
 
 
 def read_servers():
@@ -267,21 +456,19 @@ def main():
                 raise
             except Exception as e:
                 print(f"::warning::{s['kid']} 실패: {e}")
+        jobs = []
         for kid, r in results.items():
+            jobs += [(fetch_facilities, kid), (fetch_players, kid, r["boards"])]
+        for kid, r in results.items():
+            jobs += [(fetch_roster, kid, r["boards"]), (fetch_cities, kid)]
+        jobs.append((fetch_summary,))
+        for fn, *args in jobs:
             try:
-                fetch_facilities(kid)
+                fn(*args)
             except OutOfQuota:
                 raise
             except Exception as e:
-                print(f"::warning::{kid} 시설 실패: {e}")
-        if TOP_PLAYERS:
-            for kid, r in results.items():
-                try:
-                    fetch_players(kid, r["boards"])
-                except OutOfQuota:
-                    raise
-                except Exception as e:
-                    print(f"::warning::{kid} 플레이어 상세 실패: {e}")
+                print(f"::warning::{fn.__name__} {args[0] if args else ''} 실패: {type(e).__name__} {e}")
     except OutOfQuota as e:
         print(f"::warning::호출 한도 때문에 이번 회차는 여기서 멈춤: {e}")
         ok = ok or -1  # 한도 부족은 오류로 보지 않는다

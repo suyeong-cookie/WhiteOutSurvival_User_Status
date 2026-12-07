@@ -19,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -42,7 +42,7 @@ jobs:
         run: python3 scripts/fetch.py
         env:
           WOS_KEY: ${{ secrets.WOS_KEY }}
-          TOP_PLAYERS: "30" # 서버마다 상세 조회할 상위 인원 (하루 1번, 1명 = 호출 1회)
+          TOP_PLAYERS: "50" # 서버마다 상세 조회할 상위 인원 (하루 1번, 1명 = 호출 1회)
 
       - name: 데이터 저장
         env:
@@ -58,7 +58,7 @@ jobs:
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
 
       - name: 사이트 묶기
-        run: mkdir _site && cp index.html _site/ && cp -r data _site/data
+        run: mkdir _site && cp index.html app.js _site/ && cp -r data _site/data
 
       - uses: actions/upload-pages-artifact@v5
       - id: deploy
