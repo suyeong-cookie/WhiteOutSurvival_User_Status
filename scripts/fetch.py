@@ -806,11 +806,15 @@ def main():
             jobs.append((fetch_roster, kid, r["boards"]))
         tracked = [s["kid"] for s in servers]
         jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_icons,), (build_top, tracked)]
+        stop = False
         for fn, *args in jobs:
+            if stop and fn not in (fetch_icons, build_top):  # 이 둘은 호출 한도를 쓰지 않는다
+                continue
             try:
                 fn(*args)
-            except OutOfQuota:
-                raise
+            except OutOfQuota as e:
+                print(f"::warning::호출 한도 때문에 수집을 멈춤: {e}")
+                stop = True
             except Exception as e:
                 print(f"::warning::{fn.__name__} {args[0] if args else ''} 실패: {type(e).__name__} {e}")
     except OutOfQuota as e:

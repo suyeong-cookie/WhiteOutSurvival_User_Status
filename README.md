@@ -59,4 +59,4 @@ flowchart LR
 
 ---
 
-데이터 출처: [whiteoutstats.com](https://whiteoutstats.com). 게임사와 관련 없는 비공식 팬 프로젝트이며, 게임 이미지의 권리는 Century Games에 있습니다.
+데이터 출처: [whiteoutstats.com](https://whiteoutstats.com). 게임사와 관련 없는 비공식 유저 프로젝트이며, 게임 이미지의 권리는 Century Games에 있습니다.
