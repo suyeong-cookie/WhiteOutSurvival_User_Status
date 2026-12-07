@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화이트아웃 서버 비교</title>
+<meta name="description" content="화이트아웃 서바이벌 서버의 전투력, 영웅, 장비를 나란히 비교합니다.">
+<style>
+:root{color-scheme:light;--bg:#eef2f6;--card:#fff;--ink:#17212b;--sub:#566472;--line:#dbe2e9;--a:#257de0;--b:#f47230;--hover:#f4f7fa}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10151b;--card:#191f26;--ink:#edf1f5;--sub:#9ba8b5;--line:#2d3640;--a:#338ced;--b:#e76624;--hover:#20272f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:22px 0 12px}
+h1{font-size:21px;margin:0;letter-spacing:-.02em}
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:14px;margin:22px 0 4px;color:var(--sub);font-weight:600}
+.sub{color:var(--sub);font-size:13px;margin:0}
+nav{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;font:inherit;font-weight:600;color:var(--sub);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.card{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%;min-width:0}
+.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.pick label{display:flex;align-items:center;gap:8px;min-width:0}
+.pick label:last-child{flex-direction:row-reverse}
+.pick select{flex:1;font-weight:700;font-size:16px}
+.btn{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.key{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
+.ka{background:var(--a)}.kb{background:var(--b)}
+.verdict{font-size:18px;font-weight:700;margin:18px 0 0;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.duel{display:grid;grid-template-columns:84px 1fr 130px 1fr 84px;align-items:center;gap:8px;padding:6px 0;border-radius:6px}
+.duel:hover{background:var(--hover)}
+.duel .l{text-align:center;font-size:14px;line-height:1.3}
+.duel .l small{display:block;color:var(--sub);font-size:12px}
+.duel .va{text-align:right}.va,.vb{font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
+.win{color:var(--ink);font-weight:700}
+.bar{height:16px;display:flex}.bar.a{justify-content:flex-end}
+.bar i{display:block;min-width:2px}
+.bar.a i{background:var(--a);border-radius:4px 0 0 4px}.bar.b i{background:var(--b);border-radius:0 4px 4px 0}
+.bar.none{background:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--sub);font-weight:600;font-size:13px}
+th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+th[aria-sort] button{color:var(--ink)}
+.t{text-align:left}td.t{overflow:hidden;text-overflow:ellipsis;max-width:190px}
+tbody tr:hover{background:var(--hover)}
+caption{text-align:left;padding-bottom:6px;font-weight:700}caption small{font-weight:400;color:var(--sub);display:block}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 4px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:baseline;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--hover)}
+summary b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary small{color:var(--sub);font-weight:400}
+.pd{padding:0 4px 16px 36px}.pd h3{margin-top:10px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--sub)}.legend span{display:flex;align-items:center;gap:6px}
+.chart{position:relative}svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--sub);font-size:12px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;box-shadow:0 2px 10px #0002}
+.tip div{display:flex;gap:6px;align-items:center}
+footer{color:var(--sub);font-size:13px}footer a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:640px){
+ .card{padding:16px 14px}.cols{grid-template-columns:1fr}
+ .duel{grid-template-columns:72px 1fr 1fr 72px;gap:2px 6px}.duel .l{grid-column:1/-1;grid-row:1}.duel .l small{display:inline;margin-left:6px}
+ .pick{gap:8px}.pick select{padding:8px 4px;font-size:14px}.btn{padding:8px}.va,.vb{font-size:13px}.pd{padding-left:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>화이트아웃 서버 비교</h1><p class="sub" id="updated"></p></header>
+<nav role="tablist" aria-label="화면">
+ <button role="tab" data-tab="compare">1:1 비교</button>
+ <button role="tab" data-tab="list">전체 서버</button>
+ <button role="tab" data-tab="players">상위 플레이어</button>
+</nav>
+<main id="main"><p class="sub">불러오는 중…</p></main>
+<footer>데이터 출처: <a href="https://whiteoutstats.com" rel="noopener">whiteoutstats.com</a>. 1시간마다 갱신하며 실제 게임과 차이가 날 수 있습니다.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s), main=$('#main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const isNum=v=>typeof v==='number'&&isFinite(v);
+function fmt(v){
+  if(!isNum(v))return v==null||v===''?'–':esc(v);
+  const n=Math.abs(v);
+  for(const[u,s]of[[1e12,'조'],[1e8,'억'],[1e4,'만']])
+    if(n>=u){const x=v/u;return (Math.abs(x)>=1000?Math.round(x).toLocaleString():x.toFixed(Math.abs(x)>=100?0:Math.abs(x)>=10?1:2))+s}
+  return Number.isInteger(v)?v.toLocaleString():v.toFixed(1);
+}
+// [필드, 이름, 종류] 종류: bar=클수록 우세, low=작을수록 우세, text=우열 없음
+const GROUPS=[
+ ['전투력',[['power','총전투력','bar'],['avg_power','평균 전투력','bar'],['power_rank','전투력 순위','low'],['power_gain_7d','7일 전투력 증가','bar'],['kills','처치 수','bar']]],
+ ['영웅과 장비',[['hero_total','영웅 총전투력','bar'],['hero_equip','영웅 (장비 포함)','bar'],['hero_no_equip','영웅 (장비 제외)','bar'],['chief_gear_power','치프 장비','bar'],['chief_charm_power','치프 참','bar']]],
+ ['병력과 육성',[['troop_power','병력','bar'],['pet_power','펫','bar'],['research_power','연구','bar'],['building_power','건물','bar']]],
+ ['서버 상태',[['age_days','서버 나이(일)','text'],['player_count','플레이어 수','bar'],['active_players','맵에 있는 인원','bar'],['alliance_count','연맹 수','text'],['activity_rank','활성도 순위','low'],['health','건강도','text'],['tc_pushers_7d','7일간 용광로 올린 인원','bar']]],
+];
+const BOARDS={personal_power:'개인 전투력',hero_total:'영웅 총전투력',hero_equip:'영웅 (장비 포함)',chief_gear:'치프 장비',chief_charm:'치프 참',troop_power:'병력',pet_power:'펫',kills:'처치 수',alliance_power:'연맹 전투력'};
+const TREND={power:'총전투력',hero_total:'영웅 총전투력',troop_power:'병력',chief_gear_power:'치프 장비',active_players:'맵에 있는 인원'};
+const TROOP={infantry:'보병',lancer:'창병',marksman:'궁병'};
+
+let index,q=new URLSearchParams(location.search);
+const st={tab:q.get('tab')||'compare',a:q.get('a'),b:q.get('b'),board:'personal_power',trend:'power',sort:'power',desc:true};
+const cache={};
+const get=p=>cache[p]??=fetch('data/'+p,{cache:'no-cache'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete cache[p];throw e});
+const label=kid=>{const s=index.servers.find(s=>s.kid===kid);return kid+(s?.label?' '+s.label:'')};
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+const srvOpts=sel=>index.servers.map(s=>`<option value="${esc(s.kid)}"${s.kid===sel?' selected':''}>${esc(label(s.kid))}</option>`).join('');
+const when=t=>t?new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+
+function duel(la,va,vb,kind,tip){
+  const both=isNum(va)&&isNum(vb);let w=0,diff='';
+  if(both&&kind!=='text'&&va!==vb){
+    w=((va>vb)===(kind==='bar'))?1:2;
+    if(kind==='bar'){const lo=Math.min(va,vb),hi=Math.max(va,vb);if(lo>0){const x=hi/lo;diff=x>=2?`${x.toFixed(1)}배 차이`:`${((x-1)*100).toFixed(1)}% 차이`}}
+  }
+  const m=Math.max(va||0,vb||0),bar=(s,v)=>`<div class="bar ${s}">${kind==='bar'&&isNum(v)&&v>0?`<i style="width:${v/m*100}%"></i>`:''}</div>`;
+  const full=v=>isNum(v)?v.toLocaleString():'–';
+  return {w,html:`<div class="duel" title="${esc(la)}: ${esc(full(va))} / ${esc(full(vb))}"><div class="va${w===1?' win':''}">${fmt(va)}</div>${bar('a',va)}<div class="l">${esc(la)}${diff?`<small>${diff}</small>`:''}</div>${bar('b',vb)}<div class="vb${w===2?' win':''}">${fmt(vb)}</div></div>`};
+}
+
+async function compare(){
+  const[A,B,ha,hb]=await Promise.all([get(`states/${st.a}.json`),get(`states/${st.b}.json`),get(`history/${st.a}.json`),get(`history/${st.b}.json`)]);
+  if(!A||!B)throw Error('no data');
+  let wins=[0,0,0],body='';
+  for(const[name,ms]of GROUPS){
+    let rows='';
+    for(const[f,la,k]of ms){const va=A.state[f],vb=B.state[f];if(va==null&&vb==null)continue;const d=duel(la,va,vb,k);wins[d.w]++;rows+=d.html}
+    if(rows)body+=`<h3>${name}</h3>${rows}`;
+  }
+  const tot=wins[1]+wins[2],lead=wins[1]===wins[2]?null:wins[1]>wins[2]?st.a:st.b;
+  const verdict=st.a===st.b?'서로 다른 서버 두 개를 골라주세요.':lead?`우열을 가린 ${tot}개 항목 중 ${Math.max(wins[1],wins[2])}개에서 ${esc(label(lead))} 우세`:'앞서는 항목 수가 같습니다.';
+  const al=k=>k==='alliance_power';
+  const side=(S,kid,c)=>{
+    const rows=S.boards[st.board]||[];
+    const who=r=>al(st.board)?`[${esc(r.abbr)}] ${esc(r.name)}`:`${r.abbr?`[${esc(r.abbr)}] `:''}${esc(r.nick_name)}`;
+    const t10=rows.slice(0,10).reduce((s,r)=>s+(+r.score||0),0);
+    return `<div><table><caption><span class="key k${c}"></span> ${esc(label(kid))}<small>상위 10 합계 ${fmt(t10)}</small></caption><tbody>${rows.slice(0,20).map((r,i)=>`<tr><td class="t" style="width:28px">${i+1}</td><td class="t">${who(r)}</td><td>${fmt(r.score)}</td></tr>`).join('')||'<tr><td class="t">랭킹 데이터가 없습니다.</td></tr>'}</tbody></table></div>`};
+  main.innerHTML=`<section class="card"><div class="pick"><label><span class="key ka"></span><select id="a" aria-label="왼쪽 서버">${srvOpts(st.a)}</select></label><button class="btn" id="swap" aria-label="좌우 바꾸기">⇄</button><label><span class="key kb"></span><select id="b" aria-label="오른쪽 서버">${srvOpts(st.b)}</select></label></div><p class="verdict">${verdict}</p>${body}</section>
+  <section class="card"><div class="row"><h2>추이</h2><select id="trend" aria-label="추이 항목">${opts(TREND,st.trend)}</select></div><div id="chart"></div></section>
+  <section class="card"><div class="row"><h2>상위 20</h2><select id="board" aria-label="랭킹 종류">${opts(BOARDS,st.board)}</select></div><div class="cols">${side(A,st.a,'a')}${side(B,st.b,'b')}</div></section>`;
+  for(const k of['a','b','board','trend'])$('#'+k).onchange=e=>{st[k]=e.target.value;render()};
+  $('#swap').onclick=()=>{[st.a,st.b]=[st.b,st.a];render()};
+  trend($('#chart'),[ha||[],hb||[]]);
+}
+
+function trend(el,hs){
+  const f=st.trend,S=hs.map(h=>h.filter(r=>isNum(r[f])).map(r=>({d:r.d,x:Date.parse(r.d),v:r[f]})));
+  const days=[...new Set(S.flat().map(p=>p.x))].sort((x,y)=>x-y);
+  if(days.length<2){el.innerHTML='<p class="sub">기록이 이틀치 이상 쌓이면 그래프가 나옵니다.</p>';return}
+  const W=Math.max(300,el.clientWidth),H=240,L=58,R=12,T=10,Bm=26;
+  let lo=Math.min(...S.flat().map(p=>p.v)),hi=Math.max(...S.flat().map(p=>p.v)),pad=(hi-lo||hi||1)*.1;lo-=pad;hi+=pad;
+  const raw=(hi-lo)/4,p10=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(x=>x*p10).find(x=>x>=raw);
+  lo=Math.max(0,Math.floor(lo/step)*step);hi=Math.ceil(hi/step)*step;
+  const X=x=>L+(x-days[0])/(days.at(-1)-days[0])*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-Bm);
+  const day=x=>{const d=new Date(x);return d.getUTCMonth()+1+'/'+d.getUTCDate()};
+  let g='';for(let v=lo;v<=hi+step/2;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  const c=['a','b'],ids=[st.a,st.b];
+  el.innerHTML=`<div class="legend">${ids.map((k,i)=>`<span><i class="key k${c[i]}"></i>${esc(label(k))}</span>`).join('')}</div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(TREND[f])} 추이">${g}<text x="${L}" y="${H-4}">${day(days[0])}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${day(days.at(-1))}</text><line id="cross" y1="${T}" y2="${H-Bm}" stroke="var(--sub)" visibility="hidden"/>${S.map((s,i)=>s.length?`<polyline fill="none" stroke="var(--${c[i]})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${s.map(p=>X(p.x)+','+Y(p.v)).join(' ')}"/><circle cx="${X(s.at(-1).x)}" cy="${Y(s.at(-1).v)}" r="5" fill="var(--${c[i]})" stroke="var(--card)" stroke-width="2"/>`:'').join('')}</svg><div class="tip" hidden></div></div>`;
+  const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),cr=el.querySelector('#cross');
+  svg.onpointermove=e=>{
+    const r=svg.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,d=days.reduce((p,x)=>Math.abs(X(x)-mx)<Math.abs(X(p)-mx)?x:p);
+    cr.setAttribute('x1',X(d));cr.setAttribute('x2',X(d));cr.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${day(d)}</b>`+S.map((s,i)=>{const p=s.find(p=>p.x===d);return p?`<div><i class="key k${c[i]}"></i>${esc(label(ids[i]))} <b>${fmt(p.v)}</b></div>`:''}).join('');
+    tip.hidden=false;const px=X(d)*r.width/W;
+    tip.style.left=Math.max(0,px>r.width/2?px-tip.offsetWidth-10:px+10)+'px';
+  };
+  svg.onpointerleave=()=>{tip.hidden=true;cr.setAttribute('visibility','hidden')};
+}
+
+async function list(){
+  const cols=[['power','총전투력'],['avg_power','평균'],['power_gain_7d','7일 증가'],['hero_total','영웅'],['chief_gear_power','치프 장비'],['troop_power','병력'],['active_players','맵 인원'],['alliance_count','연맹'],['age_days','나이(일)'],['top','1위 연맹 비중']];
+  const all=(await Promise.all(index.servers.map(s=>get(`states/${s.kid}.json`)))).filter(Boolean).map(s=>{
+    const t=s.boards.alliance_power?.[0],tot=s.state.alliance_power||s.state.power;
+    return{kid:s.kid,v:{...s.state,top:t&&tot?t.score/tot*100:null}}});
+  const val=s=>isNum(s.v[st.sort])?s.v[st.sort]:-Infinity;
+  all.sort((x,y)=>(val(y)-val(x))*(st.desc?1:-1)||0);
+  main.innerHTML=`<section class="card"><h2>전체 서버</h2><p class="sub">항목 이름을 누르면 정렬됩니다. 1위 연맹 비중이 높으면 한 연맹이 서버를 주도한다는 뜻입니다.</p><div class="scroll"><table><thead><tr><th class="t">서버</th>${cols.map(([k,n])=>`<th${k===st.sort?` aria-sort="${st.desc?'descending':'ascending'}"`:''}><button data-sort="${k}">${n}${k===st.sort?(st.desc?' ▼':' ▲'):''}</button></th>`).join('')}</tr></thead><tbody>${all.map(s=>`<tr><td class="t"><b>${esc(label(s.kid))}</b></td>${cols.map(([k])=>`<td>${k==='top'&&isNum(s.v.top)?s.v.top.toFixed(1)+'%':fmt(s.v[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  main.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;st.desc=st.sort===k?!st.desc:true;st.sort=k;render()});
+}
+
+const arr=(v,...ks)=>Array.isArray(v)?v:v&&typeof v==='object'?(ks.map(k=>v[k]).find(Array.isArray)||[]):[];
+function player(w,i){
+  const p=w.player||w,al=p.alliance,heroes=arr(w.heroes,'heroes','items'),cg=w.chief_gear||{},items=arr(cg,'items'),troops=arr(w.troops,'troops','items');
+  const tr=troops.map(t=>`${TROOP[t.type]||esc(t.type)} T${esc(t.tier)}${t.fire_crystal_level?` FC${esc(t.fire_crystal_level)}`:''}`).join(', ');
+  const gear=g=>`${esc(g.name||g.slot)} +${esc(g.enhancement_level??0)}${g.refine_level?` (숙련 ${esc(g.refine_level)})`:''}`;
+  return `<details${i?'':' open'}><summary><span>${i+1}</span><b>${al?.abbr?`[${esc(al.abbr)}] `:''}${esc(p.nick_name)} <small>용광로 ${esc(p.furnace_level??'–')}</small></b><span class="num">${fmt(p.power)}</span></summary><div class="pd">
+  <h3>병력</h3>${tr||'<span class="sub">정보 없음</span>'}
+  <h3>아레나 방어 영웅</h3>${heroes.length?`<div class="scroll"><table><thead><tr><th class="t">영웅</th><th>레벨</th><th>별</th><th>전용무기</th><th class="t">장비</th></tr></thead><tbody>${heroes.map(h=>`<tr><td class="t"><b>${esc(h.name)}</b></td><td>${esc(h.level??'–')}</td><td>${esc(h.star_label??h.stars??h.star??'–')}</td><td>${h.exclusive_gear_level?'Lv.'+esc(h.exclusive_gear_level):'–'}</td><td class="t" style="max-width:none;white-space:normal;min-width:240px">${arr(h.gear).map(gear).join(', ')||'–'}</td></tr>`).join('')}</tbody></table></div>`:'<span class="sub">정보 없음</span>'}
+  <h3>치프 장비</h3>${cg.hidden?'<span class="sub">본인이 비공개로 설정했습니다.</span>':items.length?`<div class="scroll"><table><tbody>${items.map(x=>`<tr><td class="t">${esc(x.name||x.slot)}</td><td class="t">${esc(x.quality??'')}${x.tier?' T'+esc(x.tier):''}${x.star?' ★'+esc(x.star):''}</td><td>${fmt(x.score)}</td></tr>`).join('')}</tbody></table></div>`:'<span class="sub">정보 없음</span>'}</div></details>`;
+}
+async function players(){
+  const d=await get(`players/${st.a}.json`);
+  main.innerHTML=`<section class="card"><div class="row"><div><h2>상위 플레이어</h2><p class="sub">${d?when(d.fetched_at)+' 기준, 하루 1번 갱신. ':''}영웅은 아레나 방어 팀이라 집결 때와 다를 수 있습니다.</p></div><select id="a" aria-label="서버">${srvOpts(st.a)}</select></div>${d?d.players.map(player).join(''):'<p>이 서버의 플레이어 상세가 아직 없습니다.</p>'}</section>`;
+  $('#a').onchange=e=>{st.a=e.target.value;render()};
+}
+
+let seq=0;
+async function render(){
+  const focus=document.activeElement?.id,my=++seq;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===st.tab));
+  history.replaceState(null,'','?'+new URLSearchParams({tab:st.tab,a:st.a,b:st.b}));
+  try{await({compare,list,players}[st.tab])();if(focus&&my===seq)document.getElementById(focus)?.focus()}
+  catch(e){console.error(e);main.innerHTML='<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>'}
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;render()});
+(async()=>{
+  try{index=await get('index.json')}catch(e){console.error(e)}
+  if(!index?.servers?.length){main.innerHTML='<section class="card">아직 수집된 데이터가 없습니다.</section>';return}
+  const ids=index.servers.map(s=>s.kid);
+  if(!ids.includes(st.a))st.a=ids[0];
+  if(!ids.includes(st.b))st.b=ids.find(k=>k!==st.a)||st.a;
+  if(!['compare','list','players'].includes(st.tab))st.tab='compare';
+  $('#updated').textContent=when(index.updated_at)+' 갱신';
+  render();
+})();
+</script>
+</body>
+</html>
