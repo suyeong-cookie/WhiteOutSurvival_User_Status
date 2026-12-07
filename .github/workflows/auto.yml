@@ -1,0 +1,19 @@
+name: 자동 실행
+
+# 예약이 빠질 때를 대비한 두 번째 예약. 수집(update.yml)을 깨우기만 한다.
+on:
+  schedule:
+    - cron: "28 */2 * * *"
+    - cron: "6 0 * * *" # 하루 한도가 새로 채워진 직후 (한국 오전 9시 6분)
+
+permissions:
+  actions: write
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

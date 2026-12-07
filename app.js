@@ -200,10 +200,10 @@ async function pageTop() {
 }
 
 // ── 3. 왕국 ─────────────────────────────
-const KT = { '': '개요', players: '플레이어', alliances: '연맹', map: '지도', changes: '변화' };
+const KT = { '': '개요', players: '플레이어', alliances: '연맹', map: '지도', svs: 'SvS', changes: '변화' };
 function kHead(W, tab) {
   const s = W.s;
-  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>개설 ${fmt(s.age_days)}일, 총전투력 ${s.rank ? s.rank.toLocaleString() + '위' : '–'}, 건강도 ${fmt(s.health)}. ${when(W.at)} 기준</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || !['map', 'changes'].includes(k)).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
+  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>개설 ${fmt(s.age_days)}일, 총전투력 ${s.rank ? s.rank.toLocaleString() + '위' : '–'}, 건강도 ${fmt(s.health)}. ${when(W.at)} 기준</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || !['map', 'svs', 'changes'].includes(k)).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
 }
 const wait = W => W.tracked || W.full ? '' : `<section class="card"><p style="margin:0"><b>이 왕국의 순위는 아직 수집 전입니다.</b> 전투력이 높은 왕국부터 차례로 받고 있습니다.</p></section>`;
 let kBoard = 'personal_power';
@@ -214,6 +214,7 @@ async function pageKingdom(kid, tab = '', sub) {
   const head = kHead(W, tab);
   if (tab === 'players') return kPlayers(W, head);
   if (tab === 'map') return kMap(W, head, sub);
+  if (tab === 'svs') return kSvs(W, head);
   if (tab === 'changes') return kChanges(W, head);
   if (tab === 'alliances') {
     main.innerHTML = head + wait(W) + `<section class="card"><h2>연맹 순위</h2>${W.alliances.map((a, i) => allyLi(W, a, i + 1)).join('') || none('데이터가 없습니다.')}</section>`;
@@ -252,6 +253,21 @@ async function kChanges(W, head) {
   main.innerHTML = head + `<div class="two"><section class="card"><div class="row"><h2>이전과 변화</h2><select id="ef" aria-label="종류">${opts({ '': '전체', ...EV }, '')}</select></div><div id="el"></div></section><section class="card"><div class="row"><h2>최근 7일 전투력 상승</h2></div>${gain.map(([u, g], i) => byU[u] ? li(W, byU[u], i + 1, '+' + fmt(g)) : '').join('') || none('기록이 이틀치 이상 쌓이면 나옵니다.')}</section></div>`;
   const draw = () => $('#el').innerHTML = (ev || []).filter(e => !f || e.t === f).slice(0, 200).map(e => `<a class="li" href="#/p/${W.kid}/${e.c}"><span class="no">${esc(e.d.slice(5).replace('-', '/'))}</span>${face(W.by[e.c]?.v)}<span class="nm"><b>${esc(e.n)}</b><small>${evText(e)}</small></span><span class="val">${fmt(e.p)}</span></a>`).join('') || none('오늘부터 매일 명단을 비교해 기록합니다. 첫 기록은 내일 나옵니다.');
   $('#ef').onchange = e => { f = e.target.value; draw(); }; draw();
+}
+
+async function kSvs(W, head) {
+  const [h, book, hist] = await Promise.all([get(`phist/${W.kid}.json`), get(`svs/${W.kid}.json`), get(`history/${W.kid}.json`)]);
+  const byU = Object.fromEntries(W.members.map(m => [m.u, m])); let span = 2;
+  const seasons = Object.entries(book || {}).sort((x, y) => y[0] - x[0]);
+  const season = ([n, s]) => {
+    const sc = s.scores, opp = sc?.opponent ?? s.match?.opponent?.kid, rows = (s.players?.rows || []);
+    return `<section class="card"><h2>SvS 시즌 ${esc(n)}: #${W.kid} 대 #${esc(opp ?? '부전승')}</h2>${sc ? duel([['합계', sc.score, sc.opponent_score, 'bar'], ...(sc.days || []).map(d => [`준비 ${esc(d.day)}일차`, d.state_score, d.opponent_score, 'bar'])], '#' + W.kid, '#' + opp) : ''}${opp ? `<div class="acts" style="margin-top:12px"><a class="btn" href="#/vs/${W.kid}/${esc(opp)}">두 왕국 전력 비교</a></div>` : ''}${rows.length ? `<h3>개인 점수</h3>${rows.slice(0, 50).map(r => `<div class="li"><span class="no">${esc(r.rank)}</span>${face(W.by[r.chief_id]?.v || r.avatar_url)}<span class="nm"><b>${esc(r.nick_name)}</b><small>[${esc(r.alliance_abbr)}] 왕국 #${esc(r.kid)}</small></span><span class="val">${fmt(r.score)}</span></div>`).join('')}` : ''}</section>`;
+  };
+  main.innerHTML = head + `<div class="acts">${out('state/' + W.kid, 'SvS·성 전투 기록')}</div>${seasons.map(season).join('')}<section class="card"><form class="bar-f" id="opf" style="margin:0"><input id="op" inputmode="numeric" placeholder="상대 왕국 번호" aria-label="상대 왕국 번호"><button class="btn">상대 왕국과 비교</button></form></section><div class="two"><section class="card"><div class="row"><h2>전투 기록 (처치 증가)</h2><select id="sp2" aria-label="기간">${opts({ 2: '최근 1일', 4: '최근 3일', 8: '최근 7일', 31: '최근 30일' }, 2)}</select></div><div id="kl"></div></section><section class="card"><div class="row"><h2>왕국 처치 추이</h2></div><div id="ch"></div></section></div>`;
+  $('#opf').onsubmit = e => { e.preventDefault(); const k = $('#op').value.replace(/\D/g, ''); if (k) location.hash = `#/vs/${W.kid}/${k}`; };
+  const draw = () => { const g = Object.entries(h?.k || {}).map(([u, r]) => { const v = r.slice(-span).filter(isNum); return [u, v.length > 1 ? v.at(-1) - v[0] : 0]; }).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 50); $('#kl').innerHTML = g.map(([u, n], i) => byU[u] ? li(W, byU[u], i + 1, '+' + fmt(n)) : '').join('') || none('처치 기록을 매일 쌓고 있습니다. 이틀치가 모이면 누가 얼마나 싸웠는지 나옵니다.'); };
+  $('#sp2').onchange = e => { span = +e.target.value; draw(); }; draw();
+  chart($('#ch'), [{ pts: (hist || []).filter(r => isNum(r.kills)).map(r => ({ x: Date.parse(r.d), v: r.kills })) }]);
 }
 
 // ── 4. 연맹 ─────────────────────────────

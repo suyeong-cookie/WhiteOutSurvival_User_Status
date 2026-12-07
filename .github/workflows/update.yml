@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
   pages: write
   id-token: write
 
@@ -39,6 +40,7 @@ jobs:
           fi
 
       - name: API 수집
+        id: fetch
         run: python3 scripts/fetch.py
         env:
           WOS_KEY: ${{ secrets.WOS_KEY }}
@@ -60,3 +62,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
       - id: deploy
         uses: actions/deploy-pages@v5
+
+      # 오늘 한도가 남았으면 다음 수집을 스스로 시작
+      - if: steps.fetch.outputs.more == '1'
+        run: gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

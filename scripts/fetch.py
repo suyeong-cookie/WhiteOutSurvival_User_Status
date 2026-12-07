@@ -22,7 +22,8 @@ API = os.environ.get("WOS_API") or "https://api.whiteoutstats.com/v1"
 KEY = os.environ.get("WOS_KEY", "").strip()
 TOP_PLAYERS = max(0, min(50, int(os.environ.get("TOP_PLAYERS") or 10)))
 
-DAILY_RESERVE = 150        # 이만큼은 남겨 두고 멈춘다
+DAILY_RESERVE = 50         # 이만큼은 남겨 두고 멈춘다
+BULK_RESERVE = 350         # 대량 수집은 이만큼 남기고 멈춘다 (나머지 시간 갱신용)
 PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
 ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
@@ -49,7 +50,7 @@ SUMMARY_FIELDS = ["kid", "age_days", "player_count", "active_players", "active_7
                   "migrant_score", "labyrinth", "master_power"]
 ROW_FIELDS = ["rank", "chief_id", "uid", "nick_name", "aid", "abbr", "name", "score"]
 HISTORY_FIELDS = ["power", "hero_total", "troop_power", "chief_gear_power",
-                  "chief_charm_power", "active_players", "player_count"]
+                  "chief_charm_power", "active_players", "player_count", "kills", "alliance_kills"]
 
 
 class ApiError(Exception):
@@ -257,6 +258,27 @@ def fetch_players(kid, boards):
     write_json(path, {"ts": old["ts"] if recent else int(time.time()), "v": 2, "tries": tries + 1, "fetched_at": now_iso(), "players": players})
 
 
+def fetch_svs(kid):
+    """SvS 매치업·점수·개인 순위. Frosty 키일 때만 API가 준다."""
+    if not quota.get("frosty"):
+        return
+    got = {}
+    for name, path in (("match", "svs"), ("scores", "svs/scores"),
+                       ("players", "svs/ranks?type=players&phase=overall&scope=pair&limit=100"),
+                       ("alliances", "svs/ranks?type=alliances&phase=overall&scope=pair&limit=100")):
+        try:
+            got[name] = call(f"/states/{kid}/{path}")
+        except ApiError as e:
+            if e.status not in (403, 404):
+                raise
+    season = (got.get("match") or got.get("scores") or {}).get("season")
+    if season:
+        path = DATA / "svs" / f"{kid}.json"
+        book = read_json(path, {})
+        book.setdefault(str(season), {}).update(got)
+        write_json(path, book)
+
+
 def is_recent(old):
     return time.time() - old.get("ts", 0) < PLAYER_REFRESH_HOURS * 3600
 
@@ -358,20 +380,22 @@ def record_changes(kid, old, alliances, members):
 
 
 def save_player_history(kid, members):
-    """플레이어별 전투력 기록 (최근 60일)."""
+    """플레이어별 전투력과 처치 기록 (최근 60일)."""
     path = DATA / "phist" / f"{kid}.json"
     h = read_json(path, {"days": [], "p": {}})
     today = now_iso()[:10]
     if today not in h["days"]:
         h["days"].append(today)
     i, n = h["days"].index(today), len(h["days"])
-    for u, m in members.items():
-        row = h["p"].setdefault(str(u), [])
-        row.extend([None] * (n - len(row)))
-        row[i] = m["p"]
     cut = max(0, n - 60)
+    for key in ("p", "k"):  # p=전투력, k=처치
+        book = h.setdefault(key, {})
+        for u, m in members.items():
+            row = book.setdefault(str(u), [])
+            row.extend([None] * (n - len(row)))
+            row[i] = m[key]
+        h[key] = {u: r[cut:] for u, r in book.items() if any(v is not None for v in r[cut:])}
     h["days"] = h["days"][cut:]
-    h["p"] = {u: r[cut:] for u, r in h["p"].items() if any(v is not None for v in r[cut:])}
     write_json(path, h)
 
 
@@ -411,10 +435,7 @@ def due(ts, c, hours):
 def fetch_bulk(tracked):
     """남은 무료 한도를 오늘 안에 다 쓰도록 나눠 쓴다.
     1) 추적 왕국 전원 (하루 1번)  2) 다른 왕국 최상위 플레이어  3) 다른 왕국 순위"""
-    hours = 24 - datetime.now(timezone.utc).hour
-    left = max(0, (quota["day"] or 0) - DAILY_RESERVE - 50)
-    budget = left if hours <= 2 else left / hours * 3  # 예약이 건너뛰어도 다 쓰도록 넉넉히
-    budget = int(min(RUN_CALLS, budget))
+    budget = min(RUN_CALLS, max(0, (quota["day"] or 0) - BULK_RESERVE))
     print(f"  대량 수집에 {budget}회 사용")
     ts_path = DATA / "detail_ts.json"
     ts = read_json(ts_path, {})
@@ -669,6 +690,8 @@ def main():
 
     usage = call("/usage", cost=0)
     quota["day"] = (usage.get("daily") or {}).get("remaining")
+    quota["frosty"] = bool(usage.get("frosty"))
+    begin = quota["day"]
     print(f"서버 {len(servers)}개, 오늘 남은 호출 {quota['day']}회")
 
     ok, results = 0, {}
@@ -684,7 +707,7 @@ def main():
                 print(f"::warning::{s['kid']} 실패: {e}")
         jobs = []
         for kid, r in results.items():
-            jobs += [(fetch_facilities, kid), (fetch_players, kid, r["boards"])]
+            jobs += [(fetch_facilities, kid), (fetch_svs, kid), (fetch_players, kid, r["boards"])]
         for kid, r in results.items():
             jobs.append((fetch_roster, kid, r["boards"]))
         tracked = [s["kid"] for s in servers]
@@ -707,6 +730,11 @@ def main():
             index.append({**s, "fetched_at": read_json(path, {}).get("fetched_at")})
     write_json(DATA / "index.json", {"updated_at": now_iso(), "calls_left": quota["day"], "servers": index})
     print(f"끝. 오늘 남은 호출 {quota['day']}회")
+    # 충분히 일했고 한도도 남았으면 바로 이어서 한 번 더 돌린다 (헛도는 반복은 막는다)
+    spent, left = (begin or 0) - (quota["day"] or 0), quota["day"] or 0
+    if os.environ.get("GITHUB_OUTPUT") and spent >= 200 and left >= BULK_RESERVE + 150:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("more=1\n")
     if ok == 0:
         sys.exit("모든 서버 수집에 실패했습니다. 위 경고를 확인하세요.")
 
