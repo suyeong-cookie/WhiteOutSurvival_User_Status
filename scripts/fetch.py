@@ -28,6 +28,7 @@ ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
 ALLIANCES = 40             # 연맹원 명단을 받을 상위 연맹 수 (하루 1번, 연맹 1개 = 호출 1회)
 MAP_PLAYERS = 300          # 지도 좌표를 받을 상위 인원 (하루 1번, 1명 = 호출 1회)
+OTHER_CALLS = 400          # 한 번 실행에서 다른 왕국 수집에 쓸 최대 호출 수
 COMFORT = 1500             # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
 
 CORE_BOARDS = ["personal_power", "hero_total", "chief_gear", "chief_charm",
@@ -235,7 +236,7 @@ def fetch_facilities(kid):
 def fetch_players(kid, boards):
     path = DATA / "players" / f"{kid}.json"
     old = read_json(path, {})
-    recent = time.time() - old.get("ts", 0) < PLAYER_REFRESH_HOURS * 3600
+    recent = is_recent(old) and old.get("v") == 2
     # 영웅 정보가 빈 사람이 있으면 다음 회차에 다시 받는다 (하루 3번까지)
     missing = any(not p.get("heroes") for p in old.get("players", []))
     tries = old.get("tries", 1) if recent else 0
@@ -252,7 +253,7 @@ def fetch_players(kid, boards):
         return
     order = {pid: i for i, pid in enumerate(ids)}
     players.sort(key=lambda p: order.get(str(p.get("chief_id")), 999))
-    write_json(path, {"ts": old["ts"] if recent else int(time.time()), "tries": tries + 1, "fetched_at": now_iso(), "players": players})
+    write_json(path, {"ts": old["ts"] if recent else int(time.time()), "v": 2, "tries": tries + 1, "fetched_at": now_iso(), "players": players})
 
 
 def is_recent(old):
@@ -425,6 +426,152 @@ def fetch_summary():
     print(f"  전체 서버 {len(found)}개")
 
 
+AVATAR = "https://gof-formal-avatar.akamaized.net/avatar/"
+OTHER_BOARDS = CORE_BOARDS + ["furnace", "building_power", "research_power", "master_power",
+                              "migrant_score", "labyrinth", "island_prosperity", "rebel_conquest"]
+
+
+def fetch_one_other(kid):
+    """다른 왕국: 랭킹 상위 20명 + 상위 2개 연맹 명단 (호출 3회)."""
+    boards = parse_boards(call(f"/states/{kid}?include=boards&limit=20"))
+    people, out = {}, {}
+    for b in OTHER_BOARDS:
+        if b == "alliance_power":
+            continue
+        for r in boards.get(b, []):
+            if r.get("chief_id"):
+                people[r["chief_id"]] = [r.get("nick_name"), r.get("uid"), r.get("aid")]
+                out.setdefault(b, []).append([r["chief_id"], r["score"]])
+    top = boards.get("alliance_power", [])
+    flags, rows = {}, []
+    for r in top[:2]:
+        try:
+            resp = call(f"/alliances/{kid}/{urllib.parse.quote(str(r.get('abbr')), safe='')}?include=info,roster")
+        except ApiError:
+            continue
+        al = resp.get("alliance") or {}
+        if not al.get("aid"):
+            continue
+        flags[al["aid"]] = [al.get("flag_url"), al.get("count"), al.get("leader_name")]
+        for m in resp.get("members") or []:
+            rows.append([m.get("chief_id"), m.get("uid"), m.get("nick_name"), m.get("power"),
+                         m.get("furnace_level"), m.get("kills"), m.get("alliance_rank_label"), al["aid"],
+                         (m.get("avatar_url") or "").replace(AVATAR, "")])
+    write_json(DATA / "k" / f"{kid}.json", {
+        "fetched_at": now_iso(), "b": out, "p": people, "m": rows, "flags": flags,
+        "al": [[r.get("aid"), r.get("abbr"), r.get("name"), r["score"]] for r in top]})
+
+
+def fetch_others(tracked):
+    """전체 왕국을 전투력 순서로, 오래된 것부터 돌아가며 수집한다."""
+    s = read_json(DATA / "summary.json", {})
+    if not s:
+        return
+    ts_path = DATA / "k_ts.json"
+    ts = read_json(ts_path, {})
+    ki, pi = s["fields"].index("kid"), s["fields"].index("power")
+    rows = sorted(s["rows"], key=lambda r: -(r[pi] or 0))
+    kids = [str(r[ki]) for r in rows if str(r[ki]) not in tracked]
+    kids.sort(key=lambda k: ts.get(k, 0))  # 정렬이 안정적이라 안 받은 왕국은 전투력순
+    hours = 24 - datetime.now(timezone.utc).hour
+    left = max(0, (quota["day"] or 0) - 800)
+    n = int(min(OTHER_CALLS, left / hours * 1.5) // 3)
+    fails = 0
+    try:
+        for kid in kids[:n]:
+            try:
+                fetch_one_other(kid)
+                fails = 0
+            except ApiError as e:
+                print(f"  왕국 {kid} 건너뜀: {e}")
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                fails += 1
+                if fails >= 3:
+                    raise
+                continue
+            ts[kid] = int(time.time())
+    finally:
+        write_json(ts_path, ts)
+    print(f"  다른 왕국 {min(n, len(kids))}개 수집 (누적 {len(ts)}개)")
+
+
+def build_top(tracked):
+    """수집한 왕국 전체에서 상위 100명, 상위 100개 연맹을 뽑는다."""
+    players, alliances = [], []
+    for f in (DATA / "k").glob("*.json"):
+        k, kid = read_json(f, {}), f.stem
+        if kid in tracked:
+            continue
+        pic = {m[0]: m[8] for m in k["m"]}
+        tags = {a[0]: a[1] for a in k["al"]}
+        for c, score in k["b"].get("personal_power", []):
+            n, _, aid = k["p"][str(c)]
+            players.append([kid, c, n, tags.get(aid), score, pic.get(c) or ""])
+        for aid, abbr, name, score in k["al"][:5]:
+            alliances.append([kid, aid, abbr, name, score, (k["flags"].get(str(aid)) or [None])[0]])
+    for kid in tracked:
+        b = read_json(DATA / "states" / f"{kid}.json", {}).get("boards", {})
+        ro = read_json(DATA / "roster" / f"{kid}.json", {})
+        pic = {m["c"]: (m["v"] or "").replace(AVATAR, "") for m in ro.get("members", [])}
+        flag = {a["aid"]: a["flag_url"] for a in ro.get("alliances", [])}
+        al = b.get("alliance_power", [])
+        tags = {a.get("aid"): a.get("abbr") for a in al}
+        for r in b.get("personal_power", []):
+            players.append([kid, r.get("chief_id"), r.get("nick_name"), tags.get(r.get("aid")),
+                            r["score"], pic.get(r.get("chief_id")) or ""])
+        for r in al[:5]:
+            alliances.append([kid, r.get("aid"), r.get("abbr"), r.get("name"), r["score"], flag.get(r.get("aid"))])
+    players.sort(key=lambda r: -r[4])
+    alliances.sort(key=lambda r: -r[4])
+    write_json(DATA / "top.json", {"fetched_at": now_iso(), "count": len(list((DATA / "k").glob("*.json"))),
+                                   "players": players[:100], "alliances": alliances[:100]})
+
+
+def fetch_icons():
+    """영웅, 깃발, 장비 그림을 한 번만 받아 사이트에 같이 올린다."""
+    urls = {f"/assets/icons/alliance_badge_{i:03d}.png" for i in range(1, 7)}
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("icon", "flag_url") and isinstance(v, str):
+                    urls.add(v)
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    for d in ("players", "roster", "facilities"):
+        for f in (DATA / d).glob("*.json"):
+            walk(read_json(f, {}))
+    for f in (DATA / "k").glob("*.json"):
+        urls.update(v[0] for v in read_json(f, {}).get("flags", {}).values() if v[0])
+    done = 0
+    for u in sorted(urls):
+        u = u.replace("https://whiteoutstats.com/", "/")
+        m = re.fullmatch(r"/(?:assets/icons|static/troops)/([\w-]+\.png)", u)
+        if not m or done >= 100:
+            continue
+        path = DATA / "img" / m[1]
+        if path.exists():
+            continue
+        req = urllib.request.Request("https://whiteoutstats.com" + u, headers={"User-Agent": "wos-server-compare/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as res:
+                body = res.read(2_000_000)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                continue
+            raise
+        if body[:4] == b"\x89PNG":
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+            done += 1
+        time.sleep(0.3)
+    print(f"  그림 {done}개 새로 저장")
+
+
 def read_servers():
     servers = []
     for line in SERVERS_FILE.read_text(encoding="utf-8-sig").splitlines():
@@ -461,7 +608,8 @@ def main():
             jobs += [(fetch_facilities, kid), (fetch_players, kid, r["boards"])]
         for kid, r in results.items():
             jobs += [(fetch_roster, kid, r["boards"]), (fetch_cities, kid)]
-        jobs.append((fetch_summary,))
+        tracked = [s["kid"] for s in servers]
+        jobs += [(fetch_summary,), (fetch_icons,), (fetch_others, tracked), (build_top, tracked)]
         for fn, *args in jobs:
             try:
                 fn(*args)
