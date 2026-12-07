@@ -10,7 +10,7 @@ function fmt(v) {
   return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1);
 }
 const when = t => t ? new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
-// 게임 속 파이어 크리스탈 배지: 1~3 갈색 테, 4~5 파란 테, 6부터 보라 꽃
+// 게임 속 파이어 크리스탈 배지: 1~3 갈색 테, 4~5 파란 테, 6~8 보라 꽃, 9부터 금색 꽃
 const ring = (r, deg) => [24 + r * Math.cos(deg * Math.PI / 180), 26 + r * Math.sin(deg * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
 const hex6 = r => 'M' + [0, 1, 2, 3, 4, 5].map(k => ring(r, k * 60 - 90)).join('L') + 'Z';
 const flower = (R, r) => 'M' + ring(R, -90) + [0, 1, 2, 3, 4, 5].map(k => { const d = k * 60 - 90; return `Q${ring(R * .8, d + 19)} ${ring(r, d + 30)}Q${ring(R * .8, d + 41)} ${ring(R, d + 60)}`; }).join('') + 'Z';
@@ -18,8 +18,8 @@ const FC_ART = [
   `<path d="${hex6(24)}" fill="#4f3a36"/><path d="${hex6(22.5)}" fill="#947a72"/><path d="${hex6(18.5)}" fill="#4a0f0c"/>`,
   `<path d="${hex6(24)}" fill="#174a86"/><path d="${hex6(22.5)}" fill="#4aa8f0"/><path d="${hex6(20.5)}" fill="#a9e4ff"/><path d="${hex6(18.5)}" fill="#4a0f0c"/>`,
 ].map(a => a + `<path d="${hex6(17.5)}" fill="#d81f12"/><path d="M24 26 ${ring(17.5, -90)}L${ring(17.5, -30)}Z" fill="#f0402a"/><path d="M24 26 ${ring(17.5, 90)}L${ring(17.5, 150)}Z" fill="#a8140d"/><path d="M11 25 21 20l3-7 4 8 9 3-9 5-3 9-5-8z" fill="#ff8a1c"/>`);
-FC_ART.push(`<path d="${hex6(25)}" fill="#4b0b6e"/><path d="${hex6(23.5)}" fill="#a31fd0"/><path d="${flower(25, 17)}" fill="#f07bf5" stroke="#7a1aa0" stroke-width="1"/><path d="${flower(21.5, 13.5)}" fill="#ffc0ff"/><path d="${flower(20, 11.5)}" fill="#5c0d14"/><path d="${flower(18.5, 10.5)}" fill="#cf2416"/><circle cx="24" cy="26" r="9" fill="#f2701c"/>`);
-const fc = n => `<svg class="fcb" viewBox="-1 0 50 52" role="img" aria-label="FC${esc(n)}"><title>FC${esc(n)}</title>${FC_ART[n >= 6 ? 2 : n >= 4 ? 1 : 0]}<text x="24" y="33.5" text-anchor="middle"${n > 9 ? ' textLength="23" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(n)}</text></svg>`;
+for (const [edge, back, petal, line, light] of [['#4b0b6e', '#a31fd0', '#f07bf5', '#7a1aa0', '#ffc0ff'], ['#5e3a08', '#b87a18', '#f6c65a', '#8a5a10', '#fff0b0']]) FC_ART.push(`<path d="${hex6(25)}" fill="${edge}"/><path d="${hex6(23.5)}" fill="${back}"/><path d="${flower(25, 17)}" fill="${petal}" stroke="${line}"/><path d="${flower(21.5, 13.5)}" fill="${light}"/><path d="${flower(20, 11.5)}" fill="#5c0d14"/><path d="${flower(18.5, 10.5)}" fill="#cf2416"/><circle cx="24" cy="26" r="9" fill="#f2701c"/>`);
+const fc = n => `<svg class="fcb" viewBox="-1 0 50 52" role="img" aria-label="FC${esc(n)}"><title>FC${esc(n)}</title>${FC_ART[n >= 9 ? 3 : n >= 6 ? 2 : n >= 4 ? 1 : 0]}<text x="24" y="33.5" text-anchor="middle"${n > 9 ? ' textLength="23" lengthAdjust="spacingAndGlyphs"' : ''}>${esc(n)}</text></svg>`;
 const furnace = n => !isNum(n) ? '–' : n >= 35 ? fc(Math.floor((n - 30) / 5)) : String(n);
 const stage = n => { n %= 10000; return n > 0 ? `${Math.ceil(n / 10)}-${(n - 1) % 10 + 1}` : '–'; };
 
@@ -45,7 +45,7 @@ const KSTAT = [
 const KNAME = Object.fromEntries(KSTAT.map(([k, n]) => [k, n]));
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const TROOP = { infantry: '방패병', lancer: '창병', marksman: '궁병' };
-const HERO = { Magnus: '마그누스', Gregory: '그레고리', Xura: '쇠라', Freya: '프레야', Blanchette: '블랑쉬', Jeronimo: '제로니모', Hector: '헥터', Reina: '레이나', Lynn: '린', Gwen: '그웬', Wayne: '웨인', Renee: '르네', Norah: '노라', Alonso: '알론소', Flint: '플린트', Mia: '미아', Molly: '몰리', Natalia: '나탈리아', Logan: '로건', Philly: '필리', Edith: '에디스', Gordon: '고든', Bradley: '브래들리' };
+const HERO = { Magnus: '마그누스', Gregory: '그레고리', Xura: '쇠라', Freya: '프레야', Blanchette: '블랑쉬', Jeronimo: '제로니모', Hector: '헥터', Reina: '레이나', Lynn: '린', Gwen: '그웬', Wayne: '웨인', Renee: '레니', Norah: '노라', Alonso: '알론소', Flint: '플린트', Mia: '미아', Molly: '몰리', Natalia: '나탈리아', Logan: '로건', Philly: '필리', Edith: '에디스', Gordon: '고든', Bradley: '브래들리' };
 const GEAR = { helmet: '투구', gloves: '장갑', armor: '갑옷', boots: '신발' };
 const FSTATE = { protected: '보호 중', vulnerable: '공격 가능', capturing: '점령 중', unoccupied: '빈 시설', locked: '잠김' };
 
@@ -181,13 +181,16 @@ const SLOT = {
   helmet: 'M4 16v-4a8 8 0 0 1 16 0v4h-5l-1-4h-4l-1 4z', gloves: 'M8 21v-5l-4-5 2-2 2 2V4h2v6h1V3h2v7h1V4h2v7h1V7h2v9l-2 5z',
   armor: 'M8 3l4 2 4-2 5 4-3 4v10H6V11L3 7z', boots: 'M8 3h7v10l5 3v5H7z', weapon: 'M21 3l-9 9-2-2 8-7zM9 11l4 4-2 1 1 2-2 2-2-2-3 3-2-2 3-3-2-2 2-2 2 1z',
 };
-const ARM = { 1: ['보병', 'M4 4l8-2 8 2v8c0 5-4 8-8 10-4-2-8-5-8-10z'], 2: ['창병', 'M21 3l-5 2 1 1L3 20l1 1L18 7l1 1z'], 3: ['궁병', 'M5 3c9 0 14 7 14 9s-5 9-14 9l8-9zM2 11h14v2H2z'] };
+const ARM = { 1: ['방패병', 'M4 4l8-2 8 2v8c0 5-4 8-8 10-4-2-8-5-8-10z'], 2: ['창병', 'M4 2l10 5-3 2 8 11-3 2-8-11-2 3z'], 3: ['궁병', 'M5 3c9 0 14 7 14 9s-5 9-14 9l8-9zM2 11h14v2H2z'] };
 const svgI = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-function gearTile(slot, name, lv, plus, cls, troop) {
-  const arm = ARM[troop];
-  return `<div class="gt ${cls}" title="${esc(name)}${arm ? ' ' + arm[0] : ''}">${svgI(SLOT[slot] || SLOT.armor)}${arm ? `<i class="gb">${svgI(arm[1])}</i>` : ''}${plus != null ? `<b class="gp">+${esc(plus)}</b>` : ''}<span>Lv. ${esc(lv ?? 0)}</span></div>`;
+// 장비 그림은 gear/ 폴더 (부위 + 병종 번호, 전용 장비는 영웅 이름)
+const EXG = { Hector: '글레이브', Gwen: '호프윙', Renee: '마법 환상 구체' };
+function gearTile(slot, name, lv, plus, cls, troop, art) {
+  const arm = ARM[troop], red = cls === 'redg', p = red && plus >= 100 ? plus - 100 : plus; // 빨간 장비는 게임처럼 101부터 +1
+  const tone = !red ? '' : ['', 'g20', 'g40', 'g60', 'g80', 'g100'][Math.min(5, Math.floor(p / 20))];
+  return `<div class="gt ${cls}" title="${esc(name)}${arm ? ' ' + arm[0] : ''}">${art ? `<img src="gear/${art}.png" alt="" loading="lazy">` : svgI(SLOT[slot] || SLOT.armor)}${arm ? `<i class="gb">${svgI(arm[1])}</i>` : ''}${p != null ? `<b class="gp ${tone}">+${esc(p)}</b>` : ''}<span>Lv.${esc(lv ?? 0)}</span></div>`;
 }
-const heroCard = h => `<article class="hc"><div class="hh">${img(h.icon, 'hp', PERSON)}<div><h3>${esc(HERO[h.name] || h.name)}</h3><div class="stars" aria-label="${esc(h.stars)}성">${'★'.repeat(Math.min(5, h.stars || 0))}</div><dl><dt>성급</dt><dd>${esc(h.stars ?? '–')}성</dd><dt>영웅 레벨</dt><dd>${esc(h.level ?? '–')}</dd><dt>전용 장비 레벨</dt><dd>${esc(h.exclusive_gear_level || '–')}</dd><dt>슬롯</dt><dd>${esc(h.position ?? '–')}</dd></dl></div></div><p class="gl">장비</p><div class="gts">${h.exclusive_gear_level ? gearTile('weapon', h.exclusive_gear?.name || '전용 장비', h.exclusive_gear_level, null, 'gold') : ''}${(h.gear || []).map(g => { const s = String(g.slot).toLowerCase(); return gearTile(s, `${GEAR[s] || ''} ${g.name || ''}`, g.refine_level, g.enhancement_level ?? 0, g.red ? 'redg' : g.quality >= 5 ? 'gold' : g.quality === 4 ? 'epic' : 'rare', g.troop); }).join('')}</div></article>`;
+const heroCard = h => `<article class="hc"><div class="hh">${img(h.icon, 'hp', PERSON)}<div><h3>${esc(HERO[h.name] || h.name)}</h3><div class="stars" aria-label="${esc(h.stars)}성">${'★'.repeat(Math.min(5, h.stars || 0))}</div><dl><dt>성급</dt><dd>${esc(h.stars ?? '–')}성</dd><dt>영웅 레벨</dt><dd>${esc(h.level ?? '–')}</dd><dt>전용 장비 레벨</dt><dd>${esc(h.exclusive_gear_level || '–')}</dd><dt>슬롯</dt><dd>${esc(h.position ?? '–')}</dd></dl></div></div><p class="gl">장비</p><div class="gts">${h.exclusive_gear_level ? gearTile('weapon', EXG[h.name] || h.exclusive_gear?.name || '전용 장비', h.exclusive_gear_level, null, 'exg', null, EXG[h.name] && h.name.toLowerCase()) : ''}${(h.gear || []).map(g => { const s = String(g.slot).toLowerCase(); return gearTile(s, `${GEAR[s] || ''} ${g.name || ''}`, g.refine_level, g.enhancement_level ?? 0, g.red ? 'redg' : g.quality >= 5 ? 'gold' : g.quality === 4 ? 'epic' : 'rare', g.troop, GEAR[s] && ARM[g.troop] ? s + g.troop : ''); }).join('')}</div></article>`;
 const LB = { 'Personal Power': 'personal_power', 'Kill Count': 'kills', 'Furnace Level': 'furnace', 'Migrant Score': 'migrant_score', 'The Labyrinth': 'labyrinth', 'Exploration Stage': 'rebel_conquest', 'Island Prosperity': 'island_prosperity', 'Land of Heroes': 'land_of_heroes', 'Cave of Monsters': 'cave_of_monsters', 'Charm Mine': 'charm_mine', 'Research Center': 'research_center', 'Gear Forge': 'gear_forge', 'Gaia Heart': 'gaia_heart' };
 
 // ── 1. 전체 왕국 ──────────────────────────
@@ -345,8 +348,8 @@ async function pagePlayer(kid, c, tab = '') {
 
 // ── 6. 비교 ─────────────────────────────
 async function pageVs(x, y) {
-  const [K, index] = await Promise.all([kingdoms(), get('index.json')]);
-  x ||= index?.servers[0]?.kid || K.list[0].kid; y ||= K.list.find(k => k.kid !== x).kid;
+  const K = await kingdoms();
+  x ||= 3730; y ||= +x === 3713 ? 3730 : 3713;
   const a = K.by[x], b = K.by[y], G = { power: '전투력', hero_total: '영웅과 장비', troop_power: '병력과 육성', player_count: '왕국 상태' };
   const form = `<form class="vs-f"><input id="x" inputmode="numeric" value="${esc(x)}" aria-label="왼쪽 왕국 번호"><button class="btn">대결!</button><input id="y" inputmode="numeric" value="${esc(y)}" aria-label="오른쪽 왕국 번호"></form>`;
   const s = (k, n) => side(CASTLE, '왕국', '#' + esc(n), k ? `총전투력 ${k.rank.toLocaleString()}위` : '없는 왕국', '#/k/' + esc(n));
