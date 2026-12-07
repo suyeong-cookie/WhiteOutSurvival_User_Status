@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>화이트아웃 왕국 현황</title>
 <meta name="description" content="화이트아웃 서바이벌의 모든 왕국과 플레이어, 연맹 정보를 봅니다.">
-<script>try{document.documentElement.dataset.theme=localStorage.theme||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#edf2f7;--card:#fff;--tile:#f1f5f9;--ink:#15202b;--sub:#566575;--line:#dae2ea;--hover:#f4f8fb;--a:#257de0;--b:#f47230;--c:#00a888;--none:#8592a0;--ice:#d9e9f6;--key:#1268c4}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0c141d;--card:#141f2b;--tile:#1b2937;--ink:#eaf1f8;--sub:#93a6b9;--line:#263646;--hover:#1a2836;--a:#338ced;--b:#e76624;--c:#00a888;--none:#75828f;--ice:#182635;--key:#7cc4ff}
+:root{color-scheme:light;--bg:#e6f0fb;--card:#fff;--tile:#f2f7fd;--ink:#0b2042;--sub:#4c648a;--line:#d0dff0;--hover:#f2f7fd;--a:#257de0;--b:#f47230;--c:#00a888;--none:#8592a0;--ice:#d5e6f8;--key:#1b62c9;--gold:#ffd84f}
+:root[data-theme=dark]{color-scheme:dark;--bg:#041730;--card:#0a2445;--tile:#113158;--ink:#eef5ff;--sub:#a3bbdb;--line:#1d4171;--hover:#113158;--a:#338ced;--b:#e76624;--c:#00a888;--none:#75828f;--ice:#0f2f57;--key:#8cc6ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--key);outline-offset:2px}
@@ -68,10 +71,41 @@ footer{color:var(--sub);font-size:13px;padding:16px 0 40px}footer a{text-decorat
 [hidden]{display:none!important}
 @media(max-width:760px){.two,.mapgrid{grid-template-columns:minmax(0,1fr)}.two{gap:0}h1{font-size:27px}.card{padding:16px 14px;border-radius:14px}.pic.xl{width:72px;height:72px;border-radius:18px}.tiles{grid-template-columns:1fr 1fr}.heroes{grid-template-columns:1fr 1fr}.tile dd{font-size:16px}
 .top nav{order:3;width:100%}#find input{width:104px}.duel{grid-template-columns:72px 1fr 1fr 72px;gap:2px 6px}.duel .l{grid-column:1/-1;grid-row:1}.duel small{display:inline;margin-left:6px}.va,.vb{font-size:13px}.kgrid{grid-template-columns:1fr 1fr;gap:8px}.kc{padding:12px}.kh{display:block}.kh b{display:block;font-size:21px}}
+
+/* 로고의 밤하늘, 눈, 금색 */
+html{overflow-x:clip}
+h1,.stats dd,.kh b,.logo{font-family:Montserrat,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:800}
+.top{background:#001a35;border:0;color:#fff}.logo{display:flex;align-items:center;gap:10px}.logo img{width:40px;height:40px;border-radius:10px;display:block}.logo small{font:600 11px/1 system-ui;color:#a9c6ec;display:block;margin-top:3px}
+.top nav a{color:#a9c6ec}.top nav a[aria-current]{color:var(--gold)}
+.top input,.top .btn{background:#0c325f;border-color:#24508a;color:#fff}.top input::placeholder{color:#a9c6ec}
+.hero{position:relative;margin:0 calc(50% - 50vw) 8px;padding:28px calc(50vw - 50%) 76px;color:#fff;overflow:hidden;
+ background:radial-gradient(1.5px 1.5px at 12% 22%,#fff,#0000),radial-gradient(1px 1px at 22% 58%,#cfe4ff,#0000),radial-gradient(1.5px 1.5px at 34% 14%,#fff,#0000),radial-gradient(1px 1px at 47% 40%,#cfe4ff,#0000),radial-gradient(2px 2px at 58% 18%,#fff,#0000),radial-gradient(1px 1px at 66% 62%,#fff,#0000),radial-gradient(1.5px 1.5px at 76% 30%,#cfe4ff,#0000),radial-gradient(1px 1px at 85% 12%,#fff,#0000),radial-gradient(1.5px 1.5px at 93% 48%,#fff,#0000),linear-gradient(#001a35,#03305f 55%,#1a62b8)}
+.hero::after{content:"";position:absolute;left:-8%;right:-8%;bottom:-1px;height:46px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero>*{position:relative;z-index:1}.hero p,.back,.hero .stats dt{color:#c3dafa}.back:hover{color:#fff}.hero .stats dd{color:var(--gold)}
+.hero .tabs{border-color:#ffffff30}.hero .tabs a{color:#c3dafa}.hero .tabs a[aria-current]{color:var(--gold);border-color:var(--gold)}
+.home{display:flex;align-items:center;gap:36px}.home>div{min-width:0}.biglogo{width:210px;height:210px;border-radius:40px;flex:none;box-shadow:0 0 0 4px #ffffff24,0 14px 40px #000a}
+.card,.kc,.pc{border:1px solid var(--line);box-shadow:0 2px 10px #0b204210}.kc{border-top:3px solid var(--a)}.kc:hover,.pc:hover{border-color:var(--key)}.tile{border:1px solid var(--line)}
+.pic[src*=alliance_badge]{background:linear-gradient(#2f7fdc,#164a94);padding:3px}
+/* 플레이어 프로필 */
+.center{text-align:center;padding-top:22px}.center .back{position:absolute;left:max(16px,calc(50vw - 524px));top:22px;width:42px;height:42px;line-height:42px;border-radius:12px;background:#ffffff1f;color:#fff;font-size:18px}.center .pic.xl{box-shadow:0 0 0 3px #fff,0 0 0 6px #5aa7ff,0 10px 30px #0008;margin-bottom:14px}.center h1{font-size:28px}.center p{margin:2px 0 0}.klink{color:var(--gold);font-weight:700}
+.prof{padding:14px 14px 0;margin-top:-30px;position:relative;z-index:2;overflow:hidden}.prow{display:flex;gap:10px}.apill{flex:1;margin:0;min-width:0;flex-wrap:nowrap;background:none;border:1px solid var(--line);padding:10px 14px}.apill em{font-style:normal;color:#b5720b}[data-theme=dark] .apill em{color:var(--gold)}.apill i{font-style:normal;font-weight:700;color:var(--key);background:var(--ice);border-radius:99px;padding:1px 9px}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:66px;border:1px solid var(--line);border-radius:12px;font-weight:700;font-size:13px;color:var(--key)}.act:hover,.apill:hover{border-color:var(--key)}.act span{font-size:18px;line-height:1.2}
+.prof .tabs{margin:14px -14px 0;border:0;border-top:1px solid var(--line);gap:0}.prof .tabs a{flex:1;text-align:center;padding:12px 0}.prof .tabs a[aria-current]{color:var(--key)}
+.sec h2{color:var(--key);font-size:15px}
+.kv{grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}.kv .tile{display:flex;justify-content:space-between;gap:10px;padding:10px 12px}.kv dt{font-size:14px;white-space:nowrap}.kv dd{text-align:right;font-size:15px;margin:0}.lnk{color:var(--key);font-size:13px;margin-left:6px}
+.heroes{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.hc{border:1px solid var(--line);border-top:3px solid #b678f0}
+.hh{display:flex;gap:12px}.hh>div{flex:1;min-width:0}.hp.pic{width:72px;height:72px;border-radius:12px;margin:0}.stars{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 10px;margin-top:4px;color:#e2a008;font-size:18px;letter-spacing:4px}.hh dl{margin:6px 0 0}
+.gl{font-size:13px;font-weight:700;color:var(--sub);margin:10px 0}.gts{display:flex;flex-wrap:wrap;gap:12px 9px}
+.gt{position:relative;width:48px;height:52px;border-radius:9px;color:#33180a;display:flex;justify-content:center;border:2px solid #0003}.gt>svg{width:30px;height:30px;margin-top:5px}.gt>span{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:#fff;background:#000a;border-radius:0 0 6px 6px;line-height:15px}
+.gold{background:linear-gradient(#f6cf54,#c8901a)}.redg{background:linear-gradient(#f58d85,#d24a44)}.epic{background:linear-gradient(#c9a2f2,#8a56c9)}.rare{background:linear-gradient(#8fc3f7,#3f83cc)}
+.gp{position:absolute;top:-9px;right:-7px;background:#a51f1f;color:#fff;font-size:10px;line-height:16px;border-radius:99px;padding:0 5px}.gold .gp{background:#80560a}.epic .gp{background:#5e2f99}.rare .gp{background:#1c5594}
+.gb{position:absolute;top:-8px;left:-8px;width:20px;height:20px;border-radius:6px;background:#24507f;color:#fff;padding:3px;border:1px solid #fff}
+.tp{position:relative}.tp .pic{width:66px;height:66px;display:block}.tp b{position:absolute;top:-7px;right:-9px;background:#c93a1e;color:#fff;border:2px solid var(--gold);border-radius:99px;font-size:11px;min-width:24px;line-height:20px}
+@media(max-width:760px){.hero{padding-bottom:58px}.home{gap:16px}.biglogo{width:104px;height:104px;border-radius:22px}.home .stats{gap:4px 18px}.home .stats dd{font-size:17px}.kv,.heroes{grid-template-columns:1fr}.act{min-width:54px}.kv .tile{padding:9px 12px}.logo small{display:none}.logo img{width:34px;height:34px}}
 </style>
 </head>
 <body>
-<div class="top"><div class="wrap"><a class="logo" href="#/">❄ 화이트아웃 왕국 현황</a><nav aria-label="메뉴"><a href="#/">왕국 목록</a><a href="#/top">전체 순위</a><a href="#/vs">비교</a></nav><form id="find" role="search"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호로 이동"></form><button class="btn" id="theme" aria-label="밝은 화면, 어두운 화면 바꾸기">☾</button></div></div>
+<div class="top"><div class="wrap"><a class="logo" href="#/"><img src="logo.jpg" alt=""><span>왕국 현황<small>화이트아웃 서바이벌 팬 사이트</small></span></a><nav aria-label="메뉴"><a href="#/">왕국 목록</a><a href="#/top">전체 순위</a><a href="#/vs">비교</a></nav><form id="find" role="search"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호로 이동"></form><button class="btn" id="theme" aria-label="밝은 화면, 어두운 화면 바꾸기">☾</button></div></div>
 <main class="wrap" id="main"><p class="sub">불러오는 중…</p></main>
 <footer class="wrap">데이터 출처: <a href="https://whiteoutstats.com" rel="noopener">whiteoutstats.com</a>. 실제 게임과 차이가 날 수 있습니다. 공식 사이트가 아닌 팬 페이지이며, 게임 이미지의 권리는 Century Games에 있습니다.</footer>
 <script src="app.js"></script>

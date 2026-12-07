@@ -157,12 +157,25 @@ function chart(el, series) {
   svg.onpointerleave = () => { tip.hidden = true; cr.setAttribute('visibility', 'hidden'); };
 }
 
+const SLOT = {
+  helmet: 'M4 16v-4a8 8 0 0 1 16 0v4h-5l-1-4h-4l-1 4z', gloves: 'M8 21v-5l-4-5 2-2 2 2V4h2v6h1V3h2v7h1V4h2v7h1V7h2v9l-2 5z',
+  armor: 'M8 3l4 2 4-2 5 4-3 4v10H6V11L3 7z', boots: 'M8 3h7v10l5 3v5H7z', weapon: 'M21 3l-9 9-2-2 8-7zM9 11l4 4-2 1 1 2-2 2-2-2-3 3-2-2 3-3-2-2 2-2 2 1z',
+};
+const ARM = { 1: ['보병', 'M4 4l8-2 8 2v8c0 5-4 8-8 10-4-2-8-5-8-10z'], 2: ['창병', 'M21 3l-5 2 1 1L3 20l1 1L18 7l1 1z'], 3: ['궁병', 'M5 3c9 0 14 7 14 9s-5 9-14 9l8-9zM2 11h14v2H2z'] };
+const svgI = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+function gearTile(slot, name, lv, plus, cls, troop) {
+  const arm = ARM[troop];
+  return `<div class="gt ${cls}" title="${esc(name)}${arm ? ' ' + arm[0] : ''}">${svgI(SLOT[slot] || SLOT.armor)}${arm ? `<i class="gb">${svgI(arm[1])}</i>` : ''}${plus != null ? `<b class="gp">+${esc(plus)}</b>` : ''}<span>Lv. ${esc(lv ?? 0)}</span></div>`;
+}
+const heroCard = h => `<article class="hc"><div class="hh">${img(h.icon, 'hp', PERSON)}<div><h3>${esc(HERO[h.name] || h.name)}</h3><div class="stars" aria-label="${esc(h.stars)}성">${'★'.repeat(Math.min(5, h.stars || 0))}</div><dl><dt>성급</dt><dd>${esc(h.stars ?? '–')}성</dd><dt>영웅 레벨</dt><dd>${esc(h.level ?? '–')}</dd><dt>전용 장비 레벨</dt><dd>${esc(h.exclusive_gear_level || '–')}</dd><dt>슬롯</dt><dd>${esc(h.position ?? '–')}</dd></dl></div></div><p class="gl">장비</p><div class="gts">${h.exclusive_gear_level ? gearTile('weapon', h.exclusive_gear?.name || '전용 장비', h.exclusive_gear_level, null, 'gold') : ''}${(h.gear || []).map(g => { const s = String(g.slot).toLowerCase(); return gearTile(s, `${GEAR[s] || ''} ${g.name || ''}`, g.refine_level, g.enhancement_level ?? 0, g.red ? 'redg' : g.quality >= 5 ? 'gold' : g.quality === 4 ? 'epic' : 'rare', g.troop); }).join('')}</div></article>`;
+const LB = { 'Personal Power': 'personal_power', 'Kill Count': 'kills', 'Furnace Level': 'furnace', 'Migrant Score': 'migrant_score', 'The Labyrinth': 'labyrinth', 'Exploration Stage': 'rebel_conquest', 'Island Prosperity': 'island_prosperity', 'Land of Heroes': 'land_of_heroes', 'Cave of Monsters': 'cave_of_monsters', 'Charm Mine': 'charm_mine', 'Research Center': 'research_center', 'Gear Forge': 'gear_forge', 'Gaia Heart': 'gaia_heart' };
+
 // ── 1. 전체 왕국 ──────────────────────────
 const L = { q: '', band: '', sort: 'power', desc: true, size: 24, page: 1 };
 async function pageKingdoms() {
   const K = await kingdoms(), tot = f => K.list.reduce((s, k) => s + (k[f] || 0), 0);
   const sorts = Object.fromEntries(KSTAT.filter(x => x[0] !== 'health').map(([k, n]) => [k, n]));
-  main.innerHTML = `<section class="hero"><h1>전체 왕국</h1><dl class="stats"><div><dt>왕국</dt><dd>${K.list.length.toLocaleString()}</dd></div><div><dt>플레이어</dt><dd>${tot('player_count').toLocaleString()}</dd></div><div><dt>맵 인원</dt><dd>${tot('active_players').toLocaleString()}</dd></div></dl></section>
+  main.innerHTML = `<section class="hero home"><img class="biglogo" src="logo.jpg" alt="화이트아웃 서바이벌"><div><h1>모든 왕국을 한눈에</h1><dl class="stats"><div><dt>왕국</dt><dd>${K.list.length.toLocaleString()}</dd></div><div><dt>플레이어</dt><dd>${tot('player_count').toLocaleString()}</dd></div><div><dt>맵 인원</dt><dd>${tot('active_players').toLocaleString()}</dd></div></dl></div></section>
   <div class="bar-f"><input id="q" type="search" placeholder="왕국 번호 (예: 3730, 1-20)" value="${esc(L.q)}" aria-label="왕국 번호 검색"><select id="band" aria-label="순위 구간">${opts({ '': '모든 순위', '1-20': '1–20위', '21-50': '21–50위', '51-100': '51–100위', '101-500': '101–500위', '501-1000': '501–1000위', '1001-99999': '1001위 이하' }, L.band)}</select><select id="sort" aria-label="정렬 기준">${opts(sorts, L.sort)}</select><button class="btn" id="dir"></button><select id="size" aria-label="한 번에 볼 개수">${opts({ 12: '12개', 24: '24개', 48: '48개', 96: '96개' }, L.size)}</select></div><div id="res"></div>`;
   const draw = () => {
     let rows = K.list; const q = L.q.replace(/[#\s]/g, ''), m = q.match(/^(\d+)[-–~](\d+)$/);
@@ -265,10 +278,17 @@ const sum = (a, k) => a.reduce((s, m) => s + (m[k] || 0), 0), avg = (a, k) => a.
 
 // ── 5. 플레이어 ───────────────────────────
 async function pagePlayer(kid, c, tab = '') {
-  const W = await world(kid), m = W.by[c];
+  const W = await world(kid), m = W.by[c], my = seq;
   if (!m) { main.innerHTML = `<section class="hero"><a class="back" href="#/k/${esc(kid)}">← 왕국 #${esc(kid)}</a><h1>플레이어를 찾지 못했습니다</h1></section>`; return; }
+  if (!m.w && !W.tracked) {
+    const d = await get(`d/${kid}/${c}.json`);
+    if (my !== seq) return;
+    if (d) { const q = d.player || {}; m.w = d; m.x ||= q.x; m.y ||= q.y; m.v ||= q.avatar_url; m.f ??= q.furnace_level; m.k ??= q.kills; m.r ||= q.alliance?.rank_label; }
+  }
+  for (const r of m.w?.ranks?.leaderboards || []) { const b = LB[r.name]; if (b && r.state_rank && !m.ranks[b]) m.ranks[b] = [r.state_rank, r.value]; }
   const a = W.al[m.a], base = `#/p/${kid}/${c}`, w = m.w, p = w?.player || {};
-  const head = `<section class="hero"><a class="back" href="#/k/${kid}">← 왕국 #${kid}</a><div class="who">${face(m.v, 'xl')}<div><h1>${esc(m.n)}</h1><p>ID ${m.c}, 왕국 #${kid}</p></div></div>${a ? `<a class="apill" href="#/k/${kid}/a/${a.aid}">${flag(a.flag, 's')}<b>[${esc(a.abbr)}] ${esc(a.name)}</b> ${esc(m.r || '')}${a.count ? `, 멤버 ${a.count}명` : ''}</a>` : ''}${tabs([[base, '프로필'], [base + '/history', '기록'], [base + '/alliance', '연맹']], base + (tab ? '/' + tab : ''))}</section>`;
+  const act = (tag, icon, text) => `<${tag} class="act"><span>${icon}</span>${text}</a>`;
+  const head = `<section class="hero center"><a class="back" href="#/k/${kid}" aria-label="왕국 #${kid}(으)로">←</a>${face(m.v, 'xl')}<h1>${esc(m.n)}</h1><p>ID ${m.c}</p><p><a class="klink" href="#/k/${kid}">왕국 #${kid}</a></p></section><section class="card prof"><div class="prow">${a ? `<a class="apill" href="#/k/${kid}/a/${a.aid}">${flag(a.flag)}<span class="nm"><b><em>[${esc(a.abbr)}]</em> ${esc(a.name)}</b><small>${m.r ? `<i>${esc(m.r)}</i> ` : ''}${a.count ? `멤버 ${a.count}명 ` : ''}왕국 ${kid}</small></span></a>` : '<span class="apill">연맹 없음</span>'}${act(`a href="#/vsp/${kid}-${c}"`, '⇄', '비교')}${m.u ? act(`a href="https://whiteoutstats.com/player/${m.u}" target="_blank" rel="noopener"`, '↗', '실시간') : ''}</div>${tabs([[base, '프로필'], [base + '/history', '기록'], [base + '/alliance', '연맹']], base + (tab ? '/' + tab : ''))}</section>`;
   if (tab === 'history') {
     const [h, ev] = W.tracked ? await Promise.all([get(`phist/${kid}.json`), get(`events/${kid}.json`)]) : [];
     const pts = (h?.p[m.u] || []).map((v, i) => ({ x: Date.parse(h.days[i]), v })).filter(q => isNum(q.v)), mine = (ev || []).filter(e => e.u === m.u);
@@ -280,13 +300,11 @@ async function pagePlayer(kid, c, tab = '') {
   const heroes = w?.heroes || [], cg = w?.chief_gear || {}, troops = w?.troops || [];
   const attr = Object.keys(BOARD).filter(b => !STAGE.includes(b) && b !== 'furnace' && m.ranks[b]);
   const shield = p.shield_endtime && p.shield_endtime * 1000 > Date.now();
-  const gearRow = g => `<li><span>${GEAR[String(g.slot).toLowerCase()] || esc(g.slot)}</span><b${g.red ? ' class="red"' : ''}>+${esc(g.enhancement_level ?? 0)}</b><i>Lv. ${esc(g.refine_level ?? 0)}</i></li>`;
-  main.innerHTML = head + `<div class="acts"><a class="btn" href="#/vsp/${kid}-${c}">비교</a>${m.x ? `<a class="btn" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}${m.u ? out('player/' + m.u, '실시간 정보') : ''}</div>
-  <section class="card"><h2>군사정보</h2><dl class="tiles">${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(p.shield_endtime * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? W.pAt : W.rAt || W.at))}</dl></section>
-  <section class="card"><h2>속성</h2><dl class="tiles">${!m.ranks.personal_power ? tile('전투력', fmt(m.p)) : ''}${!m.ranks.kills ? tile('처치', fmt(m.k)) : ''}${attr.map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `왕국 ${kid}에서 <b>#${m.ranks[b][0]}</b>`)).join('')}</dl>${attr.length < 4 ? none(`나머지 항목은 왕국 순위 ${W.tracked ? 100 : 20}위 안에 들어야 나옵니다.`) : ''}</section>
-  <section class="card"><h2>경기장 영웅</h2>${heroes.length ? `<div class="heroes">${heroes.map(h => `<article class="hc"><div class="hp">${img(h.icon, 'hero-p', PERSON)}<span>${'★'.repeat(Math.min(5, h.stars || 0))}</span></div><h3>${esc(HERO[h.name] || h.name)}</h3><dl><dt>영웅 레벨</dt><dd>${esc(h.level)}</dd><dt>전용 장비</dt><dd>${h.exclusive_gear_level ? 'Lv. ' + esc(h.exclusive_gear_level) : '–'}</dd></dl><ul>${(h.gear || []).map(gearRow).join('') || '<li>장비 없음</li>'}</ul></article>`).join('')}</div>` : none(W.tracked ? '영웅 정보는 왕국 상위 50명만 수집합니다.' : '영웅 정보는 추적 중인 왕국의 상위 50명만 수집합니다. 위의 실시간 정보 버튼에서 볼 수 있습니다.')}</section>
-  ${w ? `<div class="two"><section class="card"><h2>병력 등급</h2><div class="troops">${troops.map(t => `<div>${img(t.icon, 'm', PERSON)}<b>${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}${t.fire_crystal_level ? ` FC${esc(t.fire_crystal_level)}` : ''}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') : `<div class="troops">${(cg.items || []).map(x => `<div title="${esc(x.name)}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
-  ${['furnace', ...STAGE].some(b => m.ranks[b]) ? `<section class="card"><h2>왕국 랭킹</h2><dl class="tiles">${['furnace', ...STAGE].filter(b => m.ranks[b]).map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `<b>#${m.ranks[b][0]}</b>`)).join('')}</dl></section>` : ''}`;
+  main.innerHTML = head + `<section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(p.shield_endtime * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.tracked ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
+  <section class="card sec"><h2>속성</h2><dl class="tiles kv">${!m.ranks.personal_power ? tile('전투력', fmt(m.p)) : ''}${!m.ranks.kills ? tile('처치', fmt(m.k)) : ''}${attr.map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `왕국 ${kid}에서 <b>#${m.ranks[b][0]}</b>`)).join('')}</dl>${attr.length < 4 ? none(`나머지 항목은 왕국 순위 ${W.tracked ? 100 : 20}위 안에 들어야 나옵니다.`) : ''}</section>
+  <section class="card sec"><h2>경기장 영웅</h2>${heroes.length ? `<div class="heroes">${heroes.map(heroCard).join('')}</div>` : none('영웅 정보는 전투력이 높은 플레이어부터 차례로 수집합니다. 지금은 위의 실시간 버튼에서 볼 수 있습니다.')}</section>
+  ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="troops">${troops.map(t => `<div><div class="tp">${img(t.icon, 'm', PERSON)}${t.fire_crystal_level ? `<b>${esc(t.fire_crystal_level)}</b>` : ''}</div><b>${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}${t.fire_crystal_level ? `<br>FC${esc(t.fire_crystal_level)}` : ''}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') : `<div class="troops">${(cg.items || []).map(x => `<div title="${esc(x.name)}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
+  ${['furnace', ...STAGE].some(b => m.ranks[b]) ? `<section class="card sec"><h2>왕국 랭킹</h2><dl class="tiles kv">${['furnace', ...STAGE].filter(b => m.ranks[b]).map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `<b>#${m.ranks[b][0]}</b>`)).join('')}</dl></section>` : ''}`;
 }
 
 // ── 6. 비교 ─────────────────────────────

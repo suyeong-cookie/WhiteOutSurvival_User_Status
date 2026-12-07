@@ -28,6 +28,7 @@ ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
 ALLIANCES = 40             # 연맹원 명단을 받을 상위 연맹 수 (하루 1번, 연맹 1개 = 호출 1회)
 MAP_PLAYERS = 300          # 지도 좌표를 받을 상위 인원 (하루 1번, 1명 = 호출 1회)
+ELITE = 1000               # 다른 왕국에서 영웅·장비까지 받을 최상위 인원
 OTHER_CALLS = 400          # 한 번 실행에서 다른 왕국 수집에 쓸 최대 호출 수
 COMFORT = 1500             # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
 
@@ -523,8 +524,38 @@ def build_top(tracked):
             alliances.append([kid, r.get("aid"), r.get("abbr"), r.get("name"), r["score"], flag.get(r.get("aid"))])
     players.sort(key=lambda r: -r[4])
     alliances.sort(key=lambda r: -r[4])
+    write_json(DATA / "top_ids.json", [[r[0], r[1]] for r in players if r[0] not in tracked][:ELITE])
     write_json(DATA / "top.json", {"fetched_at": now_iso(), "count": len(list((DATA / "k").glob("*.json"))),
                                    "players": players[:100], "alliances": alliances[:100]})
+
+
+def fetch_elite():
+    """다른 왕국 최상위 플레이어의 영웅·장비. 한 번에 100명씩, 5일마다 갱신."""
+    ids = read_json(DATA / "top_ids.json", [])
+    ts_path = DATA / "d_ts.json"
+    ts = read_json(ts_path, {})
+    now = int(time.time())
+    due = [(str(k), str(c)) for k, c in ids if c and now - ts.get(str(c), 0) > 5 * 86400][:100]
+    saved = 0
+    try:
+        for i in range(0, len(due), 50):
+            if quota["day"] is not None and quota["day"] < COMFORT:
+                break
+            chunk = due[i:i + 50]
+            resp = call(f"/players?ids={','.join(c for _, c in chunk)}"
+                        "&include=base,heroes,ranks,chief_gear,troops&wait=60", cost=len(chunk))
+            got = {str(w.get("chief_id")): w for w in resp.get("players") or []}
+            for kid, c in chunk:
+                w = got.get(c)
+                # 영웅이 비었으면 하루 뒤에 다시 시도
+                ts[c] = now if w and w.get("heroes") else now - 4 * 86400
+                if w:
+                    keep = {k: w.get(k) for k in ("player", "heroes", "ranks", "chief_gear", "troops")}
+                    write_json(DATA / "d" / kid / f"{c}.json", {"fetched_at": now_iso(), **keep})
+                    saved += 1
+    finally:
+        write_json(ts_path, ts)
+    print(f"  최상위 플레이어 {saved}명 저장")
 
 
 def fetch_icons():
@@ -545,6 +576,8 @@ def fetch_icons():
     for d in ("players", "roster", "facilities"):
         for f in (DATA / d).glob("*.json"):
             walk(read_json(f, {}))
+    for f in (DATA / "d").rglob("*.json"):
+        walk(read_json(f, {}))
     for f in (DATA / "k").glob("*.json"):
         urls.update(v[0] for v in read_json(f, {}).get("flags", {}).values() if v[0])
     done = 0
@@ -609,7 +642,7 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_roster, kid, r["boards"]), (fetch_cities, kid)]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_icons,), (fetch_others, tracked), (build_top, tracked)]
+        jobs += [(fetch_summary,), (fetch_elite,), (fetch_icons,), (fetch_others, tracked), (build_top, tracked)]
         for fn, *args in jobs:
             try:
                 fn(*args)
