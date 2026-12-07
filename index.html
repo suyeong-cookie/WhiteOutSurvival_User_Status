@@ -293,7 +293,7 @@ const FS={protected:'보호 중',vulnerable:'공격 가능',capturing:'점령 �
 async function map(){
   const X=await extras(st.a),cnt={};
   for(const f of X.fs)if(f.owner?.aid)(cnt[f.owner.aid]??={o:f.owner,n:[0,0,0,0,0]}).n[f.level]++;
-  const own=Object.entries(cnt).map(([aid,c])=>({aid,...c,t:c.n.reduce((x,y)=>x+y,0)})).sort((x,y)=>y.t-x.t);
+  const own=Object.entries(cnt).map(([aid,c])=>({aid,...c,t:c.n.reduce((x,y)=>x+y,0),w:c.n.reduce((x,y,l)=>x+y*l,0)})).sort((x,y)=>y.w-x.w);
   const col={};own.slice(0,3).forEach((o,i)=>col[o.aid]=['var(--a)','var(--b)','#00b08c'][i]);
   const color=aid=>col[aid]||'var(--none)';
   const pts=[...X.fs.filter(f=>isNum(f.x)&&isNum(f.y)).map(f=>({f,x:f.x,y:f.y})),...X.ps.filter(w=>isNum(P(w).x)&&P(w).x>0).map(w=>({w,x:P(w).x,y:P(w).y}))];
@@ -305,7 +305,7 @@ async function map(){
   let grid='';for(let v=200;v<N;v+=200)grid+=`<path d="M${v} 0V${N}M0 ${v}H${N}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`;
   main.innerHTML=`<section class="card"><div class="row"><div><h2>서버 지도</h2><p class="sub">상위 플레이어 위치는 ${X.pt?when(X.pt):'–'}, 시설은 ${X.ft?when(X.ft):'–'} 기준입니다.</p></div><div class="ctl"><label><input type="checkbox" id="sf" checked> 시설</label><label><input type="checkbox" id="sp" checked> 플레이어</label></div></div>
   ${pts.length?`<div class="mapgrid"><div class="mapbox"><svg role="img" aria-label="서버 지도" viewBox="0 0 ${N} ${N}"><defs><clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${grid}<g data-x="600" data-y="600"><path d="M-11 8V-5l5 4 6-9 6 9 5-4V8Z" fill="var(--ink)"/><text y="24" text-anchor="middle">중앙 성</text></g>${pts.map(mark).join('')}</svg><div class="zoom"><button class="btn" data-z="0.6" aria-label="확대">+</button><button class="btn" data-z="1.667" aria-label="축소">−</button><button class="btn" data-z="0" aria-label="전체 보기">⟲</button></div></div>
-  <div><div class="info" id="info" aria-live="polite"><span class="sub">지도에서 시설이나 플레이어를 누르면 정보가 나옵니다.</span></div><table><caption>시설 보유 연맹</caption><thead><tr><th class="t">연맹</th><th>Lv4</th><th>Lv3</th><th>Lv2</th><th>Lv1</th><th>합계</th></tr></thead><tbody>${own.map(o=>`<tr><td class="t" style="max-width:130px"><i class="dia" style="background:${color(o.aid)}"></i> [${esc(o.o.abbr)}]</td>${[4,3,2,1].map(l=>`<td>${o.n[l]||'–'}</td>`).join('')}<td><b>${o.t}</b></td></tr>`).join('')||'<tr><td class="t" colspan="6">시설 데이터가 없습니다.</td></tr>'}</tbody></table><p class="sub" style="margin-top:8px">◆ 시설은 클수록 레벨이 높고, 시설이 많은 세 연맹만 색으로 구분합니다.</p></div></div>`:'<p>지도 데이터가 아직 없습니다.</p>'}</section>`;
+  <div><div class="info" id="info" aria-live="polite"><span class="sub">지도에서 시설이나 플레이어를 누르면 정보가 나옵니다.</span></div><table><caption>시설 보유 연맹</caption><thead><tr><th class="t">연맹</th><th>Lv4</th><th>Lv3</th><th>Lv2</th><th>Lv1</th><th>합계</th></tr></thead><tbody>${own.map(o=>`<tr><td class="t" style="max-width:130px"><i class="dia" style="background:${color(o.aid)}"></i> [${esc(o.o.abbr)}]</td>${[4,3,2,1].map(l=>`<td>${o.n[l]||'–'}</td>`).join('')}<td><b>${o.t}</b></td></tr>`).join('')||'<tr><td class="t" colspan="6">시설 데이터가 없습니다.</td></tr>'}</tbody></table><p class="sub" style="margin-top:8px">◆ 시설은 클수록 레벨이 높고, 레벨 합이 높은 세 연맹만 색으로 구분합니다.</p></div></div>`:'<p>지도 데이터가 아직 없습니다.</p>'}</section>`;
   if(!pts.length)return;
   const svg=$('.mapbox svg');let vx=0,vy=0,vw=N;
   const draw=()=>{vw=Math.min(N,Math.max(100,vw));vx=Math.min(N-vw,Math.max(0,vx));vy=Math.min(N-vw,Math.max(0,vy));svg.setAttribute('viewBox',`${vx} ${vy} ${vw} ${vw}`);svg.style.touchAction=vw<N?'none':'auto';
