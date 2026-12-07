@@ -3,358 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>화이트아웃 서버 현황</title>
-<meta name="description" content="화이트아웃 서바이벌 서버의 전투력, 영웅, 장비를 나란히 비교합니다.">
+<title>화이트아웃 왕국 현황</title>
+<meta name="description" content="화이트아웃 서바이벌의 모든 왕국과 플레이어, 연맹 정보를 봅니다.">
+<script>try{document.documentElement.dataset.theme=localStorage.theme||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <style>
-:root{color-scheme:light;--bg:#eef2f6;--card:#fff;--ink:#17212b;--sub:#566472;--line:#dbe2e9;--a:#257de0;--b:#f47230;--hover:#f4f7fa}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10151b;--card:#191f26;--ink:#edf1f5;--sub:#9ba8b5;--line:#2d3640;--a:#338ced;--b:#e76624;--hover:#20272f}}
+:root{color-scheme:light;--bg:#edf2f7;--card:#fff;--tile:#f1f5f9;--ink:#15202b;--sub:#566575;--line:#dae2ea;--hover:#f4f8fb;--a:#257de0;--b:#f47230;--c:#00a888;--none:#8592a0;--ice:#d9e9f6;--key:#1268c4}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c141d;--card:#141f2b;--tile:#1b2937;--ink:#eaf1f8;--sub:#93a6b9;--line:#263646;--hover:#1a2836;--a:#338ced;--b:#e76624;--c:#00a888;--none:#75828f;--ice:#182635;--key:#7cc4ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px 48px}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:22px 0 12px}
-h1{font-size:21px;margin:0;letter-spacing:-.02em}
-h2{font-size:17px;margin:0 0 4px}
-h3{font-size:14px;margin:22px 0 4px;color:var(--sub);font-weight:600}
-.sub{color:var(--sub);font-size:13px;margin:0}
-nav{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:16px}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;font:inherit;font-weight:600;color:var(--sub);cursor:pointer}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-.card{background:var(--card);border-radius:12px;padding:20px;margin-bottom:16px}
-select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%;min-width:0}
-.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
-.pick label{display:flex;align-items:center;gap:8px;min-width:0}
-.pick label:last-child{flex-direction:row-reverse}
-.pick select{flex:1;font-weight:700;font-size:16px}
-.btn{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
-.btn:hover{background:var(--hover)}
-.key{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
-.ka{background:var(--a)}.kb{background:var(--b)}
-.verdict{font-size:18px;font-weight:700;margin:18px 0 0;letter-spacing:-.01em}
-.num{font-variant-numeric:tabular-nums}
-.duel{display:grid;grid-template-columns:84px 1fr 130px 1fr 84px;align-items:center;gap:8px;padding:6px 0;border-radius:6px}
-.duel:hover{background:var(--hover)}
-.duel .l{text-align:center;font-size:14px;line-height:1.3}
-.duel .l small{display:block;color:var(--sub);font-size:12px}
-.duel .va{text-align:right}.va,.vb{font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
-.win{color:var(--ink);font-weight:700}
-.bar{height:16px;display:flex}.bar.a{justify-content:flex-end}
-.bar i{display:block;min-width:2px}
-.bar.a i{background:var(--a);border-radius:4px 0 0 4px}.bar.b i{background:var(--b);border-radius:0 4px 4px 0}
-.bar.none{background:none}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
-th{color:var(--sub);font-weight:600;font-size:13px}
-th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-th[aria-sort] button{color:var(--ink)}
-.t{text-align:left}td.t{overflow:hidden;text-overflow:ellipsis;max-width:190px}
-tbody tr:hover{background:var(--hover)}
-caption{text-align:left;padding-bottom:6px;font-weight:700}caption small{font-weight:400;color:var(--sub);display:block}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;padding:12px 4px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:baseline;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary:hover{background:var(--hover)}
-summary b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-summary small{color:var(--sub);font-weight:400}
-.pd{padding:0 4px 16px 36px}.pd h3{margin-top:10px}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--sub)}.legend span{display:flex;align-items:center;gap:6px}
-.chart{position:relative}svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--sub);font-size:12px}
-.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;box-shadow:0 2px 10px #0002}
-.tip div{display:flex;gap:6px;align-items:center}
-footer{color:var(--sub);font-size:13px}footer a{color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px 20px;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.logo{font-weight:800;font-size:17px;letter-spacing:-.02em}
+.top nav{display:flex;gap:18px}.top nav a{color:var(--sub);font-weight:600}.top nav a[aria-current]{color:var(--ink)}
+#find{margin-left:auto}#find input{width:130px}
+input,select{font:inherit;color:inherit;background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0;max-width:100%}
+.btn{font:inherit;font-weight:600;color:inherit;background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;display:inline-block}
+.btn:hover{border-color:var(--key)}.btn:disabled{opacity:.4;cursor:default}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0}
+.sub{color:var(--sub);font-size:13px;margin:8px 0}
+.hero{padding:26px 0 4px;margin-bottom:16px}.hero p{color:var(--sub);margin:6px 0 0}
+.back{color:var(--sub);font-weight:600;display:inline-block;margin-bottom:12px}.back:hover{color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 36px;margin:14px 0 0}.stats dt{color:var(--sub);font-size:13px}.stats dd{margin:0;font-size:22px;font-weight:700}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:18px;overflow-x:auto}.tabs a{padding:10px 0;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}.tabs a[aria-current]{color:var(--ink);border-color:var(--key)}
+.card{background:var(--card);border-radius:16px;padding:20px;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:42px;margin-bottom:8px}.row h2{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.two>*{min-width:0}
+.acts,.bar-f{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.bar-f input[type=search]{flex:1 1 220px}.bar-f form{display:flex;gap:8px;flex:1 1 220px}.bar-f form input{flex:1}
+.pager{display:flex;justify-content:center;align-items:center;gap:16px;margin:20px 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
+.kc{background:var(--card);border:1px solid transparent;border-radius:16px;padding:16px}.kc:hover{border-color:var(--key)}
+.kh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.kh b{font-size:24px;letter-spacing:-.03em}.kh span{color:var(--sub);font-size:13px}
+.kc dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.kc dt{font-size:12px;color:var(--sub)}.kc dd{margin:0;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0}
+.tile{background:var(--tile);border-radius:12px;padding:12px 14px}.tile dt{font-size:13px;color:var(--sub)}.tile dd{margin:2px 0 0;font-size:18px;font-weight:700}.tile small{display:block;font-size:12px;font-weight:400;color:var(--sub)}.tile small b{color:var(--key)}
+.pic{width:40px;height:40px;border-radius:10px;object-fit:cover;background:var(--ice);flex:none}.pic.s{width:26px;height:26px;border-radius:7px}.pic.m{width:54px;height:54px;border-radius:13px}.pic.xl{width:92px;height:92px;border-radius:22px}
+.who{display:flex;gap:16px;align-items:center}.who>div{min-width:0}
+.apill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 14px;margin-top:16px;color:var(--sub);flex-wrap:wrap}.apill b{color:var(--ink)}.apill:hover{background:var(--hover)}
+.li{display:grid;grid-template-columns:30px auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}.li:last-child{border:0}.li:hover{background:var(--hover)}
+.no{text-align:center;color:var(--sub);font-weight:700;font-size:13px}.nm{min-width:0}.nm b,.nm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm small{color:var(--sub);font-size:13px}.val{font-weight:700}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px}.pc{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px;border:1px solid transparent}.pc:hover{border-color:var(--key)}
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.hc{background:var(--tile);border-radius:14px;padding:14px}.hp{position:relative;margin-bottom:10px}.hero-p{width:100%;height:auto;aspect-ratio:1;border-radius:12px}.hp span{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#ffd257;text-shadow:0 1px 3px #000,0 0 2px #000;letter-spacing:1px}
+.hc dl{display:grid;grid-template-columns:1fr auto;margin:8px 0;font-size:13px}.hc dt{color:var(--sub)}.hc dd{margin:0;font-weight:700}
+.hc ul{list-style:none;margin:0;padding:8px 0 0;border-top:1px solid var(--line);font-size:13px}.hc li{display:grid;grid-template-columns:1fr auto 48px;gap:6px}.hc li i{font-style:normal;color:var(--sub);text-align:right}
+.red{color:#d63b3b}[data-theme=dark] .red{color:#ff7b7b}
+.troops{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}.troops>div{background:var(--tile);border-radius:12px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.troops span{font-size:13px;color:var(--sub)}
+.verdict{font-size:18px;font-weight:700;margin:16px 0}
+.duel{display:grid;grid-template-columns:84px 1fr 136px 1fr 84px;align-items:center;gap:8px;padding:6px 0}.duel .l{text-align:center;font-size:14px;line-height:1.3}.duel small{display:block;color:var(--sub);font-size:12px}
+.va{text-align:right}.va,.vb{color:var(--sub);white-space:nowrap}.win{color:var(--ink);font-weight:700}
+.bar{height:16px;display:flex}.bar.a{justify-content:flex-end}.bar i{min-width:2px}.bar.a i{background:var(--a);border-radius:4px 0 0 4px}.bar.b i{background:var(--b);border-radius:0 4px 4px 0}
+.key{width:12px;height:12px;border-radius:3px;flex:none}.ka{background:var(--a)}.kb{background:var(--b)}
+.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}.pick label{display:flex;align-items:center;gap:8px;min-width:0}.pick label:last-child{flex-direction:row-reverse}.pick input{flex:1;width:100%;font-weight:700}
+.chart{position:relative}svg{display:block;width:100%;height:auto}svg text{fill:var(--sub);font-size:12px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);gap:20px;align-items:start}.mapbox{position:relative;border-radius:12px;overflow:hidden;background:var(--ice)}.mapbox svg{aspect-ratio:1;cursor:grab;user-select:none}.mapbox [data-i]{cursor:pointer}
+.ava{display:none}.near .ava{display:inline}.near .dot{display:none}
+.zoom{position:absolute;top:10px;right:10px;display:grid;gap:6px}.zoom .btn{width:40px;height:40px;padding:0;font-size:18px;background:var(--card)}
+.info{background:var(--tile);border-radius:12px;padding:14px;margin-bottom:14px;min-height:76px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--sub);font-size:13px}.t{text-align:left}
+.dia{width:11px;height:11px;transform:rotate(45deg);display:inline-block;margin:0 5px}
+footer{color:var(--sub);font-size:13px;padding:16px 0 40px}footer a{text-decoration:underline}
 [hidden]{display:none!important}
-@media(max-width:640px){
- .card{padding:16px 14px}.cols{grid-template-columns:1fr}
- .duel{grid-template-columns:72px 1fr 1fr 72px;gap:2px 6px}.duel .l{grid-column:1/-1;grid-row:1}.duel .l small{display:inline;margin-left:6px}
- .pick{gap:8px}.pick select{padding:8px 4px;font-size:14px}.btn{padding:8px}.va,.vb{font-size:13px}.pd{padding-left:4px}
-}
-
-/* 게임풍 화면 */
-:root{--ice:#dcecf9;--none:#8592a0}
-@media(prefers-color-scheme:dark){:root{--ice:#1d2b3a;--none:#75828f}}
-.top{background:#0f2942;color:#fff;overflow:hidden;position:relative}
-.top .wrap{padding-bottom:0;position:relative}
-.top .sub,.top nav button{color:#b4cbe0}
-.top nav{border:0;margin:0;overflow-x:auto}.top nav button{white-space:nowrap}
-.top nav button[aria-selected=true]{color:#fff;border-color:#8fd0ff}
-.top select{background:#1b3c5c;border-color:#3a5f82;color:#fff;font-weight:700}
-.top header select{margin-left:auto}
-.peaks{position:absolute;inset:auto 0 0 0;width:100%;height:120px;pointer-events:none}
-.hero{padding:20px 0 26px;display:flex;flex-wrap:wrap;gap:18px 48px;align-items:flex-end}
-.hero h2{font-size:56px;line-height:1;margin:0;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.hero p{margin:6px 0 0;color:#b4cbe0;font-size:14px}
-.stats{display:flex;flex-wrap:wrap;gap:14px 32px;margin:0}
-.stats dt{font-size:13px;color:#b4cbe0}.stats dd{margin:0;font-size:22px;font-weight:700}
-.body{padding-top:16px}
-.av{width:40px;height:40px;border-radius:10px;object-fit:cover;background:var(--ice);flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--sub);overflow:hidden}
-.av.s{width:28px;height:28px;border-radius:7px;font-size:12px}.av.l{width:76px;height:76px;border-radius:16px;font-size:26px}
-.li{display:grid;grid-template-columns:26px auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left}
-button.li,button.pc{cursor:pointer}button.li:hover{background:var(--hover)}
-.li b,.pc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.li>span:first-child{text-align:center;color:var(--sub);font-weight:700}
-.two{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}.two>*{min-width:0}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px}
-.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:none;font:inherit;color:inherit;text-align:left}
-.pc:hover{background:var(--hover)}.pc .av{width:56px;height:56px;border-radius:13px}
-.pc small,.li small{color:var(--sub);font-size:13px;display:block}
-dialog{border:0;border-radius:16px;padding:22px;background:var(--card);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:90vh}
-dialog::backdrop{background:#0a1a2bb0}
-.ph{display:flex;gap:16px;align-items:center}.ph>div{min-width:0;flex:1}.ph h2{font-size:20px;overflow-wrap:anywhere}.ph .btn{align-self:flex-start}
-.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.hc{background:var(--bg);border-radius:12px;padding:12px;font-size:13px}.hc .ph{gap:10px;margin-bottom:8px}
-.hc ul{margin:0;padding:0;list-style:none;color:var(--sub)}.hc li{display:flex;justify-content:space-between;gap:8px}.hc li b{color:var(--ink);white-space:nowrap}
-.chips{display:flex;flex-wrap:wrap;gap:8px 18px}.chips span{display:flex;gap:8px;align-items:center}
-.mapbox{position:relative;border-radius:12px;overflow:hidden;background:var(--ice)}
-.mapbox svg{aspect-ratio:1;cursor:grab;user-select:none}
-.mapbox svg [data-i]{cursor:pointer}
-.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}.zoom .btn{background:var(--card);width:40px;height:40px;padding:0;font-size:18px}
-.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:20px;align-items:start}
-.info{background:var(--bg);border-radius:12px;padding:14px;margin-bottom:14px;min-height:76px}
-.row label{display:flex;gap:6px;align-items:center}.ctl{display:flex;flex-wrap:wrap;gap:8px 18px}
-.dia{width:11px;height:11px;transform:rotate(45deg);display:inline-block;flex:none;margin:0 3px}
-@media(max-width:760px){.two,.mapgrid{grid-template-columns:minmax(0,1fr)}.hero h2{font-size:44px}.stats dd{font-size:19px}}
+@media(max-width:760px){.two,.mapgrid{grid-template-columns:minmax(0,1fr)}.two{gap:0}h1{font-size:27px}.card{padding:16px 14px;border-radius:14px}.pic.xl{width:72px;height:72px;border-radius:18px}.tiles{grid-template-columns:1fr 1fr}.heroes{grid-template-columns:1fr 1fr}.tile dd{font-size:16px}
+.top nav{order:3;width:100%}#find input{width:104px}.duel{grid-template-columns:72px 1fr 1fr 72px;gap:2px 6px}.duel .l{grid-column:1/-1;grid-row:1}.duel small{display:inline;margin-left:6px}.va,.vb{font-size:13px}.kgrid{grid-template-columns:1fr 1fr;gap:8px}.kc{padding:12px}.kh{display:block}.kh b{display:block;font-size:21px}}
 </style>
 </head>
 <body>
-<div class="top"><svg class="peaks" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#163652" d="M0 120V80L130 28 250 84 400 12 560 92 700 40 850 88 1010 18 1200 78V120Z"/><path fill="#1c4162" d="M0 120V104L180 62 330 108 520 56 690 112 900 60 1060 106 1200 70V120Z"/></svg>
-<div class="wrap"><header><h1>화이트아웃 서버 현황</h1><p class="sub" id="updated"></p><select id="srv" aria-label="서버 선택" hidden></select></header>
-<nav role="tablist" aria-label="화면">
- <button role="tab" data-tab="home">서버 홈</button>
- <button role="tab" data-tab="map">지도</button>
- <button role="tab" data-tab="players">플레이어</button>
- <button role="tab" data-tab="compare">1:1 비교</button>
- <button role="tab" data-tab="list">전체 서버</button>
-</nav><div id="hero"></div></div></div>
-<div class="wrap body">
-<main id="main"><p class="sub">불러오는 중…</p></main>
-<footer>데이터 출처: <a href="https://whiteoutstats.com" rel="noopener">whiteoutstats.com</a>. 1시간마다 갱신하며 실제 게임과 차이가 날 수 있습니다. 공식 사이트가 아닌 팬 페이지이며, 게임 이미지의 권리는 Century Games에 있습니다.</footer>
-</div>
-<dialog id="dlg"></dialog>
-<script>
-const $=s=>document.querySelector(s), main=$('#main');
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const isNum=v=>typeof v==='number'&&isFinite(v);
-function fmt(v){
-  if(!isNum(v))return v==null||v===''?'–':esc(v);
-  const n=Math.abs(v);
-  for(const[u,s]of[[1e12,'조'],[1e8,'억'],[1e4,'만']])
-    if(n>=u){const x=v/u;return (Math.abs(x)>=1000?Math.round(x).toLocaleString():x.toFixed(Math.abs(x)>=100?0:Math.abs(x)>=10?1:2))+s}
-  return Number.isInteger(v)?v.toLocaleString():v.toFixed(1);
-}
-// [필드, 이름, 종류] 종류: bar=클수록 우세, low=작을수록 우세, text=우열 없음
-const GROUPS=[
- ['전투력',[['power','총전투력','bar'],['avg_power','평균 전투력','bar'],['power_rank','전투력 순위','low'],['power_gain_7d','7일 전투력 증가','bar'],['kills','처치 수','bar']]],
- ['영웅과 장비',[['hero_total','영웅 총전투력','bar'],['hero_equip','영웅 (장비 포함)','bar'],['hero_no_equip','영웅 (장비 제외)','bar'],['chief_gear_power','치프 장비','bar'],['chief_charm_power','치프 참','bar']]],
- ['병력과 육성',[['troop_power','병력','bar'],['pet_power','펫','bar'],['research_power','연구','bar'],['building_power','건물','bar']]],
- ['서버 상태',[['age_days','서버 나이(일)','text'],['player_count','플레이어 수','bar'],['active_players','맵에 있는 인원','bar'],['alliance_count','연맹 수','text'],['activity_rank','활성도 순위','low'],['health','건강도','text'],['tc_pushers_7d','7일간 용광로 올린 인원','bar']]],
-];
-const BOARDS={personal_power:'개인 전투력',hero_total:'영웅 총전투력',chief_gear:'치프 장비',chief_charm:'치프 참',troop_power:'병력',pet_power:'펫',kills:'처치 수',alliance_power:'연맹 전투력'};
-const TREND={power:'총전투력',hero_total:'영웅 총전투력',troop_power:'병력',chief_gear_power:'치프 장비',active_players:'맵에 있는 인원'};
-const TROOP={infantry:'보병',lancer:'창병',marksman:'궁병'};
-
-let index,q=new URLSearchParams(location.search);
-const st={tab:q.get('tab'),a:q.get('a'),b:q.get('b'),board:'personal_power',trend:'power',sort:'power',desc:true};
-const cache={};
-const get=p=>cache[p]??=fetch('data/'+p,{cache:'no-cache'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete cache[p];throw e});
-const label=kid=>{const s=index.servers.find(s=>s.kid===kid);return kid+(s?.label?' '+s.label:'')};
-const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
-const srvOpts=sel=>index.servers.map(s=>`<option value="${esc(s.kid)}"${s.kid===sel?' selected':''}>${esc(label(s.kid))}</option>`).join('');
-const when=t=>t?new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-
-function duel(la,va,vb,kind,tip){
-  const both=isNum(va)&&isNum(vb);let w=0,diff='';
-  if(both&&kind!=='text'&&va!==vb){
-    w=((va>vb)===(kind==='bar'))?1:2;
-    if(kind==='bar'){const lo=Math.min(va,vb),hi=Math.max(va,vb);if(lo>0){const x=hi/lo;diff=x>=2?`${x.toFixed(1)}배 차이`:`${((x-1)*100).toFixed(1)}% 차이`}}
-  }
-  const m=Math.max(va||0,vb||0),bar=(s,v)=>`<div class="bar ${s}">${kind==='bar'&&isNum(v)&&v>0?`<i style="width:${v/m*100}%"></i>`:''}</div>`;
-  const full=v=>isNum(v)?v.toLocaleString():'–';
-  return {w,html:`<div class="duel" title="${esc(la)}: ${esc(full(va))} / ${esc(full(vb))}"><div class="va${w===1?' win':''}">${fmt(va)}</div>${bar('a',va)}<div class="l">${esc(la)}${diff?`<small>${diff}</small>`:''}</div>${bar('b',vb)}<div class="vb${w===2?' win':''}">${fmt(vb)}</div></div>`};
-}
-
-async function compare(){
-  const[A,B,ha,hb]=await Promise.all([get(`states/${st.a}.json`),get(`states/${st.b}.json`),get(`history/${st.a}.json`),get(`history/${st.b}.json`)]);
-  if(!A||!B)throw Error('no data');
-  let wins=[0,0,0],body='';
-  for(const[name,ms]of GROUPS){
-    let rows='';
-    for(const[f,la,k]of ms){const va=A.state[f],vb=B.state[f];if(va==null&&vb==null)continue;const d=duel(la,va,vb,k);wins[d.w]++;rows+=d.html}
-    if(rows)body+=`<h3>${name}</h3>${rows}`;
-  }
-  const tot=wins[1]+wins[2],lead=wins[1]===wins[2]?null:wins[1]>wins[2]?st.a:st.b;
-  const verdict=st.a===st.b?'서로 다른 서버 두 개를 골라주세요.':lead?`우열을 가린 ${tot}개 항목 중 ${Math.max(wins[1],wins[2])}개에서 ${esc(label(lead))} 우세`:'앞서는 항목 수가 같습니다.';
-  const al=k=>k==='alliance_power';
-  const side=(S,kid,c)=>{
-    const rows=S.boards[st.board]||[];
-    const who=r=>al(st.board)?`[${esc(r.abbr)}] ${esc(r.name)}`:`${r.abbr?`[${esc(r.abbr)}] `:''}${esc(r.nick_name)}`;
-    const t10=rows.slice(0,10).reduce((s,r)=>s+(+r.score||0),0);
-    return `<div><table><caption><span class="key k${c}"></span> ${esc(label(kid))}<small>상위 10 합계 ${fmt(t10)}</small></caption><tbody>${rows.slice(0,20).map((r,i)=>`<tr><td class="t" style="width:28px">${i+1}</td><td class="t">${who(r)}</td><td>${fmt(r.score)}</td></tr>`).join('')||'<tr><td class="t">랭킹 데이터가 없습니다.</td></tr>'}</tbody></table></div>`};
-  main.innerHTML=`<section class="card"><div class="pick"><label><span class="key ka"></span><select id="a" aria-label="왼쪽 서버">${srvOpts(st.a)}</select></label><button class="btn" id="swap" aria-label="좌우 바꾸기">⇄</button><label><span class="key kb"></span><select id="b" aria-label="오른쪽 서버">${srvOpts(st.b)}</select></label></div><p class="verdict">${verdict}</p>${body}</section>
-  <section class="card"><div class="row"><h2>추이</h2><select id="trend" aria-label="추이 항목">${opts(TREND,st.trend)}</select></div><div id="chart"></div></section>
-  <section class="card"><div class="row"><h2>상위 20</h2><select id="board" aria-label="랭킹 종류">${opts(BOARDS,st.board)}</select></div><div class="cols">${side(A,st.a,'a')}${side(B,st.b,'b')}</div></section>`;
-  for(const k of['a','b','board','trend'])$('#'+k).onchange=e=>{st[k]=e.target.value;render()};
-  $('#swap').onclick=()=>{[st.a,st.b]=[st.b,st.a];render()};
-  trend($('#chart'),[ha||[],hb||[]]);
-}
-
-function trend(el,hs){
-  const f=st.trend,S=hs.map(h=>h.filter(r=>isNum(r[f])).map(r=>({d:r.d,x:Date.parse(r.d),v:r[f]})));
-  const days=[...new Set(S.flat().map(p=>p.x))].sort((x,y)=>x-y);
-  if(days.length<2){el.innerHTML='<p class="sub">기록이 이틀치 이상 쌓이면 그래프가 나옵니다.</p>';return}
-  const W=Math.max(300,el.clientWidth),H=240,L=58,R=12,T=10,Bm=26;
-  let lo=Math.min(...S.flat().map(p=>p.v)),hi=Math.max(...S.flat().map(p=>p.v)),pad=(hi-lo||hi||1)*.1;lo-=pad;hi+=pad;
-  const raw=(hi-lo)/4,p10=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].map(x=>x*p10).find(x=>x>=raw);
-  lo=Math.max(0,Math.floor(lo/step)*step);hi=Math.ceil(hi/step)*step;
-  const X=x=>L+(x-days[0])/(days.at(-1)-days[0])*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-Bm);
-  const day=x=>{const d=new Date(x);return d.getUTCMonth()+1+'/'+d.getUTCDate()};
-  let g='';for(let v=lo;v<=hi+step/2;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
-  const c=['a','b'],ids=[st.a,st.b];
-  el.innerHTML=`<div class="legend">${ids.map((k,i)=>`<span><i class="key k${c[i]}"></i>${esc(label(k))}</span>`).join('')}</div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(TREND[f])} 추이">${g}<text x="${L}" y="${H-4}">${day(days[0])}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${day(days.at(-1))}</text><line id="cross" y1="${T}" y2="${H-Bm}" stroke="var(--sub)" visibility="hidden"/>${S.map((s,i)=>s.length?`<polyline fill="none" stroke="var(--${c[i]})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${s.map(p=>X(p.x)+','+Y(p.v)).join(' ')}"/><circle cx="${X(s.at(-1).x)}" cy="${Y(s.at(-1).v)}" r="5" fill="var(--${c[i]})" stroke="var(--card)" stroke-width="2"/>`:'').join('')}</svg><div class="tip" hidden></div></div>`;
-  const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),cr=el.querySelector('#cross');
-  svg.onpointermove=e=>{
-    const r=svg.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,d=days.reduce((p,x)=>Math.abs(X(x)-mx)<Math.abs(X(p)-mx)?x:p);
-    cr.setAttribute('x1',X(d));cr.setAttribute('x2',X(d));cr.setAttribute('visibility','visible');
-    tip.innerHTML=`<b>${day(d)}</b>`+S.map((s,i)=>{const p=s.find(p=>p.x===d);return p?`<div><i class="key k${c[i]}"></i>${esc(label(ids[i]))} <b>${fmt(p.v)}</b></div>`:''}).join('');
-    tip.hidden=false;const px=X(d)*r.width/W;
-    tip.style.left=Math.max(0,px>r.width/2?px-tip.offsetWidth-10:px+10)+'px';
-  };
-  svg.onpointerleave=()=>{tip.hidden=true;cr.setAttribute('visibility','hidden')};
-}
-
-async function list(){
-  const cols=[['power','총전투력'],['avg_power','평균'],['power_gain_7d','7일 증가'],['hero_total','영웅'],['chief_gear_power','치프 장비'],['troop_power','병력'],['active_players','맵 인원'],['alliance_count','연맹'],['age_days','나이(일)'],['top','1위 연맹 비중']];
-  const all=(await Promise.all(index.servers.map(s=>get(`states/${s.kid}.json`)))).filter(Boolean).map(s=>{
-    const t=s.boards.alliance_power?.[0],tot=s.state.alliance_power||s.state.power;
-    return{kid:s.kid,v:{...s.state,top:t&&tot?t.score/tot*100:null}}});
-  const val=s=>isNum(s.v[st.sort])?s.v[st.sort]:-Infinity;
-  all.sort((x,y)=>(val(y)-val(x))*(st.desc?1:-1)||0);
-  main.innerHTML=`<section class="card"><h2>전체 서버</h2><p class="sub">항목 이름을 누르면 정렬됩니다. 1위 연맹 비중이 높으면 한 연맹이 서버를 주도한다는 뜻입니다.</p><div class="scroll"><table><thead><tr><th class="t">서버</th>${cols.map(([k,n])=>`<th${k===st.sort?` aria-sort="${st.desc?'descending':'ascending'}"`:''}><button data-sort="${k}">${n}${k===st.sort?(st.desc?' ▼':' ▲'):''}</button></th>`).join('')}</tr></thead><tbody>${all.map(s=>`<tr><td class="t"><b>${esc(label(s.kid))}</b></td>${cols.map(([k])=>`<td>${k==='top'&&isNum(s.v.top)?s.v.top.toFixed(1)+'%':fmt(s.v[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
-  main.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;st.desc=st.sort===k?!st.desc:true;st.sort=k;render()});
-}
-
-const arr=(v,...ks)=>Array.isArray(v)?v:v&&typeof v==='object'?(ks.map(k=>v[k]).find(Array.isArray)||[]):[];
-const furnace=n=>!isNum(n)?'–':n>=35?'FC'+Math.floor((n-30)/5):Math.min(n,30);
-
-const url=u=>!u?'':u.startsWith('/')?'https://whiteoutstats.com'+u:u.startsWith('https://')?u:'';
-const ini=s=>esc([...String(s||'?').trim()][0]||'?');
-const av=(u,name,c='')=>url(u)?`<img class="av ${c}" src="${esc(url(u))}" alt="" data-n="${ini(name)}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="av ${c}" aria-hidden="true">${ini(name)}</span>`;
-// 사진이 안 뜨면 이름 첫 글자로 대신한다
-document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.classList.contains('av')){const s=document.createElement('span');s.className=i.className;s.textContent=i.dataset.n;i.replaceWith(s)}else if(i.tagName==='image')i.remove()},true);
-const P=w=>w.player||w;
-const troopText=w=>arr(w.troops,'troops').map(t=>`${TROOP[t.type]||esc(t.type)} T${esc(t.tier)}${t.fire_crystal_level?` FC${esc(t.fire_crystal_level)}`:''}`);
-
-// 사진·깃발 찾기용 정보 모으기
-async function extras(kid){
-  const[p,f]=await Promise.all([get(`players/${kid}.json`),get(`facilities/${kid}.json`)]);
-  const ps=p?.players||[],fs=f?.facilities||[],al={},by={};
-  for(const x of fs)if(x.owner?.aid)al[x.owner.aid]={...x.owner};
-  for(const w of ps){const q=P(w);by[w.chief_id??q.chief_id]=w;if(q.alliance?.aid)al[q.alliance.aid]={...al[q.alliance.aid],...q.alliance}}
-  return{ps,fs,al,by,pt:p?.fetched_at,ft:f?.fetched_at};
-}
-
-function showPlayer(w){
-  const p=P(w),al=p.alliance,heroes=arr(w.heroes,'heroes','items'),cg=w.chief_gear||{},items=arr(cg,'items'),troops=arr(w.troops,'troops','items'),tt=troopText(w);
-  const gear=g=>`<li title="${esc(g.name)}"><span>${({helmet:'투구',gloves:'장갑',armor:'갑옷',boots:'신발'})[String(g.slot).toLowerCase()]||esc(g.name||g.slot)}</span><b>+${esc(g.enhancement_level??0)}${g.refine_level?` / 숙련 ${esc(g.refine_level)}`:''}</b></li>`;
-  const d=$('#dlg');
-  d.innerHTML=`<div class="ph">${av(p.avatar_url,p.nick_name,'l')}<div><h2>${esc(p.nick_name)}</h2><p class="sub">${al?`[${esc(al.abbr)}] ${esc(al.name)} ${esc(al.rank_label)}`:'연맹 없음'}</p><p class="sub">전투력 <b>${fmt(p.power)}</b>, 처치 <b>${fmt(p.kills)}</b>, 용광로 <b>${furnace(p.furnace_level)}</b>${isNum(p.x)?`, 좌표 <b>${p.x}:${p.y}</b>`:''}</p></div><button class="btn" aria-label="닫기">✕</button></div>
-  <h3>병력</h3><div class="chips">${troops.map((x,i)=>`<span>${av(x.icon,TROOP[x.type]||x.type,'s')}${tt[i]}</span>`).join('')||'<span class="sub">정보 없음</span>'}</div>
-  <h3>아레나 방어 영웅</h3>${heroes.length?`<div class="heroes">${heroes.map(h=>`<div class="hc"><div class="ph">${av(h.icon,h.name)}<div><b>${esc(h.name)}</b><br><span class="sub">Lv.${esc(h.level??'–')} ★${esc(h.stars??'–')}${h.exclusive_gear_level?` 전용 ${esc(h.exclusive_gear_level)}`:''}</span></div></div><ul>${arr(h.gear).map(gear).join('')||'<li>장비 없음</li>'}</ul></div>`).join('')}</div>`:'<span class="sub">정보 없음</span>'}
-  <h3>치프 장비</h3>${cg.hidden?'<span class="sub">본인이 비공개로 설정했습니다.</span>':items.length?`<div class="chips">${items.map(x=>`<span>${av(x.icon,x.name||x.slot,'s')}<span>${esc(x.name||x.slot)}${x.tier?' T'+esc(x.tier):''}${x.star?' ★'+esc(x.star):''}</span></span>`).join('')}</div>`:'<span class="sub">정보 없음</span>'}`;
-  d.querySelector('button').onclick=()=>d.close();
-  d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}};
-  d.showModal();d.scrollTop=0;
-}
-const bindPlayers=X=>main.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>showPlayer(X.by[b.dataset.p]));
-
-async function home(){
-  const[S,X]=await Promise.all([get(`states/${st.a}.json`),extras(st.a)]);
-  if(!S)throw Error('no data');
-  if(st.board==='alliance_power')st.board='personal_power';
-  const pb={...BOARDS};delete pb.alliance_power;
-  const rows=(S.boards[st.board]||[]).slice(0,20).map((r,i)=>{
-    const w=X.by[r.chief_id],a=X.al[r.aid],tag=w?'button':'div';
-    return `<${tag} class="li"${w?` data-p="${esc(r.chief_id)}"`:''}><span>${i+1}</span>${av(w&&P(w).avatar_url,r.nick_name)}<span style="min-width:0"><b>${esc(r.nick_name)}</b><small>${a?`[${esc(a.abbr)}] ${esc(a.name)}`:'&nbsp;'}</small></span><span class="num">${fmt(r.score)}</span></${tag}>`}).join('');
-  const als=(S.boards.alliance_power||[]).slice(0,20).map((r,i)=>`<div class="li"><span>${i+1}</span>${av(X.al[r.aid]?.flag_url,r.abbr)}<span style="min-width:0"><b>[${esc(r.abbr)}] ${esc(r.name)}</b></span><span class="num">${fmt(r.score)}</span></div>`).join('');
-  main.innerHTML=`<div class="two"><section class="card"><div class="row"><h2>플레이어 순위</h2><select id="board" aria-label="순위 종류">${opts(pb,st.board)}</select></div>${rows||'<p class="sub">데이터가 없습니다.</p>'}</section><section class="card"><div class="row"><h2 style="line-height:42px">연맹 전투력 순위</h2></div>${als||'<p class="sub">데이터가 없습니다.</p>'}</section></div>`;
-  $('#board').onchange=e=>{st.board=e.target.value;render()};
-  bindPlayers(X);
-}
-
-async function players(){
-  const X=await extras(st.a);
-  main.innerHTML=`<section class="card"><h2>상위 플레이어</h2><p class="sub" style="margin-bottom:14px">누르면 영웅과 장비가 나옵니다. ${X.pt?when(X.pt)+' 기준, 하루 1번 갱신. ':''}영웅은 아레나 방어 팀이라 집결 때와 다를 수 있습니다.</p><div class="pgrid">${X.ps.map(w=>{const p=P(w);return `<button class="pc" data-p="${esc(w.chief_id??p.chief_id)}">${av(p.avatar_url,p.nick_name)}<span style="min-width:0"><b>${esc(p.nick_name)}</b><small>${p.alliance?`[${esc(p.alliance.abbr)}] `:''}용광로 ${furnace(p.furnace_level)}</small><span class="num">${fmt(p.power)}</span></span></button>`}).join('')||'<p>플레이어 정보가 아직 없습니다.</p>'}</div></section>`;
-  bindPlayers(X);
-}
-
-const FS={protected:'보호 중',vulnerable:'공격 가능',capturing:'점령 중',unoccupied:'빈 시설',locked:'잠김'};
-async function map(){
-  const X=await extras(st.a),cnt={};
-  for(const f of X.fs)if(f.owner?.aid)(cnt[f.owner.aid]??={o:f.owner,n:[0,0,0,0,0]}).n[f.level]++;
-  const own=Object.entries(cnt).map(([aid,c])=>({aid,...c,t:c.n.reduce((x,y)=>x+y,0),w:c.n.reduce((x,y,l)=>x+y*l,0)})).sort((x,y)=>y.w-x.w);
-  const col={};own.slice(0,3).forEach((o,i)=>col[o.aid]=['var(--a)','var(--b)','#00b08c'][i]);
-  const color=aid=>col[aid]||'var(--none)';
-  const pts=[...X.fs.filter(f=>isNum(f.x)&&isNum(f.y)).map(f=>({f,x:f.x,y:f.y})),...X.ps.filter(w=>isNum(P(w).x)&&P(w).x>0).map(w=>({w,x:P(w).x,y:P(w).y}))];
-  const N=1200;
-  const mark=(m,i)=>{
-    if(m.f){const s=4+(+m.f.level||1)*1.6,e=!m.f.owner?.aid;return `<g class="mf" data-i="${i}" data-x="${m.x}" data-y="${N-m.y}"><circle r="13" fill="transparent"/><rect x="${-s}" y="${-s}" width="${2*s}" height="${2*s}" rx="2" transform="rotate(45)" fill="${e?'var(--card)':color(m.f.owner.aid)}" stroke="${e?'var(--none)':'var(--card)'}" stroke-width="2"/></g>`}
-    const p=P(m.w),u=url(p.avatar_url);
-    return `<g class="mp" data-i="${i}" data-x="${m.x}" data-y="${N-m.y}"><circle r="15" fill="var(--card)" stroke="${color(p.alliance?.aid)}" stroke-width="3"/><text text-anchor="middle" y="5" style="font-weight:700">${ini(p.nick_name)}</text>${u?`<image href="${esc(u)}" x="-14" y="-14" width="28" height="28" clip-path="url(#rd)" preserveAspectRatio="xMidYMid slice"/>`:''}</g>`};
-  let grid='';for(let v=200;v<N;v+=200)grid+=`<path d="M${v} 0V${N}M0 ${v}H${N}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`;
-  main.innerHTML=`<section class="card"><div class="row"><div><h2>서버 지도</h2><p class="sub">상위 플레이어 위치는 ${X.pt?when(X.pt):'–'}, 시설은 ${X.ft?when(X.ft):'–'} 기준입니다.</p></div><div class="ctl"><label><input type="checkbox" id="sf" checked> 시설</label><label><input type="checkbox" id="sp" checked> 플레이어</label></div></div>
-  ${pts.length?`<div class="mapgrid"><div class="mapbox"><svg role="img" aria-label="서버 지도" viewBox="0 0 ${N} ${N}"><defs><clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${grid}<g data-x="600" data-y="600"><path d="M-11 8V-5l5 4 6-9 6 9 5-4V8Z" fill="var(--ink)"/><text y="24" text-anchor="middle">중앙 성</text></g>${pts.map(mark).join('')}</svg><div class="zoom"><button class="btn" data-z="0.6" aria-label="확대">+</button><button class="btn" data-z="1.667" aria-label="축소">−</button><button class="btn" data-z="0" aria-label="전체 보기">⟲</button></div></div>
-  <div><div class="info" id="info" aria-live="polite"><span class="sub">지도에서 시설이나 플레이어를 누르면 정보가 나옵니다.</span></div><table><caption>시설 보유 연맹</caption><thead><tr><th class="t">연맹</th><th>Lv4</th><th>Lv3</th><th>Lv2</th><th>Lv1</th><th>합계</th></tr></thead><tbody>${own.map(o=>`<tr><td class="t" style="max-width:130px"><i class="dia" style="background:${color(o.aid)}"></i> [${esc(o.o.abbr)}]</td>${[4,3,2,1].map(l=>`<td>${o.n[l]||'–'}</td>`).join('')}<td><b>${o.t}</b></td></tr>`).join('')||'<tr><td class="t" colspan="6">시설 데이터가 없습니다.</td></tr>'}</tbody></table><p class="sub" style="margin-top:8px">◆ 시설은 클수록 레벨이 높고, 레벨 합이 높은 세 연맹만 색으로 구분합니다.</p></div></div>`:'<p>지도 데이터가 아직 없습니다.</p>'}</section>`;
-  if(!pts.length)return;
-  const svg=$('.mapbox svg');let vx=0,vy=0,vw=N;
-  const draw=()=>{vw=Math.min(N,Math.max(100,vw));vx=Math.min(N-vw,Math.max(0,vx));vy=Math.min(N-vw,Math.max(0,vy));svg.setAttribute('viewBox',`${vx} ${vy} ${vw} ${vw}`);svg.style.touchAction=vw<N?'none':'auto';
-    const k=vw/svg.clientWidth;svg.querySelectorAll('[data-x]').forEach(g=>g.setAttribute('transform',`translate(${g.dataset.x} ${g.dataset.y}) scale(${k})`))};
-  const zoom=(z,cx=.5,cy=.5)=>{const o=vw;vw=z?Math.min(N,Math.max(100,vw*z)):N;vx+=(o-vw)*cx;vy+=(o-vw)*cy;draw()};
-  main.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>zoom(+b.dataset.z));
-  svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?.8:1.25,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false});
-  let drag=null,moved=false;
-  svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,vx,vy];moved=false};
-  svg.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;svg.setPointerCapture(e.pointerId)}const k=vw/svg.clientWidth;vx=drag[2]-dx*k;vy=drag[3]-dy*k;draw()};
-  svg.onpointerup=svg.onpointercancel=()=>drag=null;
-  svg.onclick=e=>{
-    const g=e.target.closest('[data-i]');if(moved||!g)return;const m=pts[g.dataset.i],el=$('#info');
-    if(m.f){const f=m.f,o=f.owner,end=isNum(f.end_time)&&f.end_time*1000>Date.now();
-      el.innerHTML=`<div class="ph">${o?.aid?av(o.flag_url,o.abbr):''}<div><b>${esc(f.name)}</b><br><span class="sub">${o?.aid?`[${esc(o.abbr)}] ${esc(o.name)}`:'주인 없음'}, ${FS[f.state]||'확인 중'}${end?` (${when(f.end_time*1000)}까지)`:''}<br>좌표 ${f.x}:${f.y}${f.buff?`, ${esc(f.buff.name)} +${esc(f.buff.pct)}%`:''}</span></div></div>`}
-    else{const p=P(m.w);el.innerHTML=`<div class="ph">${av(p.avatar_url,p.nick_name)}<div><b>${esc(p.nick_name)}</b><br><span class="sub">${p.alliance?`[${esc(p.alliance.abbr)}] `:''}전투력 ${fmt(p.power)}, 좌표 ${p.x}:${p.y}</span></div></div><button class="btn" style="margin-top:10px">영웅과 장비 보기</button>`;el.querySelector('button').onclick=()=>showPlayer(m.w)}
-  };
-  const vis=()=>{svg.querySelectorAll('.mf').forEach(g=>g.style.display=$('#sf').checked?'':'none');svg.querySelectorAll('.mp').forEach(g=>g.style.display=$('#sp').checked?'':'none')};
-  $('#sf').onchange=$('#sp').onchange=vis;draw();new ResizeObserver(draw).observe(svg);
-}
-
-async function banner(){
-  const el=$('#hero');$('#srv').hidden=index.servers.length<2||!['home','map','players'].includes(st.tab);$('#srv').innerHTML=srvOpts(st.a);
-  if(st.tab!=='home'){el.innerHTML='';return}
-  const s=(await get(`states/${st.a}.json`))?.state;if(!s||st.tab!=='home')return;
-  const L=index.servers.find(x=>x.kid===st.a)?.label;
-  const stat=(n,v)=>`<div><dt>${n}</dt><dd class="num">${v}</dd></div>`;
-  el.innerHTML=`<div class="hero"><div><h2>#${esc(st.a)}</h2><p>${L?esc(L)+', ':''}개설 ${fmt(s.age_days)}일, 전투력 전체 ${fmt(s.power_rank)}위, 건강도 ${fmt(s.health)}</p></div><dl class="stats">${stat('총전투력',fmt(s.power))}${stat('7일 증가',fmt(s.power_gain_7d))}${stat('영웅',fmt(s.hero_total))}${stat('치프 장비',fmt(s.chief_gear_power))}${stat('병력',fmt(s.troop_power))}${stat('맵 인원',fmt(s.active_players))}</dl></div>`;
-}
-
-let seq=0;
-async function render(){
-  const focus=document.activeElement?.id,my=++seq;
-  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===st.tab));
-  history.replaceState(null,'','?'+new URLSearchParams({tab:st.tab,a:st.a,b:st.b}));
-  try{await banner();await({home,map,compare,list,players}[st.tab])();if(focus&&my===seq)document.getElementById(focus)?.focus()}
-  catch(e){console.error(e);main.innerHTML='<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>'}
-}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;render()});
-(async()=>{
-  try{index=await get('index.json')}catch(e){console.error(e)}
-  if(!index?.servers?.length){main.innerHTML='<section class="card">아직 수집된 데이터가 없습니다.</section>';return}
-  const ids=index.servers.map(s=>s.kid);
-  if(!ids.includes(st.a))st.a=ids[0];
-  if(!ids.includes(st.b))st.b=ids.find(k=>k!==st.a)||st.a;
-  if(!['home','map','compare','list','players'].includes(st.tab))st.tab='home';$('#srv').onchange=e=>{st.a=e.target.value;render()};
-  $('#updated').textContent=when(index.updated_at)+' 갱신';
-  render();
-})();
-</script>
+<div class="top"><div class="wrap"><a class="logo" href="#/">❄ 화이트아웃 왕국 현황</a><nav aria-label="메뉴"><a href="#/">왕국 목록</a><a href="#/top">전체 순위</a><a href="#/vs">비교</a></nav><form id="find" role="search"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호로 이동"></form><button class="btn" id="theme" aria-label="밝은 화면, 어두운 화면 바꾸기">☾</button></div></div>
+<main class="wrap" id="main"><p class="sub">불러오는 중…</p></main>
+<footer class="wrap">데이터 출처: <a href="https://whiteoutstats.com" rel="noopener">whiteoutstats.com</a>. 실제 게임과 차이가 날 수 있습니다. 공식 사이트가 아닌 팬 페이지이며, 게임 이미지의 권리는 Century Games에 있습니다.</footer>
+<script src="app.js"></script>
 </body>
 </html>
