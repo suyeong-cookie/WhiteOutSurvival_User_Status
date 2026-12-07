@@ -413,7 +413,7 @@ def fetch_bulk(tracked):
     1) 추적 왕국 전원 (하루 1번)  2) 다른 왕국 최상위 플레이어  3) 다른 왕국 순위"""
     hours = 24 - datetime.now(timezone.utc).hour
     left = max(0, (quota["day"] or 0) - DAILY_RESERVE - 50)
-    budget = left if hours <= 2 else left / hours
+    budget = left if hours <= 2 else left / hours * 3  # 예약이 건너뛰어도 다 쓰도록 넉넉히
     budget = int(min(RUN_CALLS, budget))
     print(f"  대량 수집에 {budget}회 사용")
     ts_path = DATA / "detail_ts.json"
