@@ -23,12 +23,13 @@ KEY = os.environ.get("WOS_KEY", "").strip()
 TOP_PLAYERS = max(0, min(50, int(os.environ.get("TOP_PLAYERS") or 10)))
 
 DAILY_RESERVE = 50         # 이만큼은 남겨 두고 멈춘다
-BULK_RESERVE = 350         # 대량 수집은 이만큼 남기고 멈춘다 (나머지 시간 갱신용)
+BULK_RESERVE = 150         # 대량 수집은 이만큼 남기고 멈춘다 (나머지 시간 갱신용)
 PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
 ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
 ALLIANCES = 40             # 연맹원 명단을 받을 상위 연맹 수 (하루 1번, 연맹 1개 = 호출 1회)
 ELITE = 210000             # 다른 왕국에서 영웅·장비까지 받을 인원 (왕국마다 상위 50명)
+FRONT = 24                 # 첫 화면에 나오는 왕국 수. 상위 50명을 가장 먼저 받는다
 RUN_CALLS = 900            # 한 번 실행에서 대량 수집에 쓸 최대 호출 수 (분당 60회라 약 15분)
 COMFORT = 300              # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
 
@@ -424,7 +425,29 @@ def fetch_details(pairs, ts):
         ts[c] = [now, 1 if w and w.get("heroes") else 0]
         if w:
             write_json(DATA / "d" / kid / f"{c}.json", {"fetched_at": now_iso(), **slim(w)})
+    add_to_kingdoms(pairs, got)
     return got
+
+
+def add_to_kingdoms(pairs, got):
+    """받은 사람의 사진·용광로·연맹 깃발을 왕국 파일에도 넣어 목록에 보이게 한다."""
+    for kid in {k for k, _ in pairs}:
+        path = DATA / "k" / f"{kid}.json"
+        k = read_json(path, None)
+        if not k:
+            continue
+        rows = {str(m[0]): m for m in k["m"]}
+        for c in (c for x, c in pairs if x == kid and c in got):
+            p = got[c].get("player") or {}
+            if str(p.get("kid")) != kid:
+                continue
+            a = p.get("alliance") or {}
+            rows[c] = [p.get("chief_id"), p.get("uid"), p.get("nick_name"), p.get("power"), p.get("furnace_level"),
+                       p.get("kills"), a.get("rank_label"), a.get("aid"), (p.get("avatar_url") or "").replace(AVATAR, "")]
+            if a.get("aid"):
+                k["flags"][str(a["aid"])] = [a.get("flag_url"), a.get("count"), a.get("leader_name")]
+        k["m"] = list(rows.values())
+        write_json(path, k)
 
 
 def due(ts, c, hours):
@@ -449,11 +472,24 @@ def fetch_bulk(tracked):
 
     used = 0
     try:
+        # 0) 첫 화면 왕국들의 상위 50명
+        s = read_json(DATA / "summary.json", {"fields": ["kid", "power"], "rows": []})
+        ki, pi = s["fields"].index("kid"), s["fields"].index("power")
+        front = []
+        for r in sorted(s["rows"], key=lambda r: -(r[pi] or 0))[:FRONT]:
+            k = read_json(DATA / "k" / f"{r[ki]}.json", {})
+            top = [str(c) for c, _ in k.get("b", {}).get("personal_power", [])][:50]
+            front += [(str(r[ki]), c) for c in top if due(ts, c, 24 * 7)]
+        print(f"  첫 화면 왕국에서 받을 사람 {len(front)}명")
+        for chunk, _ in spend(front, budget):
+            used += len(chunk)
         for kid in tracked:
             members = read_json(DATA / "roster" / f"{kid}.json", {}).get("members") or []
             path = DATA / "cities" / f"{kid}.json"
             cities = {str(r["c"]): r for r in read_json(path, {}).get("rows", [])}
-            todo = [m for m in members if m.get("c") and due(ts, str(m["c"]), 22)]
+            best = sorted((m["p"] or 0 for m in members), reverse=True)[:300]
+            line = best[-1] if best else 0  # 상위 300명은 매일, 나머지는 3일마다
+            todo = [m for m in members if m.get("c") and due(ts, str(m["c"]), 22 if (m["p"] or 0) >= line else 70)]
             # 오래된 순, 처음이면 전투력 순
             todo.sort(key=lambda m: ((ts.get(str(m["c"])) or [0])[0], -(m["p"] or 0)))
             for chunk, got in spend([(kid, str(m["c"])) for m in todo], budget - used):
@@ -532,8 +568,10 @@ def fetch_one_other(kid, rosters):
                 out.setdefault(b, []).append([r["chief_id"], r["score"]])
     top = boards.get("alliance_power", [])
     flags, rows = {}, []
+    ranked = {str(c) for c in people}
+    flags = dict(old.get("flags", {}))
     if not rosters:
-        flags, rows = old.get("flags", {}), old.get("m", [])
+        rows = old.get("m", [])
     for r in top[:2] if rosters else []:
         try:
             resp = call(f"/alliances/{kid}/{urllib.parse.quote(str(r.get('abbr')), safe='')}?include=info,roster")
@@ -542,11 +580,13 @@ def fetch_one_other(kid, rosters):
         al = resp.get("alliance") or {}
         if not al.get("aid"):
             continue
-        flags[al["aid"]] = [al.get("flag_url"), al.get("count"), al.get("leader_name")]
+        flags[str(al["aid"])] = [al.get("flag_url"), al.get("count"), al.get("leader_name")]
         for m in resp.get("members") or []:
             rows.append([m.get("chief_id"), m.get("uid"), m.get("nick_name"), m.get("power"),
                          m.get("furnace_level"), m.get("kills"), m.get("alliance_rank_label"), al["aid"],
                          (m.get("avatar_url") or "").replace(AVATAR, "")])
+    have = {str(m[0]) for m in rows}
+    rows = rows + [m for m in old.get("m", []) if str(m[0]) in ranked and str(m[0]) not in have]
     write_json(DATA / "k" / f"{kid}.json", {
         "fetched_at": now_iso(), "b": out, "p": people, "m": rows, "flags": flags,
         "al": [[r.get("aid"), r.get("abbr"), r.get("name"), r["score"]] for r in top[:50]]})
