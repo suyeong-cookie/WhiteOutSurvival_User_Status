@@ -25,7 +25,7 @@ DAILY_RESERVE = 300        # 이만큼은 남겨 두고 멈춘다 (직접 조회
 PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
 ROWS = 50                  # 랭킹 보드마다 저장할 줄 수
 
-BOARDS = ["personal_power", "hero_total", "hero_equip", "chief_gear", "chief_charm",
+BOARDS = ["personal_power", "hero_total", "chief_gear", "chief_charm",
           "troop_power", "pet_power", "kills", "alliance_power"]
 BOARD_ALIASES = {"lord_equip": "chief_gear", "chief_gear_power": "chief_gear",
                  "lord_gem": "chief_charm", "chief_charm_power": "chief_charm"}
@@ -134,7 +134,7 @@ def find_rows(value):
             if isinstance(value.get(k), list):
                 return find_rows(value[k])
         for v in value.values():
-            if isinstance(v, list) and v and isinstance(v[0], dict):
+            if isinstance(v, list) and v and isinstance(v[0], dict) and "score" in v[0]:
                 return v
     return None
 
@@ -209,13 +209,17 @@ def save_history(kid, state):
 
 def fetch_players(kid, boards):
     path = DATA / "players" / f"{kid}.json"
-    fetched = read_json(path, {}).get("ts", 0)
-    if time.time() - fetched < PLAYER_REFRESH_HOURS * 3600:
+    old = read_json(path, {})
+    recent = time.time() - old.get("ts", 0) < PLAYER_REFRESH_HOURS * 3600
+    # 영웅 정보가 빈 사람이 있으면 다음 회차에 다시 받는다 (하루 3번까지)
+    missing = any(not p.get("heroes") for p in old.get("players", []))
+    tries = old.get("tries", 1) if recent else 0
+    if recent and (not missing or tries >= 3):
         return
     ids = [str(r["chief_id"]) for r in boards.get("personal_power", []) if r.get("chief_id")][:TOP_PLAYERS]
     if not ids:
         return
-    resp = call(f"/players?ids={','.join(ids)}&include=base,heroes,chief_gear,troops", cost=len(ids))
+    resp = call(f"/players?ids={','.join(ids)}&include=base,heroes,chief_gear,troops&wait=60", cost=len(ids))
     players = resp.get("players")
     if isinstance(players, dict):
         players = list(players.values())
@@ -224,7 +228,7 @@ def fetch_players(kid, boards):
         return
     order = {pid: i for i, pid in enumerate(ids)}
     players.sort(key=lambda p: order.get(str(p.get("chief_id")), 999))
-    write_json(path, {"ts": int(time.time()), "fetched_at": now_iso(), "players": players})
+    write_json(path, {"ts": old["ts"] if recent else int(time.time()), "tries": tries + 1, "fetched_at": now_iso(), "players": players})
 
 
 def read_servers():

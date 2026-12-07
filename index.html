@@ -102,12 +102,12 @@ const GROUPS=[
  ['병력과 육성',[['troop_power','병력','bar'],['pet_power','펫','bar'],['research_power','연구','bar'],['building_power','건물','bar']]],
  ['서버 상태',[['age_days','서버 나이(일)','text'],['player_count','플레이어 수','bar'],['active_players','맵에 있는 인원','bar'],['alliance_count','연맹 수','text'],['activity_rank','활성도 순위','low'],['health','건강도','text'],['tc_pushers_7d','7일간 용광로 올린 인원','bar']]],
 ];
-const BOARDS={personal_power:'개인 전투력',hero_total:'영웅 총전투력',hero_equip:'영웅 (장비 포함)',chief_gear:'치프 장비',chief_charm:'치프 참',troop_power:'병력',pet_power:'펫',kills:'처치 수',alliance_power:'연맹 전투력'};
+const BOARDS={personal_power:'개인 전투력',hero_total:'영웅 총전투력',chief_gear:'치프 장비',chief_charm:'치프 참',troop_power:'병력',pet_power:'펫',kills:'처치 수',alliance_power:'연맹 전투력'};
 const TREND={power:'총전투력',hero_total:'영웅 총전투력',troop_power:'병력',chief_gear_power:'치프 장비',active_players:'맵에 있는 인원'};
 const TROOP={infantry:'보병',lancer:'창병',marksman:'궁병'};
 
 let index,q=new URLSearchParams(location.search);
-const st={tab:q.get('tab')||'compare',a:q.get('a'),b:q.get('b'),board:'personal_power',trend:'power',sort:'power',desc:true};
+const st={tab:q.get('tab'),a:q.get('a'),b:q.get('b'),board:'personal_power',trend:'power',sort:'power',desc:true};
 const cache={};
 const get=p=>cache[p]??=fetch('data/'+p,{cache:'no-cache'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{delete cache[p];throw e});
 const label=kid=>{const s=index.servers.find(s=>s.kid===kid);return kid+(s?.label?' '+s.label:'')};
@@ -187,11 +187,12 @@ async function list(){
 }
 
 const arr=(v,...ks)=>Array.isArray(v)?v:v&&typeof v==='object'?(ks.map(k=>v[k]).find(Array.isArray)||[]):[];
+const furnace=n=>!isNum(n)?'–':n>=35?'FC'+Math.floor((n-30)/5):Math.min(n,30);
 function player(w,i){
   const p=w.player||w,al=p.alliance,heroes=arr(w.heroes,'heroes','items'),cg=w.chief_gear||{},items=arr(cg,'items'),troops=arr(w.troops,'troops','items');
   const tr=troops.map(t=>`${TROOP[t.type]||esc(t.type)} T${esc(t.tier)}${t.fire_crystal_level?` FC${esc(t.fire_crystal_level)}`:''}`).join(', ');
   const gear=g=>`${esc(g.name||g.slot)} +${esc(g.enhancement_level??0)}${g.refine_level?` (숙련 ${esc(g.refine_level)})`:''}`;
-  return `<details${i?'':' open'}><summary><span>${i+1}</span><b>${al?.abbr?`[${esc(al.abbr)}] `:''}${esc(p.nick_name)} <small>용광로 ${esc(p.furnace_level??'–')}</small></b><span class="num">${fmt(p.power)}</span></summary><div class="pd">
+  return `<details${i?'':' open'}><summary><span>${i+1}</span><b>${al?.abbr?`[${esc(al.abbr)}] `:''}${esc(p.nick_name)} <small>용광로 ${furnace(p.furnace_level)}</small></b><span class="num">${fmt(p.power)}</span></summary><div class="pd">
   <h3>병력</h3>${tr||'<span class="sub">정보 없음</span>'}
   <h3>아레나 방어 영웅</h3>${heroes.length?`<div class="scroll"><table><thead><tr><th class="t">영웅</th><th>레벨</th><th>별</th><th>전용무기</th><th class="t">장비</th></tr></thead><tbody>${heroes.map(h=>`<tr><td class="t"><b>${esc(h.name)}</b></td><td>${esc(h.level??'–')}</td><td>${esc(h.star_label??h.stars??h.star??'–')}</td><td>${h.exclusive_gear_level?'Lv.'+esc(h.exclusive_gear_level):'–'}</td><td class="t" style="max-width:none;white-space:normal;min-width:240px">${arr(h.gear).map(gear).join(', ')||'–'}</td></tr>`).join('')}</tbody></table></div>`:'<span class="sub">정보 없음</span>'}
   <h3>치프 장비</h3>${cg.hidden?'<span class="sub">본인이 비공개로 설정했습니다.</span>':items.length?`<div class="scroll"><table><tbody>${items.map(x=>`<tr><td class="t">${esc(x.name||x.slot)}</td><td class="t">${esc(x.quality??'')}${x.tier?' T'+esc(x.tier):''}${x.star?' ★'+esc(x.star):''}</td><td>${fmt(x.score)}</td></tr>`).join('')}</tbody></table></div>`:'<span class="sub">정보 없음</span>'}</div></details>`;
@@ -217,7 +218,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.datas
   const ids=index.servers.map(s=>s.kid);
   if(!ids.includes(st.a))st.a=ids[0];
   if(!ids.includes(st.b))st.b=ids.find(k=>k!==st.a)||st.a;
-  if(!['compare','list','players'].includes(st.tab))st.tab='compare';
+  if(!['compare','list','players'].includes(st.tab))st.tab=ids.length>1?'compare':'list';
   $('#updated').textContent=when(index.updated_at)+' 갱신';
   render();
 })();
