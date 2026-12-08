@@ -242,9 +242,9 @@ def fetch_facilities(kid):
         write_json(DATA / "facilities" / f"{kid}.json", {"fetched_at": now_iso(), "facilities": rows})
 
 
-def get_map(kid):
-    """사이트의 공개 지도 데이터 (공식 API 에는 도시 스킨이 없다)."""
-    req = urllib.request.Request(f"https://whiteoutstats.com/api/map?kid={kid}&layers=cities&limit=50000",
+def get_map(kid, path="?kid={}&layers=cities&limit=50000"):
+    """사이트의 공개 지도 데이터 (공식 API 에는 도시 스킨과 연맹 영토가 없다)."""
+    req = urllib.request.Request("https://whiteoutstats.com/api/map" + path.format(kid),
                                  headers={"User-Agent": "wos-server-compare/1.0", "Accept": "application/json",
                                           "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=60) as res:
@@ -271,12 +271,26 @@ def save_skins(kid, j, full):
     return len(cities)
 
 
+def save_terr(kid):
+    """연맹 본부·깃발·사냥 함정. 영토는 화면에서 이것으로 계산한다."""
+    j = get_map(kid, "/alliance-layer?kid={}")
+    write_json(DATA / "terr" / f"{kid}.json", {
+        "ts": j.get("ts"),
+        "a": [[a[0], a[1], a[4], a[5]] for a in j.get("a") or []],
+        "h": [[r[0], r[1], r[2], r[4], r[5]] for r in j.get("h") or []],
+        "b": [[r[0], r[1], r[2], r[3], r[4]] for r in j.get("b") or [] if r[3]],  # 끊긴 깃발은 뺀다
+        "t": [[r[0], r[1], r[2], r[3], r[5], r[8]] for r in j.get("t") or []],
+        "f": [[r[2], r[3], r[4]] for r in j.get("f") or [] if r[1] == 23 and r[4] >= 0],
+    })
+
+
 def fetch_skins(kid):
     """추적 왕국은 6시간에 1번. 거절당하면 재시도나 우회 없이 예전 것을 그대로 쓴다."""
     path = DATA / "skins" / f"{kid}.json"
     old = read_json(path, {})
-    if old.get("v") == 2 and time.time() - old.get("ts", 0) < 6 * 3600:
+    if old.get("v") == 2 and time.time() - old.get("ts", 0) < 6 * 3600 and (DATA / "terr" / f"{kid}.json").exists():
         return
+    save_terr(kid)
     write_json(path, {**old, "v": 2, "ts": int(time.time())})  # 실패해도 6시간 뒤에 다시
     n = save_skins(kid, get_map(kid), True)
     if not n:
@@ -298,10 +312,13 @@ def fetch_all_skins(tracked):
     order = [k for k in order if k not in tracked]
     front, ts = set(order[:FRONT]), st["ts"]
     named = set(order[:300])  # 이름까지 저장해 지도에 모두 보일 왕국 (용량 때문에 300개)
-    todo = [k for k in order if k in front and now - ts.get(k, 0) > 22 * 3600]
+    def due_now(k):
+        return now - ts.get(k, 0) > 22 * 3600 or k in named and not (DATA / "terr" / f"{k}.json").exists()
+
+    todo = [k for k in order if k in front and due_now(k)]
     if sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6 < MAX_MB:
         # 안 받은 왕국을 전투력 순서로 먼저, 다음은 오래된 순서
-        todo += sorted((k for k in order if k not in front and now - ts.get(k, 0) > 22 * 3600), key=lambda k: ts.get(k, 0))
+        todo += sorted((k for k in order if k not in front and due_now(k)), key=lambda k: ts.get(k, 0))
     st["next"] = int(now) + 3300  # 1시간에 1번만
     got = people = 0
     try:
@@ -312,6 +329,9 @@ def fetch_all_skins(tracked):
             try:
                 people += save_skins(kid, get_map(kid), kid in named)
                 got += 1
+                if kid in named:
+                    time.sleep(SKIN_GAP)
+                    save_terr(kid)
             except urllib.error.HTTPError as e:
                 if e.code not in (404, 409):  # 404, 409 는 지도가 없는 왕국
                     st["next"] = int(now) + 86400
