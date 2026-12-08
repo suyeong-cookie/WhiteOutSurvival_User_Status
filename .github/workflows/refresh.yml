@@ -35,6 +35,14 @@ jobs:
           run() { npx --yes wrangler@4 "$@" 2>&1 | hide | tee -a "$RUNNER_TEMP/out.txt"; }
           fail() { echo "::error::$(sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/out.txt" | tail -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
           echo "node $(node -v)" > "$RUNNER_TEMP/out.txt"
+          # 무료 주소(○○○.workers.dev)가 없으면 처음 한 번만 만든다
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "https://api.cloudflare.com/client/v4/accounts$1" "${@:2}"; }
+          acc=$(api "" | jq -r '.result[0].id // empty')
+          if [ -n "$acc" ] && [ -z "$(api "/$acc/workers/subdomain" | jq -r '.result.subdomain // empty')" ]; then
+            for name in wos-user-status "wos-user-status-$GITHUB_RUN_NUMBER"; do
+              api "/$acc/workers/subdomain" -X PUT -d "{\"subdomain\":\"$name\"}" | jq -c '{success, errors}' | tee -a "$RUNNER_TEMP/out.txt" | grep -q '"success":true' && break
+            done
+          fi
           run deploy || fail
           printf %s "$WOS_KEY" | run secret put WOS_KEY || fail
           grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/out.txt" | head -1 > url.txt
