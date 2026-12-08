@@ -85,7 +85,7 @@ async function loadWorld(kid) {
     const [S, R, P, F, C, M] = await Promise.all(['states', 'roster', 'players', 'facilities', 'cities', 'skins'].map(d => get(`${d}/${kid}.json`)));
     if (S) { W.s = { ...S.state, ...{ rank: W.s.rank }, kid }; W.at = S.fetched_at; }
     for (const [aid, abbr, name, fl] of M?.al || []) ally(aid, { abbr, name, flag: fl });
-    for (const [c, u, n, p, f, al, x, y, sk] of M?.rows || []) person(c, { u, n, p, f, a: al, x, y, t: M.at, sk });
+    for (const [c, u, n, p, f, al, x, y, sk, sh] of M?.rows || []) person(c, { u, n, p, f, a: al, x, y, t: M.at, sk, sh });
     for (const r of S?.boards.alliance_power || []) ally(r.aid, { abbr: r.abbr, name: r.name, power: r.score });
     for (const a of R?.alliances || []) ally(a.aid, { abbr: a.abbr, name: a.name, flag: a.flag_url, count: a.count, leader: a.leader_name });
     for (const m of R?.members || []) person(m.c, { u: m.u, n: m.n, p: m.p, f: m.f, k: m.k, r: m.r, a: m.a, v: m.v });
@@ -95,7 +95,7 @@ async function loadWorld(kid) {
     for (const c of C?.rows || []) person(c.c, { x: c.x, y: c.y, t: c.t });
     for (const w of P?.players || []) {
       const p = w.player || {}, a = p.alliance;
-      person(p.chief_id ?? w.chief_id, { u: p.uid, n: p.nick_name, p: p.power, f: p.furnace_level, k: p.kills, v: p.avatar_url, x: p.x || null, y: p.y || null, a: a?.aid, r: a?.rank_label, w });
+      person(p.chief_id ?? w.chief_id, { u: p.uid, n: p.nick_name, p: p.power, f: p.furnace_level, k: p.kills, v: p.avatar_url, x: p.x || null, y: p.y || null, a: a?.aid, r: a?.rank_label, w, sh: p.shield_endtime && (w.fetched_at || P.fetched_at) > (M?.at || '') ? p.shield_endtime : null });
     }
     W.fs = F?.facilities || [];
     for (const f of W.fs) if (f.owner?.aid) ally(f.owner.aid, { abbr: f.owner.abbr, name: f.owner.name, flag: f.owner.flag_url });
@@ -183,12 +183,15 @@ const SLOT = {
   helmet: 'M4 16v-4a8 8 0 0 1 16 0v4h-5l-1-4h-4l-1 4z', gloves: 'M8 21v-5l-4-5 2-2 2 2V4h2v6h1V3h2v7h1V4h2v7h1V7h2v9l-2 5z',
   armor: 'M8 3l4 2 4-2 5 4-3 4v10H6V11L3 7z', boots: 'M8 3h7v10l5 3v5H7z', weapon: 'M21 3l-9 9-2-2 8-7zM9 11l4 4-2 1 1 2-2 2-2-2-3 3-2-2 3-3-2-2 2-2 2 1z',
 };
+// 게임 장비 칸의 병종 표시. 어두운 테두리 위에 흰 그림을 한 번 더 그린다
+const inked = (d, w = 0) => `<g stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${d}" stroke="#123f66" stroke-width="${w + 3}"/><path d="${d}" stroke="#fff" stroke-width="${w}"/></g>`;
+const tip = d => `<path d="${d}" fill="#fff" stroke="#123f66" stroke-width="1.5" stroke-linejoin="round"/>`;
 const ARM = {
-  1: ['방패병', '<path d="M11 8h18l2 3v13c-1 6-6 9-11 12-5-3-10-6-11-12V11z" fill="#fff" stroke="#173a55" stroke-width="1.6"/><path d="M14 13h12v11c-1 3-3 5-6 6-3-1-5-3-6-6z" fill="#2c8fc0" stroke="#173a55" stroke-width="1.4"/><path d="M14.7 13.7H20v15.5c-3-1-4.6-3-5.3-5.3z" fill="#fff"/>'],
-  2: ['창병', '<g fill="#fff" stroke="#173a55" stroke-width="1.6" stroke-linejoin="round"><path d="M20 19l3 4 3-1.6-2.5-4.6z"/><path d="M21.6 23.6l4.4-2.6 6 11-4.2 3z"/><path d="M11.5 6.6q1.6-2.3 4-.8L26 13.6q1.6 1.6-.6 3l-11 6.2q-1.8.6-2.3-1.6z"/></g>'],
-  3: ['궁병', '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#173a55"><path d="M8 26.5 27 31l5-17.5" stroke-width="4"/><path d="M8 26.5q1-8 8-13.5 7-5 16 .5" stroke-width="6.2"/><path d="M14 9l13.5 23.5" stroke-width="7.4"/></g><path d="M9.6 12.6 10.6 3l8 5.4z" fill="#fff" stroke="#173a55" stroke-width="1.5"/><g stroke="#fff"><path d="M8 26.5 27 31l5-17.5" stroke-width="2"/><path d="M8 26.5q1-8 8-13.5 7-5 16 .5" stroke-width="3.8"/><path d="M14 9l13.5 23.5" stroke-width="5"/></g></g>'],
+  1: ['방패병', tip('M20 7.5q5 2.6 10 2.6v11.4q0 8-10 13-10-5-10-13V10.1q5 0 10-2.6z') + '<path d="M20 11q3.4 1.6 7 2v8.5q0 5.6-7 9.4-7-3.8-7-9.4V13q3.600-.4 7-2z" fill="#2477b3"/><path d="M20 11v19.900q-7-3.800-7-9.400V13q3.600-.4 7-2z" fill="#7fd0f5"/><path d="M20 11v19.900" stroke="#fff" stroke-width="2"/>'],
+  2: ['창병', inked('M18 16.500 30 32', 3.4) + tip('M9 6.500 25.500 12.300 20.600 16 18.600 18.900 13.200 23z') + '<path d="M10.800 8.600 18.600 17.200" stroke="#8fc4e4" stroke-width="1.300"/>'],
+  3: ['궁병', inked('M9 29.500 31.500 11.500', 1.2) + inked('M9 29.500C5.500 20 8.500 14 13 11.500 18 8 25 7.500 31.500 11.500', 2.8) + inked('M15 12.500 29.500 31.500', 2.2) + inked('M25.800 31.200 29.500 31.500 30 27.700', 1.6) + tip('M9.500 5.500 19 9.500 12.500 15.500z')],
 };
-const armBadge = a => `<svg class="gb" viewBox="0 0 40 45" role="img" aria-label="${a[0]}"><path d="M2 8Q4 1 20 1t18 7l-2 25q-1 3-16 11Q5 36 4 33z" fill="#14507d"/><path d="M3.6 8.6Q6 2.6 20 2.6t16.4 6l-2 23.6Q33 35 20 42 7 35 5.6 32.2z" fill="#2f86bd"/><path d="M5 9Q8 4.5 20 4.5T35 9l-1.6 19Q32 31 20 37 8 31 6.6 28z" fill="#53bfe6"/>${a[1]}</svg>`;
+const armBadge = a => `<svg class="gb" viewBox="0 0 40 45" role="img" aria-label="${a[0]}"><path d="M4 2.500Q20-.5 36 2.500q3 .6 2.800 3.500L37 31q-.2 2-2 3.200L20 44 5 34.200Q3.200 33 3 31L1.200 6Q1 3.100 4 2.500z" fill="#103f68"/><path d="M4.500 4Q20 1.200 35.500 4q1.900.4 1.700 2.300L35.500 30.500q-.1 1.600-1.500 2.500L20 42 6 33q-1.400-.9-1.500-2.500L2.800 6.300Q2.600 4.400 4.500 4z" fill="#a5e3fb"/><path d="M5.500 5.500Q20 3 34.500 5.500q1.100.2 1 1.400L34 30q-.1 1-1 1.600L20 40 7 31.600Q6.100 31 6 30L4.500 6.900q-.1-1.200 1-1.400z" fill="#3a97d0"/><path d="M5.500 5.500Q20 3 34.500 5.500q1.100.2 1 1.400L34.800 18Q20 23 5.200 18L4.500 6.900q-.1-1.200 1-1.400z" fill="#56b7e8"/>${a[1]}</svg>`;
 const svgI = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
 // 장비 그림은 gear/ 폴더 (부위 + 병종 번호, 전용 장비는 영웅 이름)
 const EXG = { Hector: '글레이브', Gwen: '호프윙', Renee: '마법 환상 구체', Molly: 'Yeti Spirit' };
@@ -375,8 +378,8 @@ async function pagePlayer(kid, c, tab = '') {
   if (tab === 'alliance') { main.innerHTML = head + `<section class="card"><h2>연맹원</h2>${(a?.members || []).map((x, i) => li(W, x, i + 1, fmt(x.p))).join('') || none('연맹 정보가 없습니다.')}</section>`; return; }
   const heroes = w?.heroes || [], cg = w?.chief_gear || {}, troops = w?.troops || [];
   const attr = Object.keys(BOARD).filter(b => !STAGE.includes(b) && b !== 'furnace' && m.ranks[b]);
-  const shield = p.shield_endtime && p.shield_endtime * 1000 > Date.now();
-  main.innerHTML = head + `<section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(p.shield_endtime * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.tracked ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${m.sk ? tile('도시', `<img class="fart" src="${cityPic(m)}" alt="장착한 도시 스킨">`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
+  const shield = shieldOf(m) ? m.sh : p.shield_endtime * 1000 > Date.now() ? p.shield_endtime : 0;
+  main.innerHTML = head + `<section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(shield * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.tracked ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${m.sk ? tile('도시', `<img class="fart" src="${cityPic(m)}" alt="장착한 도시 스킨">`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
   <section class="card sec"><h2>속성</h2><dl class="tiles kv">${!m.ranks.personal_power ? tile('전투력', fmt(m.p)) : ''}${!m.ranks.kills ? tile('처치', fmt(m.k)) : ''}${attr.map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `왕국 ${kid}에서 <b>#${m.ranks[b][0]}</b>`)).join('')}</dl>${attr.length < 4 ? none(`나머지 항목은 왕국 순위 ${W.tracked ? 100 : 50}위 안에 들어야 나옵니다.`) : ''}</section>
   <section class="card sec"><h2>경기장 영웅</h2>${heroes.length ? `<div class="heroes">${heroes.map(heroCard).join('')}</div>` : none('아직 수집 전입니다. 전투력이 높은 플레이어부터 매일 자동으로 받고 있습니다.')}</section>
   ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="sold">${troops.map(t => `<div class="so ${t.tier >= 11 ? 'red' : t.tier >= 10 ? 'ace' : ''}"><div class="sh"><i></i>${img(t.icon, '', PERSON)}${t.fire_crystal_level ? fc(t.fire_crystal_level) : ''}<em>${ROMAN[t.tier] || esc(t.tier)}</em></div><b>${t.tier === 11 ? '헬리오스 ' : t.tier === 10 ? '에이스 ' : ''}${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">장비 전투력 합계 <b>${fmt(m.ranks.chief_gear[1])}</b>, 왕국 ${m.ranks.chief_gear[0]}위</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">보석 전투력 합계 <b>${fmt(m.ranks.chief_charm[1])}</b>, 왕국 ${m.ranks.chief_charm[0]}위</p>` : '') : `<div class="troops">${(cg.items || []).map(x => `<div title="${esc(x.name)}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
@@ -421,6 +424,10 @@ const RIVER = [[[0, 180], [160, 150], [250, 220], [390, 170], [470, 250], [620, 
 
 // 도시 그림. 스킨을 모르면 용광로 레벨에 맞는 기본 도시
 const fcOf = f => f >= 35 ? Math.floor((f - 30) / 5) : 0;
+const shieldOf = m => m.sh * 1000 > Date.now();
+const left = s => { const m = Math.max(1, Math.round((s * 1000 - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return d ? `${d}일 ${h}시간` : h ? `${h}시간 ${m % 60}분` : `${m}분`; };
+const DOME = '<g class="dome"><path d="M-1.4 .1A1.4 1.45 0 0 1 1.4 .1A1.4 .85 0 0 1-1.4 .1Z" fill="url(#dome)" stroke="#8fe6ff" stroke-width=".05"/><path d="M-1.1-.3A1.15 1.15 0 0 1-.35-1.05" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".08" stroke-linecap="round"/></g>';
+const pen = document.createElement('canvas').getContext('2d');
 const cityPic = m => `data/img/skin_icon_${m.sk || 6000010 + Math.min(8, fcOf(m.f))}.png`;
 // 게임 속 건물: [그림 너비, 높이, 바닥 중심 x, y, 화면 너비]
 const ART = { castle: [340, 239, 127, 133, 150], stronghold: [240, 196, 115.5, 88, 92], fortress: [240, 196, 98.5, 125, 84], facility_1: [160, 142, 82.5, 77, 50], facility_2: [160, 148, 78.5, 79, 56], facility_3: [160, 135, 84, 73, 62], facility_4: [170, 152, 79.5, 99, 70] };
@@ -448,8 +455,15 @@ function kMap(W, head, focus = '') {
   const house = c => `<ellipse cx="2" cy="4" rx="8" ry="3" fill="#5d6390" opacity=".4"/><path d="M-6 3v-6l6-5 6 5v6z" fill="${c}"/><path d="M-8-2 0-9l8 7-2 1-6-5-6 5z" fill="#fff"/><path d="M-1.5 3v-4h3v4z" fill="#ffd257"/>`;
   const mark = (o, i) => o.f
     ? `<g class="mk" data-i="${i}" ${at(o.x, o.y)}>${bld(artOf(o.f))}<g class="low" data-f="${artFoot(artOf(o.f))}" data-u="${UNITS[artOf(o.f)] || 4.2}" data-px="${ART[artOf(o.f)][4]}">${plate(o.f.landmark ? o.f.name : o.f.owner?.abbr || '빈 시설', o.a, -8, 'fp')}</g></g>`
-    : `<g class="mk" data-i="${i}" ${at(o.x, o.y)}><g class="dot">${house(color(o.a))}</g><g class="ava"><g class="cty"><path d="M-1 0 0-.7 1 0 0 .7z" fill="${color(o.a)}" fill-opacity=".4" stroke="${color(o.a)}" stroke-width=".06"/><image data-h="${cityPic(o.m)}" x="-1.25" y="-1.1" width="2.5" height="1.86"/></g></g></g>`;
-  const nameTag = (o, i) => o.m ? `<g class="mk" data-i="${i}" ${at(o.x, o.y)}><g class="nmp"><text>${esc([...String(o.m.n)].slice(0, 12).join(''))}</text><text class="tg" y="12">${fcOf(o.m.f) ? 'FC' + fcOf(o.m.f) : o.m.f ? 'Lv.' + o.m.f : ''}</text></g></g>` : ''; // 이름은 성에 가리지 않게 맨 위에
+    : `<g class="mk" data-i="${i}" ${at(o.x, o.y)}><g class="dot">${house(color(o.a))}</g><g class="ava"><g class="cty"><path d="M-1 0 0-.7 1 0 0 .7z" fill="${color(o.a)}" fill-opacity=".4" stroke="${color(o.a)}" stroke-width=".06"/><image data-h="${cityPic(o.m)}" x="-1.25" y="-1.1" width="2.5" height="1.86"/>${shieldOf(o.m) ? DOME : ''}</g></g></g>`;
+  // 게임처럼 [동그란 용광로 숫자][연맹]이름. 성에 가리지 않게 맨 위에 그린다
+  const nameTag = (o, i) => {
+    if (!o.m) return '';
+    const ab = W.al[o.m.a]?.abbr, s = (ab ? `[${ab}]` : '') + [...String(o.m.n)].slice(0, 14).join(''), n = fcOf(o.m.f), f = isNum(o.m.f);
+    pen.font = '700 11px Pretendard, system-ui, sans-serif';
+    const tw = pen.measureText(s).width, w = tw + (f ? 22 : 12), x = -w / 2;
+    return `<g class="mk" data-i="${i}" ${at(o.x, o.y)}><g class="nmp"><g class="np"><rect x="${x.toFixed(1)}" y="-8" width="${w.toFixed(1)}" height="16" rx="3"/><text x="${(x + (f ? 16 : 6)).toFixed(1)}" y="4">${esc(s)}</text></g>${!f ? '' : n ? `<use class="lv" style="--x:${(x + 1).toFixed(1)}px" href="#fc${n}" x="-11.5" y="-12" width="23" height="24"/>` : `<g class="lv" style="--x:${(x + 1).toFixed(1)}px"><circle r="9.5"/><text class="no2" y="4">${o.m.f}</text></g>`}</g></g>`;
+  };
   let grid = ''; for (let v = 100; v < 1200; v += 100) grid += `<path d="M${proj(v, 0)}L${proj(v, 1200)}M${proj(0, v)}L${proj(1200, v)}"/>`;
   let axis = ''; for (let v = 200; v < 1200; v += 200) axis += `<g ${at(v, 0)}><text x="-8" y="14" text-anchor="end">X ${v}</text></g><g ${at(0, v)}><text x="-8" y="-4" text-anchor="end">Y ${v}</text></g>`;
   // 멀리서는 연맹 본거지 이름표
@@ -458,14 +472,14 @@ function kMap(W, head, focus = '') {
   const als = Object.fromEntries(W.alliances.filter(a => pts.some(p => p.a === a.aid)).map(a => ['a' + a.aid, `[${a.abbr}] ${a.name}`]));
   const dia = poly([[0, 0], [1200, 0], [1200, 1200], [0, 1200]]);
   main.innerHTML = head + `<div class="gmap"><aside class="finder"><div class="fq"><input id="mq" type="search" placeholder="닉네임, 영주 ID, 좌표(623:748)" aria-label="유저 찾기" autocomplete="off"><select id="fa" aria-label="연맹">${opts({ '': '모든 연맹', ...als }, focus)}</select></div><div id="fr"></div></aside>
-  <div class="mapbox" id="mb"><svg class="world" role="img" aria-label="왕국 지도"><defs><clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="dia"><path d="${dia}"/></clipPath><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#35d4ff" stop-opacity=".95"/><stop offset="1" stop-color="#35d4ff" stop-opacity="0"/></linearGradient></defs>
+  <div class="mapbox" id="mb"><svg class="world" role="img" aria-label="왕국 지도"><defs><radialGradient id="dome" cx=".5" cy=".6" r=".6"><stop stop-color="#5fd0ff" stop-opacity=".12"/><stop offset=".65" stop-color="#4fc3ff" stop-opacity=".38"/><stop offset="1" stop-color="#2aa5ff" stop-opacity=".75"/></radialGradient>${[...new Set(placed.map(m => fcOf(m.f)))].filter(Boolean).map(n => fc(n).replace('<svg class="fcb"', `<symbol id="fc${n}"`).replace('</svg>', '</symbol>').replace('<text', '<text style="font-size:25px;font-weight:800;fill:#fff;stroke:#2a0b0b;stroke-width:5px;paint-order:stroke"')).join('')}<clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="dia"><path d="${dia}"/></clipPath><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#35d4ff" stop-opacity=".95"/><stop offset="1" stop-color="#35d4ff" stop-opacity="0"/></linearGradient></defs>
   <path d="${dia}" fill="#cdd1ec"/><g clip-path="url(#dia)"><g fill="#a9aed0">${LAND.map(p => `<path d="${poly(p)}" stroke="#a9aed0" stroke-width="14" stroke-linejoin="round"/>`).join('')}</g><g fill="none" stroke="#6f90b8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${RIVER.map(p => `<path d="${poly(p).slice(0, -1)}"/>`).join('')}</g><g class="gl2">${grid}</g></g><path d="${dia}" fill="none" stroke="#8d95c0" stroke-width="2" vector-effect="non-scaling-stroke"/>
   <g class="ax">${axis}</g><g ${at(600, 600)}>${bld('castle')}</g>
   ${pts.map(mark).join('')}${pts.map(nameTag).join('')}${hives.map(h => `<g class="hv" ${at(h.x, h.y)}>${plate(`${h.a.abbr} ${h.n}명`, h.a.aid, -32, '')}</g>`).join('')}<g id="sel" data-x="0" data-y="0" style="display:none"><path class="bm" d="M-13 0-6-120H6L13 0Z" fill="url(#beam)"/><ellipse class="pl" rx="16" ry="8" fill="none" stroke="#17c964" stroke-width="3"/></g></svg>
   <div class="hud"><b>#${W.kid}</b><label><input type="checkbox" id="sf" checked>시설</label><label><input type="checkbox" id="sp" checked>플레이어</label></div>
   <svg class="mini" viewBox="0 0 ${MW} ${MH}" aria-hidden="true"><path d="${dia}" fill="#8f96bd"/>${hives.map(h => { const [X, Y] = proj(h.x, h.y); return `<circle cx="${X}" cy="${Y}" r="26" fill="${color(h.a.aid)}" stroke="#fff" stroke-width="6"/>`; }).join('')}<rect id="vr2" fill="none" stroke="#fff" stroke-width="16" rx="20"/></svg>
   <div class="zoom"><button data-z="0.6" aria-label="확대">+</button><button data-z="1.667" aria-label="축소">−</button><button data-z="0" aria-label="전체 보기">⟲</button></div><div class="pop" id="pop" hidden aria-live="polite"></div></div></div>
-  <p class="sub">위치를 아는 플레이어 ${placed.length.toLocaleString()}명. 위치와 도시 스킨은 하루 몇 번만 확인하므로 지금과 다를 수 있습니다. 시설은 ${when(W.fAt)} 기준. ${out('map?kid=' + W.kid, '최신 지도')}</p>`;
+  <p class="sub">위치를 아는 플레이어 ${placed.length.toLocaleString()}명. 위치, 도시 스킨, 보호막은 하루 몇 번만 확인하므로 지금과 다를 수 있습니다. 시설은 ${when(W.fAt)} 기준. ${out('map?kid=' + W.kid, '최신 지도')}</p>`;
 
   const box = $('#mb'), svg = $('.world'), sel = $('#sel'); let cx = 600, cy = MH / 2, vw = 0, lastK = 0, near = false;
   const marks = [...svg.querySelectorAll('[data-x]')];
@@ -476,7 +490,7 @@ function kMap(W, head, focus = '') {
     const vh = vw * ratio(), x = cx - vw / 2, y = cy - vh / 2, k = vw / svg.clientWidth;
     svg.setAttribute('viewBox', `${x} ${y} ${vw} ${vh}`);
     const r = $('#vr2'); r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', vw); r.setAttribute('height', vh);
-    if (k !== lastK) { lastK = k; near = k < .09; svg.classList.toggle('near', near); svg.classList.toggle('close', k < .042); svg.classList.toggle('mid', k < .75);
+    if (k !== lastK) { lastK = k; near = k < .09; svg.classList.toggle('near', near); svg.classList.toggle('badge', k < .042); svg.classList.toggle('close', k < .021); svg.classList.toggle('mid', k < .75);
       const small = k * Math.min(1, Math.max(.35, .95 / k)), put = [];
       for (const g of marks) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${g.classList.contains('hv') || g.id ? k : small})`);
       const grow = g => Math.max(1, near ? g.dataset.u / k / g.dataset.px : 1); // 가까이서는 지도 칸에 맞춰 커진다
@@ -488,14 +502,14 @@ function kMap(W, head, focus = '') {
   };
   const zoom = (z, fx = .5, fy = .5) => { if (!z) { vw = 0; cx = 600; cy = MH / 2; return draw(); } const o = vw, vh = ratio(); vw = Math.min(fit(), Math.max(svg.clientWidth * .012, vw * z)); cx += (o - vw) * (fx - .5); cy += (o - vw) * vh * (fy - .5); draw(); };
   const pin = (x, y) => { const [X, Y] = proj(x, y); sel.dataset.x = X; sel.dataset.y = Y; sel.style.display = ''; sel.setAttribute('transform', `translate(${X} ${Y}) scale(${lastK || 1})`); };
-  const go = (x, y) => { [cx, cy] = proj(x, y); vw = svg.clientWidth * .026; draw(); pin(x, y); };
+  const go = (x, y) => { [cx, cy] = proj(x, y); vw = svg.clientWidth * .0165; draw(); pin(x, y); };
   const pop = (o, x, y) => {
-    const me = o && svg.querySelector(`[data-i="${pts.indexOf(o)}"]`); // 고른 것
-    svg.querySelector('.picked')?.classList.remove('picked'); me?.classList.add('picked');
+    svg.querySelectorAll('.picked').forEach(g => g.classList.remove('picked'));
+    if (o) svg.querySelectorAll(`[data-i="${pts.indexOf(o)}"]`).forEach(g => { g.classList.add('picked'); if (g.querySelector('.nmp')) sel.before(g); }); // 고른 사람의 이름표를 맨 위로
     const p = $('#pop'); p.hidden = false; x ??= o.x; y ??= o.y;
     const body = !o ? `<div class="nm"><b>X ${x} · Y ${y}</b></div>` : o.f
-      ? `<img class="fart" src="mapart/${artOf(o.f)}.webp" alt="">${o.f.owner?.aid ? flag(o.f.owner.flag_url, 's') : ''}<div class="nm"><b>${esc(fName(o.f))}</b>${o.f.landmark ? `<small>X ${x} · Y ${y}</small>` : `<small>${o.f.owner?.aid ? `[${esc(o.f.owner.abbr)}] ${esc(o.f.owner.name)}` : '주인 없음'}, ${FSTATE[o.f.state] || '확인 중'}</small><small>X ${x} · Y ${y}${o.f.buff ? `, ${esc(FBUFF[o.f.buff.type] || o.f.buff.name)} +${esc(o.f.buff.pct)}%` : ''}</small>`}</div>`
-      : `<img class="fart" src="${cityPic(o.m)}" alt="">${face(o.m.v, 'm')}<div class="nm"><b>${esc(o.m.n)}</b><small>${tagOf(W, o.m)} 전투력 ${fmt(o.m.p)}, 용광로 ${furnace(o.m.f)}</small><small>X ${x} · Y ${y}${o.m.t ? `, ${ago(o.m.t)} 확인` : ''}</small></div>`;
+      ? `<img class="fart" width="72" height="64" src="mapart/${artOf(o.f)}.webp" alt="">${o.f.owner?.aid ? flag(o.f.owner.flag_url, 's') : ''}<div class="nm"><b>${esc(fName(o.f))}</b>${o.f.landmark ? `<small>X ${x} · Y ${y}</small>` : `<small>${o.f.owner?.aid ? `[${esc(o.f.owner.abbr)}] ${esc(o.f.owner.name)}` : '주인 없음'}, ${FSTATE[o.f.state] || '확인 중'}</small><small>X ${x} · Y ${y}${o.f.buff ? `, ${esc(FBUFF[o.f.buff.type] || o.f.buff.name)} +${esc(o.f.buff.pct)}%` : ''}</small>`}</div>`
+      : `<img class="fart" width="72" height="64" src="${cityPic(o.m)}" alt="">${face(o.m.v)}<div class="nm"><b>${tagOf(W, o.m)} ${esc(o.m.n)}</b><small>용광로 ${furnace(o.m.f)} · 전투력 ${fmt(o.m.p)}</small><small>X ${x} · Y ${y}${o.m.t ? ` · ${ago(o.m.t)} 확인` : ''}</small>${shieldOf(o.m) ? `<small class="shd">🛡️ 보호막 ${left(o.m.sh)} 남음</small>` : ''}</div>`;
     p.innerHTML = `${body}<div class="pb"><button class="btn" data-copy>좌표 복사</button>${o?.m ? `<a class="btn" href="#/p/${W.kid}/${o.m.c}">프로필</a>` : ''}</div><button class="px" aria-label="닫기">✕</button>`;
     p.querySelector('.px').onclick = () => { p.hidden = true; sel.style.display = 'none'; };
     p.querySelector('[data-copy]').onclick = async e => { const b = e.target, s = `X:${x} Y:${y}`; try { await navigator.clipboard.writeText(s); b.textContent = '복사됨'; } catch { b.textContent = s; } };

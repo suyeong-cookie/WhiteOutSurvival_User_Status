@@ -245,20 +245,20 @@ def fetch_skins(kid):
     거절당하면 재시도나 우회 없이 예전 것을 그대로 쓴다."""
     path = DATA / "skins" / f"{kid}.json"
     old = read_json(path, {})
-    if time.time() - old.get("ts", 0) < 6 * 3600:
+    if old.get("v") == 2 and time.time() - old.get("ts", 0) < 6 * 3600:
         return
-    write_json(path, {**old, "ts": int(time.time())})  # 실패해도 6시간 뒤에 다시
+    write_json(path, {**old, "v": 2, "ts": int(time.time())})  # 실패해도 6시간 뒤에 다시
     req = urllib.request.Request(f"https://whiteoutstats.com/api/map?kid={kid}&layers=cities&limit=50000",
                                  headers={"User-Agent": "wos-server-compare/1.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as res:
         j = json.load(res)
     rows = [[c.get("fid"), c.get("uid"), c.get("nick_name"), c.get("power"), c.get("stove_lv"), c.get("aid"),
-             c["x"], c["y"], c.get("city_skin_id")]
+             c["x"], c["y"], c.get("city_skin_id"), c.get("shield_endtime")]
             for c in j.get("cities") or [] if c.get("fid") and c.get("x") is not None and str(c.get("kid")) == kid]
     if not rows:
         raise ValueError("도시 목록이 비어 있음")
     at = (j.get("stats") or {}).get("location_updated_at")
-    write_json(path, {"ts": int(time.time()), "fetched_at": now_iso(),
+    write_json(path, {"v": 2, "ts": int(time.time()), "fetched_at": now_iso(),
                       "at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if at else now_iso(),
                       "al": [[a.get("aid"), a.get("abbr"), a.get("name"), a.get("flag_url")] for a in j.get("alliances") or []],
                       "rows": rows})
