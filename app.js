@@ -500,7 +500,8 @@ function kMap(W, head, focus = '') {
       for (const g of svg.querySelectorAll('.bld')) g.setAttribute('transform', `scale(${grow(g)})`);
       for (const g of svg.querySelectorAll('.low')) g.setAttribute('transform', `translate(0 ${Math.max(16, g.dataset.f * grow(g))})`);
       if (near) { for (const g of svg.querySelectorAll('.cty')) g.setAttribute('transform', `scale(${1 / k})`); for (const g of svg.querySelectorAll('.nmp')) g.setAttribute('transform', `translate(0 ${.62 / k + 4})`); }
-      for (const g of svg.querySelectorAll('.hv')) { const X = g.dataset.x / k, Y = g.dataset.y / k, hit = put.some(p => Math.abs(p[0] - X) < 92 && Math.abs(p[1] - Y) < 22); g.style.display = hit ? 'none' : ''; if (!hit) put.push([X, Y]); } }
+      for (const g of svg.querySelectorAll('.hv')) { const X = g.dataset.x / k, Y = g.dataset.y / k, d = [0, 24, -24, 48, -48, 72, -72].find(d => !put.some(p => Math.abs(p[0] - X) < 100 && Math.abs(p[1] - Y - d) < 23)); g.style.display = d == null ? 'none' : ''; if (d != null) { put.push([X, Y + d]); g.setAttribute('transform', `translate(${g.dataset.x} ${+g.dataset.y + d * k}) scale(${k})`); } // 겹치면 숨기지 않고 위아래로 비킨다
+        } }
     if (near) svg.querySelectorAll('image[data-h]').forEach(i => { const g = i.closest('.mk'), X = +g.dataset.x, Y = +g.dataset.y; if (X > x - 4 && X < x + vw + 4 && Y > y - 4 && Y < y + vh + 4) { i.setAttribute('href', i.dataset.h); i.removeAttribute('data-h'); } });
   };
   const zoom = (z, fx = .5, fy = .5) => { if (!z) { vw = 0; cx = 600; cy = MH / 2; return draw(); } const o = vw, vh = ratio(); vw = Math.min(fit(), Math.max(svg.clientWidth * .012, vw * z)); cx += (o - vw) * (fx - .5); cy += (o - vw) * vh * (fy - .5); draw(); };
