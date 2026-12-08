@@ -518,7 +518,7 @@ function kMap(W, head, focus = '') {
   <div class="hud"><b>#${W.kid}</b><label><input type="checkbox" id="sf" checked>시설</label><label><input type="checkbox" id="sp" checked>플레이어</label></div>
   <svg class="mini" viewBox="0 0 ${MW} ${MH}" aria-hidden="true"><path d="${dia}" fill="#8f96bd"/>${hives.map(h => { const [X, Y] = proj(h.x, h.y); return `<circle cx="${X}" cy="${Y}" r="26" fill="${color(h.a.aid)}" stroke="#fff" stroke-width="6"/>`; }).join('')}<rect id="vr2" fill="none" stroke="#fff" stroke-width="16" rx="20"/></svg>
   <div class="zoom"><button data-z="0.6" aria-label="확대">+</button><button data-z="1.667" aria-label="축소">−</button><button data-z="0" aria-label="전체 보기">⟲</button></div><div class="pop" id="pop" hidden aria-live="polite"></div></div></div>
-  <p class="sub">위치를 아는 플레이어 ${placed.length.toLocaleString()}명. 위치, 도시 스킨, 보호막은 ${W.tracked ? '하루 몇 번만' : '하루에서 일주일에 한 번'} 확인하므로 지금과 다를 수 있습니다. ${W.fAt ? `시설은 ${when(W.fAt)} 기준. ` : ''}${out('map?kid=' + W.kid, '최신 지도')}</p>`;
+  <p class="sub">위치를 아는 플레이어 ${placed.length.toLocaleString()}명. 위치, 도시 스킨, 보호막은 ${W.tracked ? '하루 몇 번만' : '하루에 한 번쯤'} 확인하므로 지금과 다를 수 있습니다. ${W.fAt ? `시설은 ${when(W.fAt)} 기준. ` : ''}${out('map?kid=' + W.kid, '최신 지도')}</p>`;
 
   const box = $('#mb'), svg = $('.world'), sel = $('#sel'); let cx = 600, cy = MH / 2, vw = 0, lastK = 0, near = false;
   const marks = [...svg.querySelectorAll('[data-x]')];

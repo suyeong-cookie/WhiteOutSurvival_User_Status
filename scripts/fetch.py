@@ -31,7 +31,7 @@ PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
 ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
 ALLIANCES = 40             # 연맹원 명단을 받을 상위 연맹 수 (하루 1번, 연맹 1개 = 호출 1회)
-SKIN_RUN, SKIN_GAP = 60, 3  # 다른 왕국 도시 스킨: 1시간에 최대 60개 왕국, 3초 간격
+SKIN_RUN, SKIN_GAP = 200, 3  # 다른 왕국 도시 스킨: 1시간에 최대 200개 왕국, 3초 간격
 FRONT = 24                 # 첫 화면 왕국 수. 전체 명단은 매일, 상위 50명 영웅은 3일마다 받는다
 DAILY = 100                # 순위를 매일 새로 받을 상위 왕국 수
 FRONT_TAGS, OTHER_TAGS = 20, 5  # 왕국마다 명단을 받을 연맹 수 (1개 = 호출 1회, 최대 100명)
@@ -285,7 +285,7 @@ def fetch_skins(kid):
 
 
 def fetch_all_skins(tracked):
-    """다른 왕국의 도시 스킨. 첫 화면 왕국은 매일, 나머지는 전투력 순서로 돌아가며 일주일에 1번.
+    """다른 왕국의 도시 스킨. 첫 화면 왕국부터 전투력 순서로 돌아가며 모두 하루 1번.
     사이트가 거절하면 바로 멈추고 하루 쉰다."""
     path = DATA / "skins_ts.json"
     st = read_json(path, {"next": 0, "ts": {}})
@@ -301,12 +301,12 @@ def fetch_all_skins(tracked):
     todo = [k for k in order if k in front and now - ts.get(k, 0) > 22 * 3600]
     if sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6 < MAX_MB:
         # 안 받은 왕국을 전투력 순서로 먼저, 다음은 오래된 순서
-        todo += sorted((k for k in order if k not in front and now - ts.get(k, 0) > 7 * 86400), key=lambda k: ts.get(k, 0))
+        todo += sorted((k for k in order if k not in front and now - ts.get(k, 0) > 22 * 3600), key=lambda k: ts.get(k, 0))
     st["next"] = int(now) + 3300  # 1시간에 1번만
     got = people = 0
     try:
         for kid in todo[:SKIN_RUN]:
-            if time.time() - STARTED > 2100:
+            if time.time() - STARTED > 2400:
                 break
             ts[kid] = int(now)
             try:
