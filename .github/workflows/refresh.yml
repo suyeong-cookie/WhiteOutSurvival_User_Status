@@ -23,11 +23,20 @@ jobs:
       - if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/checkout@v7
       - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - if: env.CLOUDFLARE_API_TOKEN != ''
         working-directory: worker
         run: |
           set -o pipefail
-          npx --yes wrangler@4 deploy | tee "$RUNNER_TEMP/out.txt"
-          printf %s "$WOS_KEY" | npx --yes wrangler@4 secret put WOS_KEY
+          # 공개 기록에 이메일과 계정 번호가 남지 않게 가린다
+          hide() { sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+/***/g; s/[0-9a-f]{32}/***/g'; }
+          run() { npx --yes wrangler@4 "$@" 2>&1 | hide | tee -a "$RUNNER_TEMP/out.txt"; }
+          fail() { echo "::error::$(sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/out.txt" | tail -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          echo "node $(node -v)" > "$RUNNER_TEMP/out.txt"
+          run deploy || fail
+          printf %s "$WOS_KEY" | run secret put WOS_KEY || fail
           grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/out.txt" | head -1 > url.txt
           test -s url.txt
         env:
