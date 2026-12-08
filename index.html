@@ -6,7 +6,7 @@
 <title>화이트아웃 왕국 현황</title>
 <meta name="description" content="화이트아웃 서바이벌의 모든 왕국과 플레이어, 연맹 정보를 봅니다.">
 <script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="icon" href="logo.jpg">
+<link rel="icon" href="planet.jpg"><link rel="apple-touch-icon" href="planet.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
@@ -75,7 +75,7 @@ footer{color:var(--sub);font-size:13px;padding:16px 0 40px}footer a{text-decorat
 /* 로고의 밤하늘, 눈, 금색 */
 html{overflow-x:clip}
 h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;letter-spacing:0}
-.top{background:#0b0b2a;border:0;color:#fff}.logo{display:flex;align-items:center;gap:10px}.logo img{width:40px;height:40px;border-radius:10px;display:block}.logo small{font:600 11px/1 system-ui;color:#a9c6ec;display:block;margin-top:3px}
+.top{background:#0b0b2a;border:0;color:#fff}.logo{display:flex;align-items:center;gap:10px}.logo img{width:auto;height:44px;display:block}.logo small{font:600 11px/1 system-ui;color:#a9c6ec;display:block;margin-top:3px}
 .top nav a{color:#a9c6ec}.top nav a[aria-current]{color:var(--gold)}
 .top input,.top .btn{background:#20244f;border-color:#3d4585;color:#fff}.top input::placeholder{color:#a9c6ec}
 .hero{position:relative;margin:0 calc(50% - 50vw) 8px;padding:28px calc(50vw - 50%) 76px;color:#fff;overflow:hidden;
@@ -101,7 +101,7 @@ h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgu
 .gp{position:absolute;top:-9px;right:-7px;background:#a51f1f;color:#fff;font-size:10px;line-height:16px;border-radius:99px;padding:0 5px}.gold .gp{background:#80560a}.epic .gp{background:#5e2f99}.rare .gp{background:#1c5594}
 .gb{position:absolute;top:-8px;left:-8px;width:20px;height:20px;border-radius:6px;background:#24507f;color:#fff;padding:3px;border:1px solid #fff}
 .tp{position:relative}.tp .pic{width:66px;height:66px;display:block}.tp b{position:absolute;top:-7px;right:-9px;background:#c93a1e;color:#fff;border:2px solid var(--gold);border-radius:99px;font-size:11px;min-width:24px;line-height:20px}
-@media(max-width:760px){.hero{padding-bottom:58px}.home{gap:16px}.biglogo{width:104px;height:104px;border-radius:22px}.home .stats{gap:4px 18px}.home .stats dd{font-size:17px}.kv,.heroes{grid-template-columns:1fr}.act{min-width:54px}.kv .tile{padding:9px 12px}.logo small{display:none}.logo img{width:34px;height:34px}}
+@media(max-width:760px){.hero{padding-bottom:58px}.home{gap:16px}.biglogo{width:104px;height:104px;border-radius:22px}.home .stats{gap:4px 18px}.home .stats dd{font-size:17px}.kv,.heroes{grid-template-columns:1fr}.act{min-width:54px}.kv .tile{padding:9px 12px}.logo small{display:none}.logo img{height:36px}}
 
 /* 게임풍 지도 */
 .gmap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;height:min(78vh,780px)}
@@ -157,7 +157,7 @@ h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgu
 </style>
 </head>
 <body>
-<div class="top"><div class="wrap"><a class="logo" href="#/"><img src="logo.jpg" alt=""><span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span></a><nav aria-label="메뉴"><a href="#/">왕국 목록</a><a href="#/find">유저 찾기</a><a href="#/top">전체 순위</a><a href="#/vs">비교</a></nav><form id="find" role="search"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호로 이동"></form><button class="btn" id="theme" aria-label="밝은 화면, 어두운 화면 바꾸기">☾</button></div></div>
+<div class="top"><div class="wrap"><a class="logo" href="#/"><img src="wordmark.png" alt="" width="115" height="44"><span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span></a><nav aria-label="메뉴"><a href="#/">왕국 목록</a><a href="#/find">유저 찾기</a><a href="#/top">전체 순위</a><a href="#/vs">비교</a></nav><form id="find" role="search"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호로 이동"></form><button class="btn" id="theme" aria-label="밝은 화면, 어두운 화면 바꾸기">☾</button></div></div>
 <main class="wrap" id="main"><p class="sub">불러오는 중…</p></main>
 <footer class="wrap">데이터 출처: <a href="https://whiteoutstats.com" rel="noopener">whiteoutstats.com</a>. 실제 게임과 차이가 날 수 있습니다. 공식 사이트가 아닌 유저 사이트이며, 게임 이미지의 권리는 Century Games에 있습니다.</footer>
 <script src="app.js"></script>
