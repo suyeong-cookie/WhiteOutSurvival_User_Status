@@ -58,7 +58,7 @@ jobs:
           git push -qf origin "$commit:refs/heads/data"
 
       - name: 사이트 묶기
-        run: mkdir _site && cp index.html app.js logo.jpg _site/ && cp -r gear _site/gear && cp -r data _site/data && if [ -d search ]; then cp -r search _site/data/search; fi
+        run: mkdir _site && cp index.html app.js logo.jpg _site/ && cp -r gear mapart _site/ && cp -r data _site/data && if [ -d search ]; then cp -r search _site/data/search; fi
 
       - uses: actions/upload-pages-artifact@v5
       # 올린 직후에는 GitHub이 파일을 못 찾을 때가 있어 잠깐 기다리고, 실패하면 한 번 더 한다
