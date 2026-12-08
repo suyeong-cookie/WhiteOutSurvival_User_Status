@@ -404,8 +404,8 @@ async function pageVsp(A, B) {
 
 // ── 7. 지도 ─────────────────────────────
 
-// 게임과 같은 마름모 방향: 위쪽이 (0,0), X는 왼쪽 아래로, Y는 오른쪽 아래로 커진다
-const SQ = .7, MW = 1200, MH = 1200 * SQ, proj = (x, y) => [600 + (y - x) / 2, (x + y) / 2 * SQ];
+// 마름모 지도: 왼쪽이 (0,0), X는 오른쪽 아래로, Y는 오른쪽 위로 커진다
+const SQ = .7, MW = 1200, MH = 1200 * SQ, proj = (x, y) => [(x + y) / 2, (600 + (x - y) / 2) * SQ];
 const ago = t => { if (!t) return ''; const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
 const poly = p => p.map((q, i) => (i ? 'L' : 'M') + proj(...q).map(v => v.toFixed(1)).join(' ')).join('') + 'Z';
 const LAND = [ // 눈밭 무늬 (장식)
@@ -423,7 +423,7 @@ function kMap(W, head, focus = '') {
   const col = {}; Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([aid], i) => col[aid] = ['#1f74d8', '#e0601f', '#008f73'][i]);
   const color = aid => col[aid] || '#59617f';
   const placed = W.members.filter(m => m.x);
-  const pts = [...W.fs.filter(f => isNum(f.x)).map(f => ({ f, x: f.x, y: f.y, a: f.owner?.aid })), ...[...placed].reverse().map(m => ({ m, x: m.x, y: m.y, a: m.a }))].sort((a, b) => !a.m - !b.m ? (a.m ? 1 : -1) : a.x + a.y - b.x - b.y);
+  const pts = [...W.fs.filter(f => isNum(f.x)).map(f => ({ f, x: f.x, y: f.y, a: f.owner?.aid })), ...[...placed].reverse().map(m => ({ m, x: m.x, y: m.y, a: m.a }))].sort((a, b) => !a.m - !b.m ? (a.m ? 1 : -1) : (a.x - a.y) - (b.x - b.y));
   const idx = new Map(pts.map((o, i) => [o.m || o.f, i]));
   const at = (x, y) => { const [X, Y] = proj(x, y); return `data-x="${X.toFixed(1)}" data-y="${Y.toFixed(1)}"`; };
   const plate = (text, aid, y, cls) => { const w = [...text].reduce((s, ch) => s + (ch.charCodeAt(0) > 255 ? 12 : 8), 0) + 22; return `<g class="${cls}" transform="translate(${-w / 2} ${y})"><rect width="${w}" height="18" rx="4" fill="#1b2238" fill-opacity=".86"/><path d="M4 2h10v13l-5-3-5 3z" fill="${color(aid)}"/><text x="18" y="13.5">${esc(text)}</text></g>`; };
@@ -433,7 +433,7 @@ function kMap(W, head, focus = '') {
     ? `<g class="mk" data-i="${i}" ${at(o.x, o.y)}>${fort(+o.f.level || 1)}${plate(o.f.owner?.abbr || '빈 시설', o.a, 14, 'fp')}</g>`
     : `<g class="mk" data-i="${i}" ${at(o.x, o.y)}><g class="dot">${house(color(o.a))}</g><g class="ava"><path d="M0 4l-7-9h14z" fill="${color(o.a)}"/><circle cy="-20" r="17" fill="#fff" stroke="${color(o.a)}" stroke-width="3"/><image data-h="${esc(pic(o.m.v) || PERSON)}" x="-15" y="-35" width="30" height="30" clip-path="url(#rd)" preserveAspectRatio="xMidYMid slice"/><g class="nmp">${plate(String(o.m.n).slice(0, 14), o.a, 6, '')}</g></g></g>`;
   let grid = ''; for (let v = 100; v < 1200; v += 100) grid += `<path d="M${proj(v, 0)}L${proj(v, 1200)}M${proj(0, v)}L${proj(1200, v)}"/>`;
-  let axis = ''; for (let v = 200; v < 1200; v += 200) axis += `<g ${at(v, 0)}><text x="-8" y="-4" text-anchor="end">X ${v}</text></g><g ${at(0, v)}><text x="8" y="-4">Y ${v}</text></g>`;
+  let axis = ''; for (let v = 200; v < 1200; v += 200) axis += `<g ${at(v, 0)}><text x="-8" y="14" text-anchor="end">X ${v}</text></g><g ${at(0, v)}><text x="-8" y="-4" text-anchor="end">Y ${v}</text></g>`;
   // 멀리서는 연맹 본거지 이름표
   const med = a => [...a].sort((x, y) => x - y)[a.length >> 1];
   const hives = W.alliances.map(a => { const ms = placed.filter(m => m.a === a.aid); return ms.length >= 8 ? { a, n: ms.length, x: med(ms.map(m => m.x)), y: med(ms.map(m => m.y)) } : null; }).filter(Boolean).sort((a, b) => b.n - a.n);
