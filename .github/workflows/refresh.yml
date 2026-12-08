@@ -1,0 +1,40 @@
+name: 새로고침 서버 올리기
+
+# 프로필 새로고침 버튼용 서버를 Cloudflare 에 올린다.
+# API 키는 데이터 갱신과 같은 WOS_KEY 를 Cloudflare 비밀 값으로 그대로 넘긴다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/**", "!worker/url.txt", ".github/workflows/refresh.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::CLOUDFLARE_API_TOKEN 이 아직 없어 건너뜀"
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: actions/checkout@v7
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: worker
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4 deploy | tee "$RUNNER_TEMP/out.txt"
+          printf %s "$WOS_KEY" | npx --yes wrangler@4 secret put WOS_KEY
+          grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/out.txt" | head -1 > url.txt
+          test -s url.txt
+        env:
+          WOS_KEY: ${{ secrets.WOS_KEY }}
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add worker/url.txt
+          git diff --cached --quiet || { git commit -qm "새로고침 서버 주소"; git push -q; }
