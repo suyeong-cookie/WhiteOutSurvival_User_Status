@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -17,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("WOS_DATA_DIR") or ROOT / "data")
+SEARCH = Path(os.environ.get("WOS_SEARCH_DIR") or ROOT / "search")  # 배포할 때만 쓰고 저장하지 않는다
 SERVERS_FILE = Path(os.environ.get("WOS_SERVERS_FILE") or ROOT / "servers.txt")
 API = os.environ.get("WOS_API") or "https://api.whiteoutstats.com/v1"
 KEY = os.environ.get("WOS_KEY", "").strip()
@@ -722,6 +724,58 @@ def build_top(tracked):
                                    "players": players[:100], "alliances": alliances[:100]})
 
 
+def name_words(name):
+    """닉네임에서 글자와 숫자 덩어리만 뽑는다. app.js 의 nameWords 와 같아야 한다."""
+    s = unicodedata.normalize("NFKC", name).lower()
+    s = "".join(ch if unicodedata.category(ch)[0] in "LN" else " " for ch in s)
+    return s.split() or ["".join(unicodedata.normalize("NFKC", name).lower().split())]
+
+
+def name_shards(name):
+    """앞 두 글자로 정한 색인 번호들. 단어 중간부터 찾아도 나오게 단어마다 하나씩 (4개까지)."""
+    words, out = name_words(name), set()
+    for i in range(min(4, len(words))):
+        key = "".join(words[i:])[:2]
+        if key:
+            out.add((ord(key[0]) * 31 + (ord(key[1]) if len(key) > 1 else 0)) % 256)
+    return out
+
+
+def build_search(tracked):
+    """유저 찾기 색인: n/ 은 닉네임, i/ 는 영주 ID."""
+    people = {}
+    files = [(read_json(f, {}), f.stem) for f in (DATA / "k").glob("*.json") if f.stem not in tracked]
+    files.sort(key=lambda x: x[0].get("fetched_at") or "")  # 이전한 사람은 최근에 본 왕국이 남는다
+    for k, kid in files:
+        tags = {a[0]: a[1] for a in k["al"]}
+        power = dict(map(tuple, k["b"].get("personal_power", [])))
+        for c, p in k["p"].items():
+            people[int(c)] = [int(kid), int(c), p[0], tags.get(p[2]), power.get(int(c)), ""]
+        for m in k["m"]:
+            if m[0]:
+                people[m[0]] = [int(kid), m[0], m[2], tags.get(m[7]), power.get(m[0], m[3]), m[8] or ""]
+    for kid in tracked:
+        for rows in read_json(DATA / "states" / f"{kid}.json", {}).get("boards", {}).values():
+            for r in rows:
+                if r.get("chief_id"):
+                    people[r["chief_id"]] = [int(kid), r["chief_id"], r.get("nick_name"), None, None, ""]
+        ro = read_json(DATA / "roster" / f"{kid}.json", {})
+        tags = {a["aid"]: a["abbr"] for a in ro.get("alliances", [])}
+        for m in ro.get("members", []):
+            if m.get("c"):
+                people[m["c"]] = [int(kid), m["c"], m["n"], tags.get(m["a"]), m["p"], (m["v"] or "").replace(AVATAR, "")]
+    names, ids = [[] for _ in range(256)], [{} for _ in range(256)]
+    for c, row in people.items():
+        ids[c % 256][c] = row[0]
+        for i in name_shards(row[2] or ""):
+            names[i].append(row)
+    for i in range(256):
+        write_json(SEARCH / "n" / f"{i}.json", names[i])
+        write_json(SEARCH / "i" / f"{i}.json", ids[i])
+    write_json(SEARCH / "info.json", {"count": len(people)})
+    print(f"  유저 찾기 {len(people)}명")
+
+
 def fetch_icons():
     """영웅, 깃발, 장비 그림을 한 번만 받아 사이트에 같이 올린다."""
     urls = {f"/assets/icons/alliance_badge_{i:03d}.png" for i in range(1, 7)}
@@ -810,10 +864,10 @@ def main():
         for kid, r in results.items():
             jobs.append((fetch_roster, kid, r["boards"]))
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_icons,), (build_top, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (fetch_icons, build_top):  # 이 둘은 호출 한도를 쓰지 않는다
+            if stop and fn not in (fetch_icons, build_top, build_search):  # 이 셋은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)

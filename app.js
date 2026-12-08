@@ -199,25 +199,55 @@ const heroCard = h => `<article class="hc"><div class="hh">${img(h.icon, 'hp', P
 const LB = { 'Personal Power': 'personal_power', 'Kill Count': 'kills', 'Furnace Level': 'furnace', 'Migrant Score': 'migrant_score', 'The Labyrinth': 'labyrinth', 'Exploration Stage': 'rebel_conquest', 'Island Prosperity': 'island_prosperity', 'Land of Heroes': 'land_of_heroes', 'Cave of Monsters': 'cave_of_monsters', 'Charm Mine': 'charm_mine', 'Research Center': 'research_center', 'Gear Forge': 'gear_forge', 'Gaia Heart': 'gaia_heart' };
 
 // ── 1. 전체 왕국 ──────────────────────────
-const L = { q: '', band: '', sort: 'power', desc: true, size: 24, page: 1 };
+const L = { q: '', band: '', sort: 'power-d', size: 24, page: 1 };
 async function pageKingdoms() {
   const K = await kingdoms(), tot = f => K.list.reduce((s, k) => s + (k[f] || 0), 0);
-  const sorts = Object.fromEntries(KSTAT.filter(x => x[0] !== 'health').map(([k, n]) => [k, n]));
+  const main7 = { 'power-d': '전투력 높은 순', 'power-a': '전투력 낮은 순', 'player_count-d': '유저 많은 순', 'player_count-a': '유저 적은 순', 'kid-a': '왕국 번호 작은 순', 'kid-d': '왕국 번호 큰 순', 'power_gain_7d-d': '7일 성장 높은 순' };
+  const sorts = `<optgroup label="자주 쓰는 정렬">${opts(main7, L.sort)}</optgroup><optgroup label="다른 기준 (높은 순)">${opts(Object.fromEntries(KSTAT.filter(x => x[0] !== 'health' && !main7[x[0] + '-d']).map(([k, n]) => [k + '-d', n])), L.sort)}</optgroup>`;
   main.innerHTML = `<section class="hero home"><img class="biglogo" src="logo.jpg" alt="화이트아웃 서바이벌"><div><h1>모든 왕국을 한눈에</h1><dl class="stats"><div><dt>왕국</dt><dd>${K.list.length.toLocaleString()}</dd></div><div><dt>플레이어</dt><dd>${tot('player_count').toLocaleString()}</dd></div><div><dt>맵 인원</dt><dd>${tot('active_players').toLocaleString()}</dd></div></dl></div></section>
-  <div class="bar-f"><input id="q" type="search" placeholder="왕국 번호 (예: 3730, 1-20)" value="${esc(L.q)}" aria-label="왕국 번호 검색"><select id="band" aria-label="순위 구간">${opts({ '': '모든 순위', '1-20': '1–20위', '21-50': '21–50위', '51-100': '51–100위', '101-500': '101–500위', '501-1000': '501–1000위', '1001-99999': '1001위 이하' }, L.band)}</select><select id="sort" aria-label="정렬 기준">${opts(sorts, L.sort)}</select><button class="btn" id="dir"></button><select id="size" aria-label="한 번에 볼 개수">${opts({ 12: '12개', 24: '24개', 48: '48개', 96: '96개' }, L.size)}</select></div><div id="res"></div>`;
+  ${findForm()}<div class="bar-f"><input id="q" type="search" placeholder="왕국 번호 (예: 3730, 1-20)" value="${esc(L.q)}" aria-label="왕국 번호 검색"><select id="band" aria-label="순위 구간">${opts({ '': '모든 순위', '1-20': '1–20위', '21-50': '21–50위', '51-100': '51–100위', '101-500': '101–500위', '501-1000': '501–1000위', '1001-99999': '1001위 이하' }, L.band)}</select><select id="sort" aria-label="정렬 기준">${sorts}</select><select id="size" aria-label="한 번에 볼 개수">${opts({ 12: '12개', 24: '24개', 48: '48개', 96: '96개' }, L.size)}</select></div><div id="res"></div>`;
   const draw = () => {
     let rows = K.list; const q = L.q.replace(/[#\s]/g, ''), m = q.match(/^(\d+)[-–~](\d+)$/);
     if (m) rows = rows.filter(k => +k.kid >= +m[1] && +k.kid <= +m[2]); else if (q) rows = rows.filter(k => k.kid.startsWith(q)).sort((a, b) => (b.kid === q) - (a.kid === q));
     if (L.band) { const [a, b] = L.band.split('-'); rows = rows.filter(k => k.rank >= +a && k.rank <= +b); }
-    if (!q || m) rows = [...rows].sort((a, b) => ((b[L.sort] ?? -1e30) - (a[L.sort] ?? -1e30)) * (L.desc ? 1 : -1));
+    if (!q || m) { const [f, d] = L.sort.split('-'), s = d === 'd' ? -1 : 1; rows = [...rows].sort((a, b) => (a[f] == null) - (b[f] == null) || (a[f] == null ? 0 : (a[f] - b[f]) * s)); }
     const pages = Math.max(1, Math.ceil(rows.length / L.size)); L.page = Math.min(L.page, pages);
-    const extra = ['power', 'player_count', 'power_gain_7d'].includes(L.sort) ? 'hero_total' : L.sort;
-    $('#dir').textContent = L.desc ? '높은 순' : '낮은 순';
+    const key = L.sort.split('-')[0], extra = ['power', 'player_count', 'power_gain_7d', 'kid'].includes(key) ? 'hero_total' : key;
     $('#res').innerHTML = `<div class="kgrid">${rows.slice((L.page - 1) * L.size, L.page * L.size).map(k => `<a class="kc" href="#/k/${k.kid}"><span class="kh"><b>#${k.kid}</b><span>전투력 ${k.rank.toLocaleString()}위</span></span><dl><div><dt>총전투력</dt><dd>${fmt(k.power)}</dd></div><div><dt>7일 변화</dt><dd>${k.power_gain_7d > 0 ? '+' : ''}${fmt(k.power_gain_7d)}</dd></div><div><dt>플레이어</dt><dd>${fmt(k.player_count)}</dd></div><div><dt>${KNAME[extra]}</dt><dd>${fmt(k[extra])}</dd></div></dl></a>`).join('') || none('맞는 왕국이 없습니다.')}</div><div class="pager"><button class="btn" data-g="-1"${L.page < 2 ? ' disabled' : ''}>이전</button><span>${L.page} / ${pages}</span><button class="btn" data-g="1"${L.page >= pages ? ' disabled' : ''}>다음</button></div>`;
     $('#res').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { L.page += +b.dataset.g; draw(); scrollTo(0, 0); });
   };
   for (const k of ['q', 'band', 'sort', 'size']) $('#' + k).oninput = e => { L[k] = k === 'size' ? +e.target.value : e.target.value; L.page = 1; draw(); };
-  $('#dir').onclick = () => { L.desc = !L.desc; L.page = 1; draw(); };
+  bindFind(); draw();
+}
+
+// ── 유저 찾기 ──────────────────────────
+// nameWords 와 색인 번호는 scripts/fetch.py 의 name_words, name_shards 와 같아야 한다
+const nameWords = s => { const n = String(s ?? '').normalize('NFKC').toLowerCase(); return n.match(/[\p{L}\p{N}]+/gu) || [n.replace(/\s+/g, '')]; };
+const findForm = (q = '', kid = '') => `<form class="uf" role="search"><h2>유저 찾기</h2><div><input id="uq" type="search" placeholder="닉네임 또는 영주 ID" value="${esc(q)}" aria-label="닉네임 또는 영주 ID" autocomplete="off"><input id="uk" inputmode="numeric" placeholder="왕국 번호 (선택)" value="${esc(kid)}" aria-label="왕국 번호, 안 적어도 됩니다"><button class="btn">찾기</button></div></form>`;
+const bindFind = () => { $('.uf').onsubmit = e => { e.preventDefault(); const q = $('#uq').value.trim(), k = $('#uk').value.replace(/\D/g, ''); if (q) location.hash = `#/find/${encodeURIComponent(q)}${k ? '/' + k : ''}`; else if (k) location.hash = `#/k/${k}/players`; else $('#uq').focus(); }; };
+async function pageFind(q = '', kid = '') {
+  const my = seq, info = await get('search/info.json');
+  if (my !== seq) return;
+  main.innerHTML = `<section class="hero"><h1>유저 찾기</h1><p>지금까지 모은 유저 ${(info?.count || 0).toLocaleString()}명 중에서 찾습니다.</p></section>${findForm(q, kid)}<div id="ur">${q ? none('찾는 중…') : none('닉네임이나 영주 ID를 적어 주세요. 왕국 번호를 알면 같이 적으면 더 빨리 찾습니다.')}</div>`;
+  bindFind(); if (!q) return;
+  const want = nameWords(q).join(''), isId = /^\d{4,}$/.test(q), same = [], near = [], byId = [];
+  const row = (W, m) => [+W.kid, m.c, m.n, W.al[m.a]?.abbr, m.p, m.v];
+  const put = r => { const w = nameWords(r[2]), n = w.join(''); if (n === want) same.push(r); else if (kid ? n.includes(want) : w.some((_, i) => i < 4 && w.slice(i).join('').startsWith(want))) near.push(r); };
+  if (kid) {
+    const W = await world(kid);
+    for (const m of Object.values(W.by)) if (isId && String(m.c) === q) byId.push(row(W, m)); else put(row(W, m));
+  } else {
+    if (isId) { const k = (await get(`search/i/${+q % 256}.json`))?.[q]; if (k) { const W = await world(String(k)), m = W.by[q]; if (m) byId.push(row(W, m)); } }
+    const c = [...want]; for (const r of await get(`search/n/${(c[0].codePointAt(0) * 31 + (c[1]?.codePointAt(0) || 0)) % 256}.json`) || []) put(r);
+  }
+  if (my !== seq) return;
+  const order = (a, b) => a[0] - b[0] || (b[4] || 0) - (a[4] || 0); same.sort(order); near.sort(order); // 작은 왕국부터
+  const list = (t, rows, max) => rows.length ? `<section class="card"><h2>${t} ${rows.length.toLocaleString()}명</h2>${rows.slice(0, max).map(r => `<a class="li ur" href="#/p/${r[0]}/${r[1]}"><span class="kno">#${r[0]}</span>${face(r[5])}<span class="nm"><b>${esc(r[2])}</b><small>${r[3] ? `[${esc(r[3])}] ` : ''}ID ${r[1]}</small></span><span class="val">${r[4] ? fmt(r[4]) : ''}</span></a>`).join('')}${rows.length > max ? `<div class="pager"><button class="btn" data-more>더 보기</button></div>` : ''}</section>` : '';
+  let max = 50;
+  const draw = () => {
+    $('#ur').innerHTML = list('영주 ID가 같은 유저', byId, max) + list('닉네임이 같은 유저', same, max) + list('비슷한 닉네임', near, max) || `<section class="card"><p style="margin:0"><b>찾지 못했습니다.</b> 닉네임을 앞 글자부터 정확히 적거나 왕국 번호를 같이 적어 보세요. 아직 수집하지 않은 유저일 수도 있습니다.</p></section>`;
+    $('#ur').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { max += 100; draw(); });
+  };
   draw();
 }
 
@@ -486,13 +516,13 @@ function kMap(W, head, focus = '') {
 let seq = 0, last = '';
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' ? 'top' : '')));
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' ? pg : '')));
   const key = pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#find').onsubmit = e => { e.preventDefault(); const k = $('#find input').value.replace(/\D/g, ''); if (k) { location.hash = '#/k/' + k; $('#find input').value = ''; } };
