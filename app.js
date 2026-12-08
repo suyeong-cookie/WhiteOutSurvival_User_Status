@@ -291,7 +291,7 @@ async function pageKingdom(kid, tab = '', sub) {
   }
   const avail = Object.fromEntries(Object.entries(BOARD).filter(([b]) => W.boards[b]?.length));
   if (!avail[kBoard]) kBoard = 'personal_power';
-  main.innerHTML = head + `<div class="acts"><a class="btn" href="#/vs/${kid}">다른 왕국과 비교</a>${out('state/' + kid, 'SvS·성 전투·전입 기록')}${out('map?kid=' + kid, '자원 지도')}</div><section class="card"><h2>왕국 정보</h2><dl class="tiles">${KSTAT.filter(([k]) => W.s[k] != null).map(([k, n]) => tile(n, fmt(W.s[k]))).join('')}</dl></section>${wait(W)}
+  main.innerHTML = head + `<div class="acts"><a class="btn" href="#/vs/${kid}">다른 왕국과 비교</a>${out('state/' + kid, 'SvS·성 전투·전입 기록')}</div><section class="card"><h2>왕국 정보</h2><dl class="tiles">${KSTAT.filter(([k]) => W.s[k] != null).map(([k, n]) => tile(n, fmt(W.s[k]))).join('')}</dl></section>${wait(W)}
   ${W.alliances.length ? `<div class="two"><section class="card"><div class="row"><h2>플레이어 순위</h2><select id="bd" aria-label="순위 종류">${opts(avail, kBoard)}</select></div><div id="bl"></div></section><section class="card"><div class="row"><h2>연맹 순위</h2></div>${W.alliances.slice(0, 20).map((a, i) => allyLi(W, a, i + 1)).join('')}</section></div>` : ''}${W.tracked ? '<section class="card"><h2>총전투력 추이</h2><div id="ch"></div></section>' : ''}`;
   if ($('#bd')) {
     const draw = () => $('#bl').innerHTML = (W.boards[kBoard] || []).slice(0, 100).map(([c, v], i) => W.by[c] ? li(W, W.by[c], i + 1, score(kBoard, v)) : '').join('') || none('데이터가 없습니다.');
