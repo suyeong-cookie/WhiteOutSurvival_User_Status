@@ -5,8 +5,8 @@ const isNum = v => typeof v === 'number' && isFinite(v);
 function fmt(v) {
   if (!isNum(v)) return v == null || v === '' ? '–' : esc(v);
   const n = Math.abs(v);
-  for (const [u, s] of [[1e12, '조'], [1e8, '억'], [1e4, '만']])
-    if (n >= u) { const x = v / u, a = Math.abs(x); return (a >= 1000 ? Math.round(x).toLocaleString() : x.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2)) + s; }
+  for (const [u, s, from] of [[1e12, 'T', 9.995e11], [1e9, 'B', 9.995e8], [1e6, 'M', 9.995e5], [1e3, 'K', 1e4]])
+    if (n >= from) { const x = v / u; return x.toFixed(Math.abs(x) >= 10 ? 1 : 2) + s; }
   return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1);
 }
 const when = t => t ? new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
