@@ -362,6 +362,38 @@ function pageAlliance(W, aid) {
 const sum = (a, k) => a.reduce((s, m) => s + (m[k] || 0), 0), avg = (a, k) => a.length ? Math.round(sum(a, k) / a.length) : 0;
 
 // ── 5. 플레이어 ───────────────────────────
+// 새로고침 버튼: worker/refresh.js 를 올린 주소. 비어 있으면 버튼을 숨긴다
+const REFRESH = '';
+const fresh = {};
+const FERR = { quota: '오늘 쓸 수 있는 새로고침을 다 썼습니다. 오전 9시 이후에 다시 눌러주세요.', busy: '요청이 많습니다. 1분 뒤에 다시 눌러주세요.', notfound: '이 플레이어를 찾지 못했습니다.', pending: '게임에서 아직 찾는 중입니다. 잠시 뒤에 다시 눌러주세요.' };
+async function refresh(kid, c) {
+  if (fresh[c]) return;
+  const W = await world(kid), m = W.by[c], t0 = Date.now(), here = () => location.hash.startsWith(`#/p/${kid}/${c}`);
+  const say = s => { fresh[c] = s; const b = here() && $('#fb'); if (b) { b.hidden = false; b.innerHTML = s; } };
+  const tick = () => say(`<i></i><b>프로필 갱신 중</b> 장비, 영웅, 순위를 가져오는 중 (${Math.round((Date.now() - t0) / 1000)}초)`);
+  tick(); const timer = setInterval(tick, 1000);
+  if (here()) { const b = $('[data-fresh]'); b.disabled = true; b.lastChild.textContent = '불러오는 중'; }
+  let msg;
+  try {
+    const r = await fetch(`${REFRESH}/${c}`, { signal: AbortSignal.timeout(7e4) }), w = await r.json();
+    if (!r.ok || !w.player) throw Error(w.error);
+    const p = w.player, a = p.alliance;
+    if (String(p.kid) !== String(kid)) msg = `지금은 왕국 #${esc(p.kid)}에 있는 플레이어입니다.`;
+    else {
+      if (a?.aid) { if (!W.al[a.aid]) W.alliances.push(W.al[a.aid] = { aid: a.aid, members: [m] }); Object.assign(W.al[a.aid], { abbr: a.abbr, name: a.name, flag: a.flag_url, count: a.count }); }
+      const old = m.w; w.fetched_at = new Date((w.cached_at || Date.now() / 1000) * 1000).toISOString();
+      if (!w.heroes?.length && old?.heroes) w.heroes = old.heroes; // 게임이 빈 값을 주면 예전 것을 둔다
+      if (!w.troops?.length && old?.troops) w.troops = old.troops;
+      Object.assign(m, { w, n: p.nick_name ?? m.n, p: p.power ?? m.p, f: p.furnace_level ?? m.f, k: p.kills ?? m.k, v: p.avatar_url || m.v, a: a?.aid ?? null, r: a?.rank_label ?? null, sh: p.shield_endtime ?? null }, p.x ? { x: p.x, y: p.y, t: w.fetched_at } : {});
+      for (const q of w.ranks?.leaderboards || []) { const b = LB[q.name]; if (b && q.state_rank) m.ranks[b] = [q.state_rank, q.value]; }
+      msg = w.refresh === 'cooldown' ? '조금 전에 갱신된 정보입니다. 영웅과 장비는 2시간에 한 번만 갱신됩니다.' : w.fresh === false ? '게임에서 늦게 답해 저장된 정보를 보여드립니다. 잠시 뒤에 다시 눌러주세요.' : '✅ 최신 정보로 바꿨습니다.';
+    }
+  } catch (e) { msg = FERR[e.message] || '불러오지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; }
+  clearInterval(timer); delete fresh[c];
+  if (here()) { await route(); const b = here() && $('#fb'); if (b) { b.hidden = false; b.textContent = msg; } }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-fresh]'); if (b) refresh(location.hash.split('/')[2], b.dataset.fresh); });
+
 async function pagePlayer(kid, c, tab = '') {
   const W = await world(kid), m = W.by[c], my = seq;
   if (!m) { main.innerHTML = `<section class="hero"><a class="back" href="#/k/${esc(kid)}">← 왕국 #${esc(kid)}</a><h1>플레이어를 찾지 못했습니다</h1></section>`; return; }
@@ -373,7 +405,7 @@ async function pagePlayer(kid, c, tab = '') {
   for (const r of m.w?.ranks?.leaderboards || []) { const b = LB[r.name]; if (b && r.state_rank && !m.ranks[b]) m.ranks[b] = [r.state_rank, r.value]; }
   const a = W.al[m.a], base = `#/p/${kid}/${c}`, w = m.w, p = w?.player || {};
   const act = (tag, icon, text) => `<${tag} class="act"><span>${icon}</span>${text}</a>`;
-  const head = `<section class="hero center"><a class="back" href="#/k/${kid}" aria-label="왕국 #${kid}(으)로">←</a>${face(m.v, 'xl')}<h1>${esc(m.n)}</h1><p>ID ${m.c}</p><p><a class="klink" href="#/k/${kid}">왕국 #${kid}</a></p></section><section class="card prof"><div class="prow">${a ? `<a class="apill" href="#/k/${kid}/a/${a.aid}">${flag(a.flag)}<span class="nm"><b><em>[${esc(a.abbr)}]</em> ${esc(a.name)}</b><small>${m.r ? `<i>${esc(m.r)}</i> ` : ''}${a.count ? `멤버 ${a.count}명 ` : ''}왕국 ${kid}</small></span></a>` : '<span class="apill">연맹 없음</span>'}${act(`a href="#/vsp/${kid}-${c}"`, '⇄', '비교')}${m.u ? act(`a href="https://whiteoutstats.com/player/${m.u}" target="_blank" rel="noopener"`, '↗', '실시간') : ''}</div>${tabs([[base, '프로필'], [base + '/history', '기록'], [base + '/alliance', '연맹']], base + (tab ? '/' + tab : ''))}</section>`;
+  const head = `<section class="hero center"><a class="back" href="#/k/${kid}" aria-label="왕국 #${kid}(으)로">←</a>${face(m.v, 'xl')}<h1>${esc(m.n)}</h1><p>ID ${m.c}</p><p><a class="klink" href="#/k/${kid}">왕국 #${kid}</a></p></section><section class="card prof"><div class="prow">${a ? `<a class="apill" href="#/k/${kid}/a/${a.aid}">${flag(a.flag)}<span class="nm"><b><em>[${esc(a.abbr)}]</em> ${esc(a.name)}</b><small>${m.r ? `<i>${esc(m.r)}</i> ` : ''}${a.count ? `멤버 ${a.count}명 ` : ''}왕국 ${kid}</small></span></a>` : '<span class="apill">연맹 없음</span>'}${act(`a href="#/vsp/${kid}-${c}"`, '⇄', '비교')}${REFRESH ? `<button class="act" data-fresh="${c}"${fresh[c] ? ' disabled' : ''}><span>⟳</span>${fresh[c] ? '불러오는 중' : '새로고침'}</button>` : ''}</div><div class="fmsg" id="fb" ${fresh[c] ? '' : 'hidden'} aria-live="polite">${fresh[c] || ''}</div>${tabs([[base, '프로필'], [base + '/history', '기록'], [base + '/alliance', '연맹']], base + (tab ? '/' + tab : ''))}</section>`;
   if (tab === 'history') {
     const [h, ev] = W.tracked ? await Promise.all([get(`phist/${kid}.json`), get(`events/${kid}.json`)]) : [];
     const pts = (h?.p[m.u] || []).map((v, i) => ({ x: Date.parse(h.days[i]), v })).filter(q => isNum(q.v)), mine = (ev || []).filter(e => e.u === m.u);
