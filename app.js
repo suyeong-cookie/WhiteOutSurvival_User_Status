@@ -40,7 +40,7 @@ const KSTAT = [
   ['chief_gear_power', '영주 장비', 'bar'], ['chief_charm_power', '영주 보석', 'bar'], ['troop_power', '부대 전투력', 'bar'], ['pet_power', '펫', 'bar'],
   ['research_power', '과학 기술', 'bar'], ['building_power', '건물', 'bar'], ['master_power', '전문가', 'bar'], ['island_prosperity', '섬 번영도', 'bar'],
   ['migrant_score', '이민 점수', 'bar'], ['labyrinth', '지심 탐험', 'bar'], ['player_count', '플레이어', 'bar'], ['active_players', '맵 인원', 'bar'],
-  ['active_7d', '7일 활동 인원', 'bar'], ['tc_pushers_7d', '7일간 용광로 올린 인원', 'bar'], ['alliance_count', '연맹 수', 'text'], ['age_days', '왕국 나이(일)', 'text'], ['health', '건강도', 'text'],
+  ['active_7d', '7일 활동 인원', 'bar'], ['tc_pushers_7d', '7일간 용광로 올린 인원', 'bar'], ['alliance_count', '연맹 수', 'text'], ['age_days', '왕국 나이(일)', 'text'], ['health', '전투력 등급', 'text'],
 ];
 const KNAME = Object.fromEntries(KSTAT.map(([k, n]) => [k, n]));
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -272,7 +272,7 @@ async function pageTop() {
 const KT = { '': '개요', players: '플레이어', alliances: '연맹', map: '지도', svs: 'SvS', changes: '변화' };
 function kHead(W, tab) {
   const s = W.s;
-  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>개설 ${fmt(s.age_days)}일, 총전투력 ${s.rank ? s.rank.toLocaleString() + '위' : '–'}, 건강도 ${fmt(s.health)}. ${when(W.at)} 기준</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || (k === 'map' ? W.map : !['svs', 'changes'].includes(k))).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
+  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>개설 ${fmt(s.age_days)}일, 총전투력 ${s.rank ? s.rank.toLocaleString() + '위' : '–'}, 전투력 등급 ${fmt(s.health)}. ${when(W.at)} 기준</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || (k === 'map' ? W.map : !['svs', 'changes'].includes(k))).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
 }
 const wait = W => W.tracked || W.full ? '' : `<section class="card"><p style="margin:0"><b>이 왕국의 순위는 아직 수집 전입니다.</b> 전투력이 높은 왕국부터 차례로 받고 있습니다.</p></section>`;
 let kBoard = 'personal_power';
