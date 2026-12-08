@@ -2,3 +2,4 @@ name = "wos-refresh"
 main = "refresh.js"
 compatibility_date = "2026-06-01"
 workers_dev = true
+# 설치 확인
