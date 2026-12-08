@@ -240,6 +240,31 @@ def fetch_facilities(kid):
         write_json(DATA / "facilities" / f"{kid}.json", {"fetched_at": now_iso(), "facilities": rows})
 
 
+def fetch_skins(kid):
+    """도시 스킨과 위치. 공식 API 에 없어 사이트의 공개 지도 데이터를 추적 왕국만 6시간에 1번 받는다.
+    거절당하면 재시도나 우회 없이 예전 것을 그대로 쓴다."""
+    path = DATA / "skins" / f"{kid}.json"
+    old = read_json(path, {})
+    if time.time() - old.get("ts", 0) < 6 * 3600:
+        return
+    write_json(path, {**old, "ts": int(time.time())})  # 실패해도 6시간 뒤에 다시
+    req = urllib.request.Request(f"https://whiteoutstats.com/api/map?kid={kid}&layers=cities&limit=50000",
+                                 headers={"User-Agent": "wos-server-compare/1.0", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        j = json.load(res)
+    rows = [[c.get("fid"), c.get("uid"), c.get("nick_name"), c.get("power"), c.get("stove_lv"), c.get("aid"),
+             c["x"], c["y"], c.get("city_skin_id")]
+            for c in j.get("cities") or [] if c.get("fid") and c.get("x") is not None and str(c.get("kid")) == kid]
+    if not rows:
+        raise ValueError("도시 목록이 비어 있음")
+    at = (j.get("stats") or {}).get("location_updated_at")
+    write_json(path, {"ts": int(time.time()), "fetched_at": now_iso(),
+                      "at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if at else now_iso(),
+                      "al": [[a.get("aid"), a.get("abbr"), a.get("name"), a.get("flag_url")] for a in j.get("alliances") or []],
+                      "rows": rows})
+    print(f"  {kid} 도시 {len(rows)}곳")
+
+
 def fetch_players(kid, boards):
     path = DATA / "players" / f"{kid}.json"
     old = read_json(path, {})
@@ -780,6 +805,10 @@ def fetch_icons():
     """영웅, 깃발, 장비 그림을 한 번만 받아 사이트에 같이 올린다."""
     urls = {f"/assets/icons/alliance_badge_{i:03d}.png" for i in range(1, 7)}
 
+    urls |= {f"/assets/icons/skin_icon_{i}.png" for i in range(6000010, 6000019)}
+    for f in (DATA / "skins").glob("*.json"):
+        urls |= {f"/assets/icons/skin_icon_{r[8]}.png" for r in read_json(f, {}).get("rows", []) if r[8]}
+
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():
@@ -862,12 +891,12 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_facilities, kid), (fetch_svs, kid), (fetch_players, kid, r["boards"])]
         for kid, r in results.items():
-            jobs.append((fetch_roster, kid, r["boards"]))
+            jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
         jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (fetch_icons, build_top, build_search):  # 이 셋은 호출 한도를 쓰지 않는다
+            if stop and fn not in (fetch_skins, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)
