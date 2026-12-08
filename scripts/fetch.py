@@ -4,6 +4,7 @@
   WOS_KEY      whiteoutstats.com API 키 (필수)
   TOP_PLAYERS  서버마다 상세 조회할 상위 플레이어 수 (기본 10, 최대 50, 하루 1번)
 """
+import gzip
 import json
 import os
 import re
@@ -30,6 +31,7 @@ PLAYER_REFRESH_HOURS = 20  # 플레이어 상세는 하루 1번 정도만
 ROWS = 100                 # 랭킹 보드마다 저장할 줄 수
 
 ALLIANCES = 40             # 연맹원 명단을 받을 상위 연맹 수 (하루 1번, 연맹 1개 = 호출 1회)
+SKIN_RUN, SKIN_GAP = 60, 3  # 다른 왕국 도시 스킨: 1시간에 최대 60개 왕국, 3초 간격
 FRONT = 24                 # 첫 화면 왕국 수. 전체 명단은 매일, 상위 50명 영웅은 3일마다 받는다
 DAILY = 100                # 순위를 매일 새로 받을 상위 왕국 수
 FRONT_TAGS, OTHER_TAGS = 20, 5  # 왕국마다 명단을 받을 연맹 수 (1개 = 호출 1회, 최대 100명)
@@ -240,29 +242,85 @@ def fetch_facilities(kid):
         write_json(DATA / "facilities" / f"{kid}.json", {"fetched_at": now_iso(), "facilities": rows})
 
 
+def get_map(kid):
+    """사이트의 공개 지도 데이터 (공식 API 에는 도시 스킨이 없다)."""
+    req = urllib.request.Request(f"https://whiteoutstats.com/api/map?kid={kid}&layers=cities&limit=50000",
+                                 headers={"User-Agent": "wos-server-compare/1.0", "Accept": "application/json",
+                                          "Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        body = res.read()
+        if res.headers.get("Content-Encoding") == "gzip":
+            body = gzip.decompress(body)
+    return json.loads(body)
+
+
+def save_skins(kid, j, full):
+    """full 이면 이름까지(rows), 아니면 영주 ID·위치·스킨만(c) 저장한다."""
+    cities = [c for c in j.get("cities") or [] if c.get("fid") and c.get("x") is not None and str(c.get("kid")) == kid]
+    at = (j.get("stats") or {}).get("location_updated_at")
+    out = {"v": 2, "ts": int(time.time()), "fetched_at": now_iso(),
+           "at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if at else now_iso()}
+    if full:
+        out["al"] = [[a.get("aid"), a.get("abbr"), a.get("name"), a.get("flag_url")] for a in j.get("alliances") or []]
+        out["rows"] = [[c.get("fid"), c.get("uid"), c.get("nick_name"), c.get("power"), c.get("stove_lv"), c.get("aid"),
+                        c["x"], c["y"], c.get("city_skin_id"), c.get("shield_endtime")] for c in cities]
+    else:
+        out["c"] = [[c["fid"], c["x"], c["y"], c.get("city_skin_id")] for c in cities]
+    if cities:
+        write_json(DATA / "skins" / f"{kid}.json", out)
+    return len(cities)
+
+
 def fetch_skins(kid):
-    """도시 스킨과 위치. 공식 API 에 없어 사이트의 공개 지도 데이터를 추적 왕국만 6시간에 1번 받는다.
-    거절당하면 재시도나 우회 없이 예전 것을 그대로 쓴다."""
+    """추적 왕국은 6시간에 1번. 거절당하면 재시도나 우회 없이 예전 것을 그대로 쓴다."""
     path = DATA / "skins" / f"{kid}.json"
     old = read_json(path, {})
     if old.get("v") == 2 and time.time() - old.get("ts", 0) < 6 * 3600:
         return
     write_json(path, {**old, "v": 2, "ts": int(time.time())})  # 실패해도 6시간 뒤에 다시
-    req = urllib.request.Request(f"https://whiteoutstats.com/api/map?kid={kid}&layers=cities&limit=50000",
-                                 headers={"User-Agent": "wos-server-compare/1.0", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as res:
-        j = json.load(res)
-    rows = [[c.get("fid"), c.get("uid"), c.get("nick_name"), c.get("power"), c.get("stove_lv"), c.get("aid"),
-             c["x"], c["y"], c.get("city_skin_id"), c.get("shield_endtime")]
-            for c in j.get("cities") or [] if c.get("fid") and c.get("x") is not None and str(c.get("kid")) == kid]
-    if not rows:
+    n = save_skins(kid, get_map(kid), True)
+    if not n:
         raise ValueError("도시 목록이 비어 있음")
-    at = (j.get("stats") or {}).get("location_updated_at")
-    write_json(path, {"v": 2, "ts": int(time.time()), "fetched_at": now_iso(),
-                      "at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if at else now_iso(),
-                      "al": [[a.get("aid"), a.get("abbr"), a.get("name"), a.get("flag_url")] for a in j.get("alliances") or []],
-                      "rows": rows})
-    print(f"  {kid} 도시 {len(rows)}곳")
+    print(f"  {kid} 도시 {n}곳")
+
+
+def fetch_all_skins(tracked):
+    """다른 왕국의 도시 스킨. 첫 화면 왕국은 매일, 나머지는 전투력 순서로 돌아가며 일주일에 1번.
+    사이트가 거절하면 바로 멈추고 하루 쉰다."""
+    path = DATA / "skins_ts.json"
+    st = read_json(path, {"next": 0, "ts": {}})
+    now = time.time()
+    if now < st["next"]:
+        return
+    s = read_json(DATA / "summary.json", {"fields": ["kid", "power"], "rows": []})
+    ki, pi = s["fields"].index("kid"), s["fields"].index("power")
+    order = [str(r[ki]) for r in sorted(s["rows"], key=lambda r: -(r[pi] or 0))]
+    order = [k for k in order if k not in tracked]
+    front, ts = set(order[:FRONT]), st["ts"]
+    named = set(order[:300])  # 이름까지 저장해 지도에 모두 보일 왕국 (용량 때문에 300개)
+    todo = [k for k in order if k in front and now - ts.get(k, 0) > 22 * 3600]
+    if sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6 < MAX_MB:
+        # 안 받은 왕국을 전투력 순서로 먼저, 다음은 오래된 순서
+        todo += sorted((k for k in order if k not in front and now - ts.get(k, 0) > 7 * 86400), key=lambda k: ts.get(k, 0))
+    st["next"] = int(now) + 3300  # 1시간에 1번만
+    got = people = 0
+    try:
+        for kid in todo[:SKIN_RUN]:
+            if time.time() - STARTED > 2100:
+                break
+            ts[kid] = int(now)
+            try:
+                people += save_skins(kid, get_map(kid), kid in named)
+                got += 1
+            except urllib.error.HTTPError as e:
+                if e.code not in (404, 409):  # 404, 409 는 지도가 없는 왕국
+                    st["next"] = int(now) + 86400
+                    ts.pop(kid)
+                    raise
+            time.sleep(SKIN_GAP)
+    finally:
+        write_json(path, st)
+        print(f"  다른 왕국 도시 스킨 {got}개 왕국 {people}명, 누적 {len(ts)}개 왕국")
 
 
 def fetch_players(kid, boards):
@@ -807,7 +865,9 @@ def fetch_icons():
 
     urls |= {f"/assets/icons/skin_icon_{i}.png" for i in range(6000010, 6000019)}
     for f in (DATA / "skins").glob("*.json"):
-        urls |= {f"/assets/icons/skin_icon_{r[8]}.png" for r in read_json(f, {}).get("rows", []) if r[8]}
+        j = read_json(f, {})
+        ids = {r[8] for r in j.get("rows", [])} | {r[3] for r in j.get("c", [])}
+        urls |= {f"/assets/icons/skin_icon_{i}.png" for i in ids if i}
 
     def walk(o):
         if isinstance(o, dict):
@@ -893,10 +953,10 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_all_skins, tracked), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (fetch_skins, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
+            if stop and fn not in (fetch_skins, fetch_all_skins, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)

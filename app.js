@@ -78,7 +78,7 @@ const world = kid => worlds[kid] ??= loadWorld(kid).catch(e => { delete worlds[k
 async function loadWorld(kid) {
   const [K, index] = await Promise.all([kingdoms(), get('index.json')]);
   const tracked = !!index?.servers.some(s => s.kid === kid);
-  const W = { kid, tracked, s: { ...K.by[kid] }, boards: {}, alliances: [], al: {}, by: {}, fs: [], at: K.at };
+  const W = { kid, tracked, s: { ...K.by[kid] }, boards: {}, alliances: [], al: {}, by: {}, fs: [], at: K.at, map: tracked };
   const person = (c, o) => c ? Object.assign(W.by[c] ??= { c, ranks: {} }, Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ''))) : null;
   const ally = (aid, o) => { if (!aid) return; if (!W.al[aid]) W.alliances.push(W.al[aid] = { aid }); Object.assign(W.al[aid], Object.fromEntries(Object.entries(o).filter(([, v]) => v != null))); };
   if (tracked) {
@@ -101,7 +101,10 @@ async function loadWorld(kid) {
     for (const f of W.fs) if (f.owner?.aid) ally(f.owner.aid, { abbr: f.owner.abbr, name: f.owner.name, flag: f.owner.flag_url });
     Object.assign(W, { pAt: P?.fetched_at, rAt: R?.fetched_at, fAt: F?.fetched_at, cAt: C?.fetched_at });
   } else {
-    const k = await get(`k/${kid}.json`);
+    const [k, M] = await Promise.all([get(`k/${kid}.json`), get(`skins/${kid}.json`)]);
+    W.map = !!(M?.rows || M?.c);
+    for (const [aid, abbr, name, fl] of M?.al || []) ally(aid, { abbr, name, flag: fl });
+    for (const [c, u, n, p, f, al, x, y, sk, sh] of M?.rows || []) person(c, { u, n, p, f, a: al, x, y, t: M.at, sk, sh });
     W.full = !!k;
     if (k) {
       W.at = k.fetched_at;
@@ -111,6 +114,7 @@ async function loadWorld(kid) {
       for (const m of k.m) person(m[0], { u: m[1], n: m[2], p: m[3], f: m[4], k: m[5], r: m[6], a: m[7], v: m[8] });
       for (const [b, rows] of Object.entries(k.b)) if (BOARD[b]) W.boards[b] = rows;
     }
+    for (const [c, x, y, sk] of M?.c || []) if (W.by[c]) person(c, { x, y, sk, t: M.at });
   }
   for (const [b, rows] of Object.entries(W.boards)) rows.forEach(([c, v], i) => {
     const m = W.by[c]; if (!m) return;
@@ -268,7 +272,7 @@ async function pageTop() {
 const KT = { '': '개요', players: '플레이어', alliances: '연맹', map: '지도', svs: 'SvS', changes: '변화' };
 function kHead(W, tab) {
   const s = W.s;
-  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>개설 ${fmt(s.age_days)}일, 총전투력 ${s.rank ? s.rank.toLocaleString() + '위' : '–'}, 건강도 ${fmt(s.health)}. ${when(W.at)} 기준</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || !['map', 'svs', 'changes'].includes(k)).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
+  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>개설 ${fmt(s.age_days)}일, 총전투력 ${s.rank ? s.rank.toLocaleString() + '위' : '–'}, 건강도 ${fmt(s.health)}. ${when(W.at)} 기준</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || (k === 'map' ? W.map : !['svs', 'changes'].includes(k))).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
 }
 const wait = W => W.tracked || W.full ? '' : `<section class="card"><p style="margin:0"><b>이 왕국의 순위는 아직 수집 전입니다.</b> 전투력이 높은 왕국부터 차례로 받고 있습니다.</p></section>`;
 let kBoard = 'personal_power';
@@ -341,7 +345,7 @@ function pageAlliance(W, aid) {
   if (!a) { main.innerHTML = kHead(W, 'alliances') + none('연맹을 찾지 못했습니다.'); return; }
   const ms = a.members, fac = W.fs.filter(f => f.owner?.aid === a.aid).length, sel = W.alliances.filter(x => x !== a && x.members.length);
   main.innerHTML = `<section class="hero"><a class="back" href="#/k/${W.kid}/alliances">← 왕국 #${W.kid}</a><div class="who">${flag(a.flag, 'xl')}<div><h1>[${esc(a.abbr)}] ${esc(a.name)}</h1><p>${a.leader ? `맹주 ${esc(a.leader)}, ` : ''}왕국 #${W.kid}</p></div></div></section>
-  <div class="acts">${ms.length ? '<button class="btn" id="csv">엑셀(CSV)로 저장</button>' : ''}${W.tracked ? `<a class="btn" href="#/k/${W.kid}/map/a${a.aid}">지도에서 보기</a>` : ''}${sel.length && ms.length ? `<select id="vs" aria-label="비교할 연맹"><option value="">다른 연맹과 비교</option>${sel.map(x => `<option value="${x.aid}">[${esc(x.abbr)}] ${esc(x.name)}</option>`).join('')}</select>` : ''}</div><div id="vr"></div>
+  <div class="acts">${ms.length ? '<button class="btn" id="csv">엑셀(CSV)로 저장</button>' : ''}${W.map ? `<a class="btn" href="#/k/${W.kid}/map/a${a.aid}">지도에서 보기</a>` : ''}${sel.length && ms.length ? `<select id="vs" aria-label="비교할 연맹"><option value="">다른 연맹과 비교</option>${sel.map(x => `<option value="${x.aid}">[${esc(x.abbr)}] ${esc(x.name)}</option>`).join('')}</select>` : ''}</div><div id="vr"></div>
   <section class="card"><dl class="tiles">${tile('연맹 전투력', fmt(a.power))}${tile('멤버', a.count ? a.count + '명' : '–')}${ms.length ? tile('평균 전투력', fmt(avg(ms, 'p'))) + tile('처치 합계', fmt(sum(ms, 'k'))) + tile('FC8 이상', ms.filter(m => m.f >= 70).length + '명') : ''}${W.fs.length ? tile('보유 시설', fac + '개') : ''}</dl></section>
   <section class="card"><h2>연맹원</h2>${ms.map((m, i) => `<a class="li" href="#/p/${W.kid}/${m.c}"><span class="no">${i + 1}</span>${face(m.v)}<span class="nm"><b>${esc(m.n)}</b><small>${esc(m.r || '')} 용광로 ${furnace(m.f)}, 처치 ${fmt(m.k)}</small></span><span class="val">${fmt(m.p)}</span></a>`).join('') || none('이 연맹의 명단은 수집하지 않았습니다.')}</section>`;
   if ($('#csv')) $('#csv').onclick = () => {
@@ -382,7 +386,7 @@ async function pagePlayer(kid, c, tab = '') {
   const attr = Object.keys(BOARD).filter(b => !STAGE.includes(b) && b !== 'furnace' && m.ranks[b]);
   const shield = shieldOf(m) ? m.sh : p.shield_endtime * 1000 > Date.now() ? p.shield_endtime : 0;
   const city = m.sk || isNum(m.f) ? `<section class="card sec"><h2>도시</h2><div class="cityv"><div class="cpic"><img src="${cityPic(m)}" alt="${m.sk ? '도시 스킨' : '기본 도시'}">${shield ? `<svg viewBox="-1.5 -1.45 3 2.5" aria-hidden="true"><radialGradient id="dome" cx=".5" cy=".6" r=".6"><stop stop-color="#5fd0ff" stop-opacity=".12"/><stop offset=".65" stop-color="#4fc3ff" stop-opacity=".38"/><stop offset="1" stop-color="#2aa5ff" stop-opacity=".75"/></radialGradient>${DOME}</svg>` : ''}</div><div class="cname">${fcOf(m.f) ? fc(fcOf(m.f)) : isNum(m.f) ? `<i>${m.f}</i>` : ''}<span>${a ? `[${esc(a.abbr)}]` : ''}${esc(m.n)}</span></div></div>${m.sk ? '' : '<p class="sub" style="margin:10px 0 0">스킨 정보가 없어 용광로 레벨에 맞는 기본 도시를 보여줍니다.</p>'}</section>` : '';
-  main.innerHTML = head + city + `<section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(shield * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.tracked ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
+  main.innerHTML = head + city + `<section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${p.last_active_at ? tile('마지막 접속', ago(new Date(p.last_active_at * 1000).toISOString()), `${when(p.last_active_at * 1000)}<br>${when(w.fetched_at || W.pAt)}에 확인`) : ''}${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(shield * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.map ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
   <section class="card sec"><h2>속성</h2><dl class="tiles kv">${!m.ranks.personal_power ? tile('전투력', fmt(m.p)) : ''}${!m.ranks.kills ? tile('처치', fmt(m.k)) : ''}${attr.map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `왕국 ${kid}에서 <b>#${m.ranks[b][0]}</b>`)).join('')}</dl>${attr.length < 4 ? none(`나머지 항목은 왕국 순위 ${W.tracked ? 100 : 50}위 안에 들어야 나옵니다.`) : ''}</section>
   <section class="card sec"><h2>경기장 영웅</h2>${heroes.length ? `<div class="heroes">${heroes.map(heroCard).join('')}</div>` : none('아직 수집 전입니다. 전투력이 높은 플레이어부터 매일 자동으로 받고 있습니다.')}</section>
   ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="sold">${troops.map(t => `<div class="so ${t.tier >= 11 ? 'red' : t.tier >= 10 ? 'ace' : ''}"><div class="sh"><i></i>${img(t.icon, '', PERSON)}${t.fire_crystal_level ? fc(t.fire_crystal_level) : ''}<em>${ROMAN[t.tier] || esc(t.tier)}</em></div><b>${t.tier === 11 ? '헬리오스 ' : t.tier === 10 ? '에이스 ' : ''}${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">장비 전투력 합계 <b>${fmt(m.ranks.chief_gear[1])}</b>, 왕국 ${m.ranks.chief_gear[0]}위</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">보석 전투력 합계 <b>${fmt(m.ranks.chief_charm[1])}</b>, 왕국 ${m.ranks.chief_charm[0]}위</p>` : '') : `<div class="troops">${(cg.items || []).map(x => `<div title="${esc(x.name)}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
@@ -482,7 +486,7 @@ function kMap(W, head, focus = '') {
   <div class="hud"><b>#${W.kid}</b><label><input type="checkbox" id="sf" checked>시설</label><label><input type="checkbox" id="sp" checked>플레이어</label></div>
   <svg class="mini" viewBox="0 0 ${MW} ${MH}" aria-hidden="true"><path d="${dia}" fill="#8f96bd"/>${hives.map(h => { const [X, Y] = proj(h.x, h.y); return `<circle cx="${X}" cy="${Y}" r="26" fill="${color(h.a.aid)}" stroke="#fff" stroke-width="6"/>`; }).join('')}<rect id="vr2" fill="none" stroke="#fff" stroke-width="16" rx="20"/></svg>
   <div class="zoom"><button data-z="0.6" aria-label="확대">+</button><button data-z="1.667" aria-label="축소">−</button><button data-z="0" aria-label="전체 보기">⟲</button></div><div class="pop" id="pop" hidden aria-live="polite"></div></div></div>
-  <p class="sub">위치를 아는 플레이어 ${placed.length.toLocaleString()}명. 위치, 도시 스킨, 보호막은 하루 몇 번만 확인하므로 지금과 다를 수 있습니다. 시설은 ${when(W.fAt)} 기준. ${out('map?kid=' + W.kid, '최신 지도')}</p>`;
+  <p class="sub">위치를 아는 플레이어 ${placed.length.toLocaleString()}명. 위치, 도시 스킨, 보호막은 ${W.tracked ? '하루 몇 번만' : '하루에서 일주일에 한 번'} 확인하므로 지금과 다를 수 있습니다. ${W.fAt ? `시설은 ${when(W.fAt)} 기준. ` : ''}${out('map?kid=' + W.kid, '최신 지도')}</p>`;
 
   const box = $('#mb'), svg = $('.world'), sel = $('#sel'); let cx = 600, cy = MH / 2, vw = 0, lastK = 0, near = false;
   const marks = [...svg.querySelectorAll('[data-x]')];
