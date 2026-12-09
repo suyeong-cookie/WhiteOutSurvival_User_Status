@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'de', LOC = 'de-DE', NAMES = 'names/de.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `vor ${n} ${{ s: 's', m: 'Min.', h: 'Std.', d: 'T.' }[u]}`,
+  dur: (d, h, m) => d ? `${d} T. ${h} Std.` : h ? `${h} Std. ${m} Min.` : `${m} Min.`,
+  until: t => `bis ${t}`, checked: t => `geprüft ${t}`, left: t => `noch ${t}`, appointed: t => `ernannt ${t}`,
+  times: x => `${x}× Abstand`, pctd: x => `${x}% Abstand`, lead: s => `${s} vorn`,
+  found: n => `Suche unter ${n} erfassten Spielern.`,
+  topBasis: n => `Basierend auf ${n} Regionen mit Ranglisten.`,
+  kHead: (age, rank, grade, at) => `Seit ${age} Tagen offen · Gesamtmacht ${rank} · Stufe ${grade} · Stand ${at}`,
+  kRank: n => `Macht #${n}`, rankCastle: n => `Gesamtmacht #${n}`,
+  elsewhere: k => `Dieser Spieler ist jetzt in Region #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> in Region ${k}`,
+  needTop: n => `Weitere Werte erscheinen, sobald der Spieler in den Top ${n} seiner Region ist.`,
+  gearSum: (v, r) => `Ausrüstungsmacht <b>${v}</b>, #${r} in der Region`, charmSum: (v, r) => `Talisman-Macht <b>${v}</b>, #${r} in der Region`,
+  members: n => `${n} Mitglieder`,
+  evOut: (a, k) => `hat [${a}] verlassen, jetzt Region #${k}`, evLeft: a => `nicht mehr in der Liste von [${a}]`, evNew: a => `neu in [${a}]`,
+  evMove: (a, b) => `wechselte [${a}] → [${b}]`, evName: n => `früher ${n}`,
+  backTo: k => `Zurück zu Region #${k}`, searchIn: k => `Name oder Häuptlings-ID in Region #${k}`,
+  loading: s => `lade Ausrüstung, Helden und Ränge (${s}s)`,
+  mapNote: (n, daily) => `${n} Spieler mit bekanntem Standort. Standorte, Skins und Schilde werden ${daily ? 'etwa einmal täglich' : 'mehrmals täglich'} geprüft und können veraltet sein.`,
+  facAt: t => `Einrichtungen, Stand ${t}.`, stronghold: n => `Festung ${n}`, fortress: n => `Bollwerk ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Jagdfalle ${n}`,
+  charm: n => `Häuptlings-Talisman St.${n}`,
+  season: n => `SvS Saison ${n}`, started: d => `Start ${d}`, svsTitle: (n, a, b) => `SvS Saison ${n}: #${a} vs #${b}`,
+  prepAt: d => `Vorbereitungspunkte · ${d}`, day: (n, live) => `Tag ${n}${live ? ' · live' : ''}`, prepDay: n => `Vorbereitungstag ${n}`,
+  active: n => `<b class="big">${n}</b> aktive Häuptlinge`,
+};
+/*L10N-END*/

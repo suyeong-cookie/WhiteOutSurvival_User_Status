@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'en', LOC = 'en-US', NAMES = '';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `${n}${{ s: 's', m: 'm', h: 'h', d: 'd' }[u]} ago`,
+  dur: (d, h, m) => d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`,
+  until: t => `until ${t}`, checked: t => `checked ${t}`, left: t => `${t} left`, appointed: t => `appointed ${t}`,
+  times: x => `${x}× gap`, pctd: x => `${x}% gap`, lead: s => `${s} ahead`,
+  found: n => `Searching ${n} collected players.`,
+  topBasis: n => `Based on ${n} kingdoms with rankings.`,
+  kHead: (age, rank, grade, at) => `Open ${age} days · Total power ${rank} · Grade ${grade} · as of ${at}`,
+  kRank: n => `Power #${n}`, rankCastle: n => `Total power #${n}`,
+  elsewhere: k => `This player is now in Kingdom #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> in Kingdom ${k}`,
+  needTop: n => `Other stats appear once the player is in the kingdom's top ${n}.`,
+  gearSum: (v, r) => `Gear power <b>${v}</b>, #${r} in kingdom`, charmSum: (v, r) => `Charm power <b>${v}</b>, #${r} in kingdom`,
+  members: n => `${n} members`,
+  evOut: (a, k) => `left [${a}] for Kingdom #${k}`, evLeft: a => `left the [${a}] roster`, evNew: a => `new in [${a}]`,
+  evMove: (a, b) => `moved [${a}] → [${b}]`, evName: n => `was ${n}`,
+  backTo: k => `Back to Kingdom #${k}`, searchIn: k => `Nickname or Chief ID in Kingdom #${k}`,
+  loading: s => `fetching gear, heroes and ranks (${s}s)`,
+  mapNote: (n, daily) => `${n} players with known locations. Locations, city skins and shields are checked ${daily ? 'about once a day' : 'a few times a day'}, so they may be out of date.`,
+  facAt: t => `Facilities as of ${t}.`, stronghold: n => `Stronghold ${n}`, fortress: n => `Fortress ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Hunting Trap ${n}`,
+  charm: n => `Chief charm Lv.${n}`,
+  season: n => `SvS Season ${n}`, started: d => `started ${d}`, svsTitle: (n, a, b) => `SvS Season ${n}: #${a} vs #${b}`,
+  prepAt: d => `Prep scores · ${d}`, day: (n, live) => `Day ${n}${live ? ' · live' : ''}`, prepDay: n => `Prep day ${n}`,
+  active: n => `<b class="big">${n}</b> active chiefs`,
+};
+/*L10N-END*/

@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'zh-CN', LOC = 'zh-CN', NAMES = 'names/zh_cn.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `${n}${{ s: '秒', m: '分钟', h: '小时', d: '天' }[u]}前`,
+  dur: (d, h, m) => d ? `${d}天${h}小时` : h ? `${h}小时${m}分` : `${m}分钟`,
+  until: t => `至 ${t}`, checked: t => `${t} 确认`, left: t => `剩余 ${t}`, appointed: t => `${t} 任命`,
+  times: x => `相差 ${x} 倍`, pctd: x => `相差 ${x}%`, lead: s => `${s} 领先`,
+  found: n => `在已收集的 ${n} 名玩家中搜索。`,
+  topBasis: n => `基于 ${n} 个有排行数据的王国。`,
+  kHead: (age, rank, grade, at) => `开服 ${age} 天 · 总战力 ${rank} · 等级 ${grade} · ${at} 数据`,
+  kRank: n => `战力第 ${n} 名`, rankCastle: n => `总战力第 ${n} 名`,
+  elsewhere: k => `该玩家目前在 #${k} 王国。`,
+  rankIn: (k, r) => `${k} 王国 <b>第${r}名</b>`,
+  needTop: n => `进入本王国前 ${n} 名后显示其他数据。`,
+  gearSum: (v, r) => `装备战力 <b>${v}</b>,王国第 ${r} 名`, charmSum: (v, r) => `宝石战力 <b>${v}</b>,王国第 ${r} 名`,
+  members: n => `${n} 名成员`,
+  evOut: (a, k) => `离开 [${a}],前往 #${k} 王国`, evLeft: a => `离开 [${a}] 名单`, evNew: a => `新加入 [${a}]`,
+  evMove: (a, b) => `从 [${a}] → [${b}]`, evName: n => `原名 ${n}`,
+  backTo: k => `返回 #${k} 王国`, searchIn: k => `#${k} 王国内的昵称或领主 ID`,
+  loading: s => `正在获取装备、英雄和排名(${s} 秒)`,
+  mapNote: (n, daily) => `已知位置的玩家 ${n} 名。位置、皮肤和护盾${daily ? '约每天确认一次' : '每天确认数次'},可能与实际不同。`,
+  facAt: t => `设施信息:${t}。`, stronghold: n => `要塞 ${n}`, fortress: n => `堡垒 ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `狩猎陷阱 ${n}`,
+  charm: n => `领主宝石 ${n} 级`,
+  season: n => `SvS 第 ${n} 赛季`, started: d => `${d} 开始`, svsTitle: (n, a, b) => `SvS 第 ${n} 赛季:#${a} vs #${b}`,
+  prepAt: d => `备战积分 · ${d}`, day: (n, live) => `第 ${n} 天${live ? ' · 进行中' : ''}`, prepDay: n => `备战第 ${n} 天`,
+  active: n => `活跃领主 <b class="big">${n}</b> 名`,
+};
+/*L10N-END*/

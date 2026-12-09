@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'es', LOC = 'es-ES', NAMES = 'names/es.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `hace ${n} ${{ s: 's', m: 'min', h: 'h', d: 'd' }[u]}`,
+  dur: (d, h, m) => d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`,
+  until: t => `hasta ${t}`, checked: t => `comprobado ${t}`, left: t => `quedan ${t}`, appointed: t => `nombrado ${t}`,
+  times: x => `${x}× de diferencia`, pctd: x => `${x}% de diferencia`, lead: s => `ventaja de ${s}`,
+  found: n => `Buscando entre ${n} jugadores recopilados.`,
+  topBasis: n => `Basado en ${n} regiones con clasificación.`,
+  kHead: (age, rank, grade, at) => `Abierta hace ${age} días · Poder total ${rank} · Grado ${grade} · datos de ${at}`,
+  kRank: n => `Poder #${n}`, rankCastle: n => `Poder total #${n}`,
+  elsewhere: k => `Este jugador está ahora en la región #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> en la región ${k}`,
+  needTop: n => `Los demás datos aparecen cuando el jugador entra en el top ${n} de su región.`,
+  gearSum: (v, r) => `Poder de equipo <b>${v}</b>, #${r} en la región`, charmSum: (v, r) => `Poder de talismanes <b>${v}</b>, #${r} en la región`,
+  members: n => `${n} miembros`,
+  evOut: (a, k) => `dejó [${a}] y se fue a la región #${k}`, evLeft: a => `salió de la lista de [${a}]`, evNew: a => `nuevo en [${a}]`,
+  evMove: (a, b) => `pasó de [${a}] → [${b}]`, evName: n => `antes ${n}`,
+  backTo: k => `Volver a la región #${k}`, searchIn: k => `Apodo o ID de jefe en la región #${k}`,
+  loading: s => `obteniendo equipo, héroes y puestos (${s}s)`,
+  mapNote: (n, daily) => `${n} jugadores con ubicación conocida. Ubicaciones, aspectos y escudos se comprueban ${daily ? 'una vez al día' : 'varias veces al día'}, así que pueden estar desactualizados.`,
+  facAt: t => `Instalaciones a fecha de ${t}.`, stronghold: n => `Fortaleza ${n}`, fortress: n => `Fortín ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Trampa de caza ${n}`,
+  charm: n => `Talismán de jefe Nv.${n}`,
+  season: n => `SvS temporada ${n}`, started: d => `inicio ${d}`, svsTitle: (n, a, b) => `SvS temporada ${n}: #${a} vs #${b}`,
+  prepAt: d => `Puntos de preparación · ${d}`, day: (n, live) => `Día ${n}${live ? ' · en vivo' : ''}`, prepDay: n => `Día de prep. ${n}`,
+  active: n => `<b class="big">${n}</b> jefes activos`,
+};
+/*L10N-END*/

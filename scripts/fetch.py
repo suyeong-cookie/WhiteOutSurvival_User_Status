@@ -880,16 +880,22 @@ def build_search(tracked):
 
 
 def fetch_names():
-    """게임 속 한국어 이름(스킨, 관직, 장비, 영웅). 사이트의 공개 번역 파일에서 하루 1번 받는다."""
-    path = DATA / "ko.json"
-    if path.exists() and time.time() - path.stat().st_mtime < 20 * 3600:
-        return
-    req = urllib.request.Request("https://whiteoutstats.com/static/i18n-names/ko.js", headers={"User-Agent": "wos-server-compare/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as res:
-        t = res.read().decode("utf-8")
-    names = json.loads(re.search(r'pack\.names\["ko"\] = (\{.*?\});\s*\n', t, re.S)[1])
-    write_json(path, names)
-    print(f"  한국어 이름 {len(names)}개")
+    """게임 속 공식 이름(스킨, 관직, 장비, 영웅)을 언어마다. 사이트의 공개 번역 파일에서 하루 1번 받는다."""
+    for code in ["ko", "es", "pt", "fr", "de", "ru", "tr", "zh_cn", "zh_tw", "ja"]:
+        path = DATA / "ko.json" if code == "ko" else DATA / "names" / f"{code}.json"
+        if path.exists() and time.time() - path.stat().st_mtime < 20 * 3600:
+            continue
+        try:
+            req = urllib.request.Request(f"https://whiteoutstats.com/static/i18n-names/{code}.js", headers={"User-Agent": "wos-server-compare/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as res:
+                t = res.read().decode("utf-8")
+            names = json.loads(re.search(r'pack\.names\["[^"]+"\] = (\{.*?\});\s*\n', t, re.S)[1])
+        except Exception as e:
+            print(f"  {code} 이름 받기 실패: {e}")
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json(path, names)
+        print(f"  {code} 이름 {len(names)}개")
 
 
 def fetch_icons():

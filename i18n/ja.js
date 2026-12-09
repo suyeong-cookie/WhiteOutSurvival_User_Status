@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'ja', LOC = 'ja-JP', NAMES = 'names/ja.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `${n}${{ s: '秒', m: '分', h: '時間', d: '日' }[u]}前`,
+  dur: (d, h, m) => d ? `${d}日${h}時間` : h ? `${h}時間${m}分` : `${m}分`,
+  until: t => `${t}まで`, checked: t => `${t}確認`, left: t => `残り${t}`, appointed: t => `${t}任命`,
+  times: x => `${x}倍の差`, pctd: x => `${x}%の差`, lead: s => `${s}が優勢`,
+  found: n => `収集済みの ${n} 人から検索します。`,
+  topBasis: n => `ランキングのある ${n} 王国が基準です。`,
+  kHead: (age, rank, grade, at) => `開設 ${age} 日 · 総戦力 ${rank} · ランク ${grade} · ${at} 時点`,
+  kRank: n => `戦力 ${n} 位`, rankCastle: n => `総戦力 ${n} 位`,
+  elsewhere: k => `このプレイヤーは現在 #${k} 王国にいます。`,
+  rankIn: (k, r) => `${k} 王国で <b>${r}位</b>`,
+  needTop: n => `王国の上位 ${n} 人に入ると他の情報も表示されます。`,
+  gearSum: (v, r) => `装備戦力 <b>${v}</b>、王国内 ${r} 位`, charmSum: (v, r) => `宝石戦力 <b>${v}</b>、王国内 ${r} 位`,
+  members: n => `メンバー ${n} 人`,
+  evOut: (a, k) => `[${a}] を離れ #${k} 王国へ`, evLeft: a => `[${a}] の名簿から外れた`, evNew: a => `[${a}] に新加入`,
+  evMove: (a, b) => `[${a}] → [${b}] に移動`, evName: n => `旧名 ${n}`,
+  backTo: k => `#${k} 王国に戻る`, searchIn: k => `#${k} 王国内のニックネームまたは領主 ID`,
+  loading: s => `装備・英雄・順位を取得中(${s}秒)`,
+  mapNote: (n, daily) => `位置が分かっているプレイヤー ${n} 人。位置・スキン・シールドは${daily ? '1 日 1 回ほど' : '1 日に数回'}確認するため、実際と異なる場合があります。`,
+  facAt: t => `${t} 時点の施設。`, stronghold: n => `要塞 ${n}`, fortress: n => `砦 ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `狩猟トラップ ${n}`,
+  charm: n => `領主の宝石 Lv.${n}`,
+  season: n => `SvS シーズン ${n}`, started: d => `${d} 開始`, svsTitle: (n, a, b) => `SvS シーズン ${n}:#${a} vs #${b}`,
+  prepAt: d => `準備戦スコア · ${d}`, day: (n, live) => `${n}日目${live ? ' · 進行中' : ''}`, prepDay: n => `準備戦 ${n}日目`,
+  active: n => `アクティブ領主 <b class="big">${n}</b> 人`,
+};
+/*L10N-END*/

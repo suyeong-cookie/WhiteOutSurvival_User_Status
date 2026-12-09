@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'tr', LOC = 'tr-TR', NAMES = 'names/tr.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `${n} ${{ s: 'sn', m: 'dk', h: 'sa', d: 'gün' }[u]} önce`,
+  dur: (d, h, m) => d ? `${d} gün ${h} sa` : h ? `${h} sa ${m} dk` : `${m} dk`,
+  until: t => `${t} tarihine kadar`, checked: t => `kontrol: ${t}`, left: t => `${t} kaldı`, appointed: t => `atandı: ${t}`,
+  times: x => `${x}× fark`, pctd: x => `%${x} fark`, lead: s => `${s} önde`,
+  found: n => `${n} toplanmış oyuncu arasında aranıyor.`,
+  topBasis: n => `Sıralaması olan ${n} eyalete göre.`,
+  kHead: (age, rank, grade, at) => `${age} gündür açık · Toplam güç ${rank} · Derece ${grade} · ${at} itibarıyla`,
+  kRank: n => `Güç #${n}`, rankCastle: n => `Toplam güç #${n}`,
+  elsewhere: k => `Bu oyuncu artık #${k} eyaletinde.`,
+  rankIn: (k, r) => `${k} eyaletinde <b>#${r}</b>`,
+  needTop: n => `Diğer veriler oyuncu eyaletinin ilk ${n} listesine girince görünür.`,
+  gearSum: (v, r) => `Donanım gücü <b>${v}</b>, eyalette #${r}`, charmSum: (v, r) => `Tılsım gücü <b>${v}</b>, eyalette #${r}`,
+  members: n => `${n} üye`,
+  evOut: (a, k) => `[${a}] ittifakından ayrılıp #${k} eyaletine gitti`, evLeft: a => `[${a}] listesinden çıktı`, evNew: a => `[${a}] ittifakına yeni katıldı`,
+  evMove: (a, b) => `[${a}] → [${b}] geçti`, evName: n => `eski adı ${n}`,
+  backTo: k => `#${k} eyaletine dön`, searchIn: k => `#${k} eyaletinde takma ad veya Şef ID`,
+  loading: s => `donanım, kahramanlar ve sıralar alınıyor (${s} sn)`,
+  mapNote: (n, daily) => `Konumu bilinen ${n} oyuncu. Konum, görünüm ve kalkanlar ${daily ? 'günde bir kez' : 'günde birkaç kez'} kontrol edilir; güncel olmayabilir.`,
+  facAt: t => `Tesisler, ${t} itibarıyla.`, stronghold: n => `Hisar ${n}`, fortress: n => `Kale ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Av Tuzağı ${n}`,
+  charm: n => `Şef tılsımı Sv.${n}`,
+  season: n => `SvS Sezon ${n}`, started: d => `başlangıç ${d}`, svsTitle: (n, a, b) => `SvS Sezon ${n}: #${a} vs #${b}`,
+  prepAt: d => `Hazırlık puanları · ${d}`, day: (n, live) => `${n}. gün${live ? ' · canlı' : ''}`, prepDay: n => `Hazırlık günü ${n}`,
+  active: n => `<b class="big">${n}</b> aktif şef`,
+};
+/*L10N-END*/

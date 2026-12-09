@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'pt', LOC = 'pt-BR', NAMES = 'names/pt.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `há ${n} ${{ s: 's', m: 'min', h: 'h', d: 'd' }[u]}`,
+  dur: (d, h, m) => d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`,
+  until: t => `até ${t}`, checked: t => `verificado ${t}`, left: t => `faltam ${t}`, appointed: t => `nomeado ${t}`,
+  times: x => `${x}× de diferença`, pctd: x => `${x}% de diferença`, lead: s => `${s} à frente`,
+  found: n => `Buscando entre ${n} jogadores coletados.`,
+  topBasis: n => `Com base em ${n} estados com ranking.`,
+  kHead: (age, rank, grade, at) => `Aberto há ${age} dias · Poder total ${rank} · Grau ${grade} · dados de ${at}`,
+  kRank: n => `Poder #${n}`, rankCastle: n => `Poder total #${n}`,
+  elsewhere: k => `Este jogador agora está no estado #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> no estado ${k}`,
+  needTop: n => `Os outros dados aparecem quando o jogador entra no top ${n} do estado.`,
+  gearSum: (v, r) => `Poder do equipamento <b>${v}</b>, #${r} no estado`, charmSum: (v, r) => `Poder dos talismãs <b>${v}</b>, #${r} no estado`,
+  members: n => `${n} membros`,
+  evOut: (a, k) => `saiu de [${a}] para o estado #${k}`, evLeft: a => `saiu da lista de [${a}]`, evNew: a => `novo em [${a}]`,
+  evMove: (a, b) => `mudou [${a}] → [${b}]`, evName: n => `antes ${n}`,
+  backTo: k => `Voltar ao estado #${k}`, searchIn: k => `Apelido ou ID do chefe no estado #${k}`,
+  loading: s => `buscando equipamento, heróis e posições (${s}s)`,
+  mapNote: (n, daily) => `${n} jogadores com local conhecido. Locais, visuais e escudos são verificados ${daily ? 'cerca de uma vez por dia' : 'algumas vezes por dia'}, então podem estar desatualizados.`,
+  facAt: t => `Instalações em ${t}.`, stronghold: n => `Fortaleza ${n}`, fortress: n => `Forte ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Armadilha de Caça ${n}`,
+  charm: n => `Talismã do chefe Nv.${n}`,
+  season: n => `SvS temporada ${n}`, started: d => `início ${d}`, svsTitle: (n, a, b) => `SvS temporada ${n}: #${a} vs #${b}`,
+  prepAt: d => `Pontos de preparação · ${d}`, day: (n, live) => `Dia ${n}${live ? ' · ao vivo' : ''}`, prepDay: n => `Dia de prep. ${n}`,
+  active: n => `<b class="big">${n}</b> chefes ativos`,
+};
+/*L10N-END*/

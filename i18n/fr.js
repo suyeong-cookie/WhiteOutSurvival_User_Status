@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'fr', LOC = 'fr-FR', NAMES = 'names/fr.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `il y a ${n} ${{ s: 's', m: 'min', h: 'h', d: 'j' }[u]}`,
+  dur: (d, h, m) => d ? `${d}j ${h}h` : h ? `${h}h ${m}min` : `${m}min`,
+  until: t => `jusqu’au ${t}`, checked: t => `vérifié ${t}`, left: t => `encore ${t}`, appointed: t => `nommé ${t}`,
+  times: x => `écart ×${x}`, pctd: x => `écart de ${x}%`, lead: s => `${s} en tête`,
+  found: n => `Recherche parmi ${n} joueurs collectés.`,
+  topBasis: n => `Basé sur ${n} régions classées.`,
+  kHead: (age, rank, grade, at) => `Ouverte depuis ${age} jours · Puissance totale ${rank} · Niveau ${grade} · données du ${at}`,
+  kRank: n => `Puissance #${n}`, rankCastle: n => `Puissance totale #${n}`,
+  elsewhere: k => `Ce joueur est maintenant dans la région #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> dans la région ${k}`,
+  needTop: n => `Les autres stats apparaissent quand le joueur entre dans le top ${n} de sa région.`,
+  gearSum: (v, r) => `Puissance d’équipement <b>${v}</b>, #${r} de la région`, charmSum: (v, r) => `Puissance des talismans <b>${v}</b>, #${r} de la région`,
+  members: n => `${n} membres`,
+  evOut: (a, k) => `a quitté [${a}] pour la région #${k}`, evLeft: a => `a quitté la liste de [${a}]`, evNew: a => `nouveau dans [${a}]`,
+  evMove: (a, b) => `est passé de [${a}] → [${b}]`, evName: n => `anciennement ${n}`,
+  backTo: k => `Retour à la région #${k}`, searchIn: k => `Pseudo ou ID de chef dans la région #${k}`,
+  loading: s => `récupération de l’équipement, des héros et des rangs (${s}s)`,
+  mapNote: (n, daily) => `${n} joueurs à position connue. Positions, apparences et boucliers sont vérifiés ${daily ? 'environ une fois par jour' : 'quelques fois par jour'} et peuvent être en retard.`,
+  facAt: t => `Installations au ${t}.`, stronghold: n => `Bastion ${n}`, fortress: n => `Forteresse ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Piège de chasse ${n}`,
+  charm: n => `Talisman de chef Nv.${n}`,
+  season: n => `SvS saison ${n}`, started: d => `début ${d}`, svsTitle: (n, a, b) => `SvS saison ${n} : #${a} vs #${b}`,
+  prepAt: d => `Scores de préparation · ${d}`, day: (n, live) => `Jour ${n}${live ? ' · en direct' : ''}`, prepDay: n => `Jour de prép. ${n}`,
+  active: n => `<b class="big">${n}</b> chefs actifs`,
+};
+/*L10N-END*/
