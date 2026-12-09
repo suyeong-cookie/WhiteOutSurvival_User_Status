@@ -27,7 +27,7 @@ async function load(id, key) {
 const extra = new Map(); // 공개 페이지 정보 30분 보관
 const slimP = j => ({
   skins: (j.skins || []).map(s => ({ t: s.skintype, n: s.name, i: s.icon, e: s.expire_ts })),
-  office: j.offices && j.offices.name ? { n: j.offices.name, k: j.offices.kind_label, r: j.offices.realm_label, i: j.offices.icon_url, at: j.offices.appointed_at, b: (j.offices.buffs || []).map(b => [b.label, b.display]) } : null,
+  offices: [].concat(j.offices || []).filter(o => o && o.name).map(o => ({ n: o.name, k: o.kind_label, r: o.realm_label, i: o.icon_url, at: o.appointed_at, b: (o.buffs || []).map(b => [b.label, b.display]) })),
 });
 const slimK = j => {
   const kv = j.kvk_matchup || {}, th = (j.throne || {}).kvk || {};
