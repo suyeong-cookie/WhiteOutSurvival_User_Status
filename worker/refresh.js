@@ -41,12 +41,14 @@ const slimK = j => {
     totals: (j.ingame_totals || []).map(t => [t.label, t.total]),
   };
 };
+// 유저 찾기: [왕국, 영주 ID, 닉네임, 연맹 태그, 전투력, 사진, uid, 용광로]
+const slimS = j => (j.results || []).filter(r => r.fid && r.kid).map(r => [r.kid, r.fid, r.nick_name, r.alliance_abbr, r.power, r.avatar_url, r.uid, r.stove_lv]);
 async function site(kind, id) {
   const key = kind + id, now = Date.now(), hit = extra.get(key);
   if (hit && now - hit.at < 30 * 60e3) return hit.job;
-  const url = kind === 'p' ? `https://whiteoutstats.com/api/players/${id}` : `https://whiteoutstats.com/api/kingdoms/${id}?players=1&alliances=1`;
+  const url = kind === 'p' ? `https://whiteoutstats.com/api/players/${id}` : kind === 's' ? `https://whiteoutstats.com/api/search?q=${encodeURIComponent(id)}&limit=100` : `https://whiteoutstats.com/api/kingdoms/${id}?players=1&alliances=1`;
   const job = fetch(url, { headers: { 'User-Agent': 'wos-server-compare/1.0', Accept: 'application/json' } })
-    .then(r => r.ok ? r.json() : null).then(j => j ? { status: 200, text: JSON.stringify(kind === 'p' ? slimP(j) : slimK(j)) } : { status: 404, text: '{"error":"notfound"}' })
+    .then(r => r.ok ? r.json() : null).then(j => j ? { status: 200, text: JSON.stringify(kind === 'p' ? slimP(j) : kind === 's' ? slimS(j) : slimK(j)) } : { status: 404, text: '{"error":"notfound"}' })
     .catch(() => ({ status: 502, text: '{"error":"api"}' }));
   if (extra.size > 500) extra.clear();
   extra.set(key, { at: now, job });
@@ -67,6 +69,15 @@ export default {
     if (req.method !== 'GET') return reply({ error: 'method' }, 405);
     const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pk])\/(\d{1,12})$/);
     if (x) { const r = await site(x[1], x[2]); return reply(r.text, r.status); }
+    if (path === '/x/s') {
+      const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 40);
+      if (q.length < 2) return reply('[]');
+      const now = Date.now(), ip = 's' + (req.headers.get('CF-Connecting-IP') || ''), recent = (visitors.get(ip) || []).filter(t => now - t < 60e3);
+      if (recent.length >= 20) return reply({ error: 'busy' }, 429);
+      if (visitors.size > 2000) visitors.clear();
+      visitors.set(ip, [...recent, now]);
+      const r = await site('s', q.toLowerCase()); return reply(r.text, r.status);
+    }
     const id = path.match(/^\/(\d{4,12})$/)?.[1];
     if (!id) return reply({ error: 'id' }, 400);
 

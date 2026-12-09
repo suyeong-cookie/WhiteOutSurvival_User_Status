@@ -64,7 +64,7 @@ document.addEventListener('error', e => {
 
 // 게임 속 한국어 이름 (스킨, 관직, 장비, 영웅)
 let KO = {};
-const KO2 = { 'Chief Minister': '수석 장관', 'Active Players': '활동 영주', 'Migrant Score': '이민 점수', 'Cross-State': '크로스 왕국', Title: '칭호', Office: '관직' };
+const KO2 = { 'Chief Minister': '부집행관', 'Active Players': '활동 영주', 'Migrant Score': '이민 점수', 'Cross-State': '크로스 왕국', Title: '칭호', Office: '관직' };
 const tr = s => KO[s] || KO2[s] || KO[String(s).replace(/\s+/g, ' ')] || s;
 const agoKo = s => String(s || '').replace(/^(\d+)([smhd]) ago$/, (_, n, u) => n + { s: '초', m: '분', h: '시간', d: '일' }[u] + ' 전');
 
@@ -267,7 +267,15 @@ async function pageFind(q = '', kid = '') {
     $('#ur').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { max += 100; draw(); });
   };
   draw();
+  // 아직 모으지 못한 유저: whiteoutstats 전체 검색에서 더 찾는다
+  if (kid || !REFRESH || want.length < 2) return;
+  const more = await fetch(`${REFRESH}/x/s?q=${encodeURIComponent(q)}`).then(r => r.ok ? r.json() : []).catch(() => []);
+  if (my !== seq || !more.length) return;
+  const have = new Set([...byId, ...same, ...near].map(r => +r[1]));
+  for (const r of more) { found[r[1]] = r; if (have.has(+r[1])) continue; have.add(+r[1]); if (isId && String(r[1]) === q) byId.push(r); else put(r); }
+  same.sort(order); near.sort(order); draw();
 }
+const found = {}; // 전체 검색에서 찾은 유저 (프로필을 처음 열 때 씀)
 
 // ── 2. 전체 순위 ──────────────────────────
 async function pageTop() {
@@ -433,7 +441,10 @@ async function playerExtra(m) {
 }
 
 async function pagePlayer(kid, c, tab = '') {
-  const W = await world(kid), m = W.by[c], my = seq;
+  const W = await world(kid), my = seq;
+  const s = found[c]; // 모아 둔 데이터에 없는 사람은 검색 결과로 먼저 보여 주고 바로 새로고침
+  if (!W.by[c] && REFRESH && (s || /^\d{4,12}$/.test(c))) { W.by[c] = { c: +c, ranks: {}, n: s?.[2], p: s?.[4], v: s?.[5], u: s?.[6], f: s?.[7] }; setTimeout(() => refresh(kid, c)); }
+  const m = W.by[c];
   if (!m) { main.innerHTML = `<section class="hero"><a class="back" href="#/k/${esc(kid)}">← 왕국 #${esc(kid)}</a><h1>플레이어를 찾지 못했습니다</h1></section>`; return; }
   if (!m.w) {
     const d = await get(`d/${kid}/${c}.json`);
