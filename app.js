@@ -64,7 +64,7 @@ document.addEventListener('error', e => {
 
 // 게임 속 한국어 이름 (스킨, 관직, 장비, 영웅)
 let KO = {};
-const KO2 = { 'Chief Minister': '부집행관', 'Active Players': '활동 영주', 'Migrant Score': '이민 점수', 'Cross-State': '크로스 왕국', Title: '칭호', Office: '관직' };
+const KO2 = { 'Chief Minister': '부집행관', 'Vice President': '부집행관', 'Supreme President': '최고 집행관', Strongest: '전투력 1위', 'Active Players': '활동 영주', 'Migrant Score': '이민 점수', 'Cross-State': '크로스 왕국', Title: '칭호', Office: '관직' };
 const tr = s => KO[s] || KO2[s] || KO[String(s).replace(/\s+/g, ' ')] || s;
 const agoKo = s => String(s || '').replace(/^(\d+)([smhd]) ago$/, (_, n, u) => n + { s: '초', m: '분', h: '시간', d: '일' }[u] + ' 전');
 
@@ -299,7 +299,7 @@ async function kingdomExtra(W) {
   if (!x || !box.isConnected) return;
   const pyr = x.pyr?.tg || [], top = Math.max(1, ...pyr.map(p => p.count)), tot = pyr.reduce((s, p) => s + p.count, 0) || 1;
   const res = { won: '승리', lost: '패배', held: '방어' }, side = h => h.res === 'held' ? '방어' : h.castle === 'won' ? '승리' : '패배';
-  box.innerHTML = `${x.court?.length ? `<section class="card"><h2>관직</h2><div class="court">${x.court.map(c => `<div><img src="${esc(sicon(c.i))}" alt="" referrerpolicy="no-referrer"><small>${esc(tr(c.r))}</small><b>${c.a ? `[${esc(c.a)}] ` : ''}${esc(c.n)}</b><small>${esc(c.tg || '')}</small></div>`).join('')}</div>${x.absorbed?.length ? `<p class="sub" style="margin:10px 0 0">병합된 왕국 포함: ${x.absorbed.map(k => `<a href="#/k/${k}">#${k}</a>`).join(', ')}</p>` : ''}</section>` : ''}
+  box.innerHTML = `${x.court?.length ? `<section class="card"><h2>관직</h2><div class="court">${x.court.map(c => `<a href="#/p/${esc(c.k || W.kid)}/${esc(c.f)}"><span class="ct">${esc(tr(c.r))}</span><span class="cav"><img class="av" src="${esc(String(c.v || '').startsWith('/') ? sicon(c.v) : c.v || PERSON)}" data-d="${PERSON}" alt="" referrerpolicy="no-referrer">${c.i ? `<img class="ci" src="${esc(sicon(c.i))}" alt="" referrerpolicy="no-referrer">` : ''}</span><b>#${esc(c.k || W.kid)} ${c.a ? `[${esc(c.a)}]` : ''}${esc(c.n)}</b><small>${esc(c.tg || '')}</small></a>`).join('')}</div>${x.absorbed?.length ? `<p class="sub" style="margin:10px 0 0">병합된 왕국 포함: ${x.absorbed.map(k => `<a href="#/k/${k}">#${k}</a>`).join(', ')}</p>` : ''}</section>` : ''}
   <div class="two">${pyr.length ? `<section class="card"><h2>용광로 분포</h2><p class="sub">활동 영주 ${fmt(x.pyr.tg_active)}명 · 상위 10명이 전투력의 <b>${esc(x.pyr.top10_share)}%</b> · 보호막 ${esc(x.pyr.shielded_pct)}%</p>${pyr.map(p => `<div class="pyr"><span>${esc(p.label === 'Furnace' ? 'FC 미만' : p.label)}</span><i style="width:${(p.count / top * 100).toFixed(1)}%"></i><b>${p.count.toLocaleString()}</b><small>${(p.count / tot * 100).toFixed(1)}%</small></div>`).join('')}</section>` : ''}
   ${x.week?.length ? `<section class="card"><h2>이번 주 새로 온 영주</h2>${x.week.slice(0, 15).map(w => `<p class="wk"><b>${w.a ? `[${esc(w.a)}] ` : ''}${esc(w.n)}</b><small>${esc(agoKo(w.ago))}</small></p>`).join('')}</section>` : ''}</div>
   ${x.svs ? `<section class="card"><h2>왕국 대 왕국 (SvS) 시즌 ${esc(x.svs.season)}</h2><p class="sub"><b>#${W.kid}</b> vs <a href="#/k/${x.svs.opp}"><b>#${esc(x.svs.opp)}</b></a> · ${esc(x.svs.start || '')} 시작 · <a href="#/vs/${W.kid}/${x.svs.opp}">자세히 비교</a></p><table class="svs"><tr><th></th><th>#${W.kid}</th><th>#${esc(x.svs.opp)}</th></tr>${x.svs.cmp.map(([l, a, b]) => `<tr><td>${esc(tr(l))}</td><td class="${a >= b ? 'win' : ''}">${fmt(a)}</td><td class="${b > a ? 'win' : ''}">${fmt(b)}</td></tr>`).join('')}</table></section>` : ''}

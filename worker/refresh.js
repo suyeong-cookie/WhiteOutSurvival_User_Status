@@ -32,7 +32,7 @@ const slimP = j => ({
 const slimK = j => {
   const kv = j.kvk_matchup || {}, th = (j.throne || {}).kvk || {};
   return {
-    court: (j.court || []).filter(c => c.nick_name).map(c => ({ n: c.nick_name, a: c.alliance_abbr, f: c.fid, r: c.role || c.office_name, i: c.office_icon, tg: c.tg_label })),
+    court: (j.court || []).filter(c => c.nick_name).map(c => ({ n: c.nick_name, a: c.alliance_abbr, f: c.fid, r: c.role || c.office_name, i: c.office_icon, tg: c.tg_label, v: c.avatar_url, k: c.kid })),
     pyr: j.pyramid || null, act: j.active_players, total: j.player_count, absorbed: j.absorbed_kids || [],
     week: (j.week || []).slice(0, 30).map(w => ({ n: w.nick_name, a: w.alliance_abbr, l: w.label, ago: w.ago })),
     svs: kv.us ? { season: kv.season, start: kv.war_start, opp: (kv.opponent || {}).kid, cmp: (kv.compare || []).map(c => [c.label, c.us, c.them, c.kind]) } : null,
