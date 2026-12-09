@@ -37,18 +37,23 @@ const slimK = j => {
     week: (j.week || []).slice(0, 30).map(w => ({ n: w.nick_name, a: w.alliance_abbr, l: w.label, ago: w.ago })),
     svs: kv.us ? { season: kv.season, start: kv.war_start, opp: (kv.opponent || {}).kid, cmp: (kv.compare || []).map(c => [c.label, c.us, c.them, c.kind]) } : null,
     won: th.won, lost: th.lost,
-    hist: (th.cycles || []).map(c => ({ at: c.appointed_at, opp: c.opponent_kid, prep: c.prep, castle: c.castle, res: c.result, s: c.prep_score, os: c.prep_opp_score, n: c.nick_name, a: c.alliance_abbr, r: c.role, days: (c.days || []).map(d => [d.home_score, d.away_score]) })),
+    hist: (th.cycles || []).map(c => ({ at: c.appointed_at, opp: c.opponent_kid, prep: c.prep, castle: c.castle, res: c.result, s: c.prep_score, os: c.prep_opp_score, n: c.nick_name, a: c.alliance_abbr, r: c.role, days: (c.days || []).map(d => [d.home_score, d.away_score, d.status]) })),
     totals: (j.ingame_totals || []).map(t => [t.label, t.total]),
   };
 };
 // 유저 찾기: [왕국, 영주 ID, 닉네임, 연맹 태그, 전투력, 사진, uid, 용광로]
+// 이전 기록: [uid, 닉네임, 연맹, 전투력, 용광로, 사진, 다른 왕국, 본 때]
+const slimT = j => {
+  const row = r => [r.uid, r.nick_name, r.alliance_abbr, r.power, r.stove_lv, r.avatar_url, r.direction === 'out' ? r.kid_to : r.kid_from, r.seen_at];
+  return { season: (j.season || {}).label, live: j.live, totals: j.totals || null, in: (j.in || []).slice(0, 100).map(row), out: (j.out || []).slice(0, 100).map(row) };
+};
 const slimS = j => (j.results || []).filter(r => r.fid && r.kid).map(r => [r.kid, r.fid, r.nick_name, r.alliance_abbr, r.power, r.avatar_url, r.uid, r.stove_lv]);
 async function site(kind, id) {
   const key = kind + id, now = Date.now(), hit = extra.get(key);
   if (hit && now - hit.at < 30 * 60e3) return hit.job;
-  const url = kind === 'p' ? `https://whiteoutstats.com/api/players/${id}` : kind === 's' ? `https://whiteoutstats.com/api/search?q=${encodeURIComponent(id)}&limit=100` : `https://whiteoutstats.com/api/kingdoms/${id}?players=1&alliances=1`;
+  const url = kind === 'p' ? `https://whiteoutstats.com/api/players/${id}` : kind === 't' ? `https://whiteoutstats.com/api/kingdoms/${id}/transfers` : kind === 's' ? `https://whiteoutstats.com/api/search?q=${encodeURIComponent(id)}&limit=100` : `https://whiteoutstats.com/api/kingdoms/${id}?players=1&alliances=1`;
   const job = fetch(url, { headers: { 'User-Agent': 'wos-server-compare/1.0', Accept: 'application/json' } })
-    .then(r => r.ok ? r.json() : null).then(j => j ? { status: 200, text: JSON.stringify(kind === 'p' ? slimP(j) : kind === 's' ? slimS(j) : slimK(j)) } : { status: 404, text: '{"error":"notfound"}' })
+    .then(r => r.ok ? r.json() : null).then(j => j ? { status: 200, text: JSON.stringify(kind === 'p' ? slimP(j) : kind === 's' ? slimS(j) : kind === 't' ? slimT(j) : slimK(j)) } : { status: 404, text: '{"error":"notfound"}' })
     .catch(() => ({ status: 502, text: '{"error":"api"}' }));
   if (extra.size > 500) extra.clear();
   extra.set(key, { at: now, job });
@@ -67,7 +72,7 @@ export default {
     }
     if (req.headers.get('Origin') !== SITE) return reply({ error: 'origin' }, 403);
     if (req.method !== 'GET') return reply({ error: 'method' }, 405);
-    const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pk])\/(\d{1,12})$/);
+    const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pkt])\/(\d{1,12})$/);
     if (x) { const r = await site(x[1], x[2]); return reply(r.text, r.status); }
     if (path === '/x/s') {
       const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 40);
