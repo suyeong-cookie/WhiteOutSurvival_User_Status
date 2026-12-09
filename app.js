@@ -62,12 +62,18 @@ document.addEventListener('error', e => {
   else if (i.tagName === 'image') i.remove();
 }, true);
 
+// 게임 속 한국어 이름 (스킨, 관직, 장비, 영웅)
+let KO = {};
+const tr = s => KO[s] || KO[String(s).replace(/\s+/g, ' ')] || s;
+const agoKo = s => String(s || '').replace(/^(\d+)([smhd]) ago$/, (_, n, u) => n + { s: '초', m: '분', h: '시간', d: '일' }[u] + ' 전');
+
 // ── 데이터 ──────────────────────────────
 const cache = {};
 const get = p => cache[p] ??= fetch('data/' + p, { cache: 'no-cache' }).then(r => { if (r.status === 404) return null; if (!r.ok) throw Error(p + ' ' + r.status); return r.json(); }).catch(e => { delete cache[p]; throw e; });
 
 let kingdomsP;
-const kingdoms = () => kingdomsP ??= get('summary.json').then(s => {
+const kingdoms = () => kingdomsP ??= Promise.all([get('summary.json'), get('ko.json').catch(() => null)]).then(([s, ko]) => {
+  KO = ko || {};
   const list = (s?.rows || []).map(r => Object.fromEntries(s.fields.map((f, i) => [f, r[i]])));
   list.sort((a, b) => (b.power || 0) - (a.power || 0)).forEach((k, i) => { k.rank = i + 1; k.kid = String(k.kid); });
   return { list, by: Object.fromEntries(list.map(k => [k.kid, k])), at: s?.fetched_at };
@@ -206,7 +212,7 @@ function gearTile(slot, name, lv, plus, cls, troop, art) {
 }
 // 영웅 등급: 5 노랑, 4 보라, 3 파랑. 등급이 빠진 데이터는 이름으로 안다
 const HQ = Object.fromEntries([...['Smith', 'Eugene', 'Charlie', 'Cloris'].map(n => [n, 3]), ...['Sergey', 'Jessie', 'Patrick', 'Bahiti', 'Gina', 'Jasser', 'Seo-yoon', 'Ling Xue', 'Lumak Bokan', 'Walis Bokan'].map(n => [n, 4])]);
-const heroCard = h => `<article class="hc q${Math.min(5, Math.max(3, h.quality || HQ[h.name] || 5))}"><div class="hh">${img(h.icon, 'hp', PERSON)}<div><h3>${esc(HERO[h.name] || h.name)}</h3><div class="stars" aria-label="${esc(h.stars)}성">${'★'.repeat(Math.min(5, h.stars || 0))}</div><dl><dt>성급</dt><dd>${esc(h.stars ?? '–')}성</dd><dt>영웅 레벨</dt><dd>${esc(h.level ?? '–')}</dd><dt>전용 장비 레벨</dt><dd>${esc(h.exclusive_gear_level || '–')}</dd><dt>슬롯</dt><dd>${esc(h.position ?? '–')}</dd></dl></div></div><p class="gl">장비</p><div class="gts">${h.exclusive_gear_level ? gearTile('weapon', EXG[h.name] || h.exclusive_gear?.name || '전용 장비', h.exclusive_gear_level, null, 'exg', null, EXG[h.name] && h.name.toLowerCase()) : ''}${(h.gear || []).map(g => { const s = String(g.slot).toLowerCase(); return gearTile(s, `${GEAR[s] || ''} ${g.name || ''}`, g.refine_level, g.enhancement_level ?? 0, g.red ? 'redg' : g.quality >= 5 ? 'gold' : g.quality === 4 ? 'epic' : 'rare', g.troop, GEAR[s] && ARM[g.troop] ? s + g.troop : ''); }).join('')}</div></article>`;
+const heroCard = h => `<article class="hc q${Math.min(5, Math.max(3, h.quality || HQ[h.name] || 5))}"><div class="hh">${img(h.icon, 'hp', PERSON)}<div><h3>${esc(KO[h.name] || HERO[h.name] || h.name)}</h3><div class="stars" aria-label="${esc(h.stars)}성">${'★'.repeat(Math.min(5, h.stars || 0))}</div><dl><dt>성급</dt><dd>${esc(h.stars ?? '–')}성</dd><dt>영웅 레벨</dt><dd>${esc(h.level ?? '–')}</dd><dt>전용 장비 레벨</dt><dd>${esc(h.exclusive_gear_level || '–')}</dd><dt>슬롯</dt><dd>${esc(h.position ?? '–')}</dd></dl></div></div><p class="gl">장비</p><div class="gts">${h.exclusive_gear_level ? gearTile('weapon', EXG[h.name] || h.exclusive_gear?.name || '전용 장비', h.exclusive_gear_level, null, 'exg', null, EXG[h.name] && h.name.toLowerCase()) : ''}${(h.gear || []).map(g => { const s = String(g.slot).toLowerCase(); return gearTile(s, `${GEAR[s] || ''} ${g.name || ''}`, g.refine_level, g.enhancement_level ?? 0, g.red ? 'redg' : g.quality >= 5 ? 'gold' : g.quality === 4 ? 'epic' : 'rare', g.troop, GEAR[s] && ARM[g.troop] ? s + g.troop : ''); }).join('')}</div></article>`;
 const LB = { 'Personal Power': 'personal_power', 'Kill Count': 'kills', 'Furnace Level': 'furnace', 'Migrant Score': 'migrant_score', 'The Labyrinth': 'labyrinth', 'Exploration Stage': 'rebel_conquest', 'Island Prosperity': 'island_prosperity', 'Land of Heroes': 'land_of_heroes', 'Cave of Monsters': 'cave_of_monsters', 'Charm Mine': 'charm_mine', 'Research Center': 'research_center', 'Gear Forge': 'gear_forge', 'Gaia Heart': 'gaia_heart' };
 
 // ── 1. 전체 왕국 ──────────────────────────
@@ -276,6 +282,21 @@ function kHead(W, tab) {
 }
 const wait = W => W.tracked || W.full ? '' : `<section class="card"><p style="margin:0"><b>이 왕국의 순위는 아직 수집 전입니다.</b> 전투력이 높은 왕국부터 차례로 받고 있습니다.</p></section>`;
 let kBoard = 'personal_power';
+// 왕국 개요에 붙이는 공개 정보: 관직, 용광로 분포, SvS 기록, 이번 주 신규
+async function kingdomExtra(W) {
+  if (!REFRESH) return;
+  const box = document.createElement('div'); box.id = 'kx'; $('.acts')?.after(box);
+  const x = W.x2 ??= await fetch(`${REFRESH}/x/k/${W.kid}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!x || !box.isConnected) return;
+  const pyr = x.pyr?.tg || [], top = Math.max(1, ...pyr.map(p => p.count)), tot = pyr.reduce((s, p) => s + p.count, 0) || 1;
+  const res = { won: '승리', lost: '패배', held: '방어' }, side = h => h.res === 'held' ? '방어' : h.castle === 'won' ? '승리' : '패배';
+  box.innerHTML = `${x.court?.length ? `<section class="card"><h2>관직</h2><div class="court">${x.court.map(c => `<div><img src="${esc(sicon(c.i))}" alt="" referrerpolicy="no-referrer"><small>${esc(tr(c.r))}</small><b>${c.a ? `[${esc(c.a)}] ` : ''}${esc(c.n)}</b><small>${esc(c.tg || '')}</small></div>`).join('')}</div>${x.absorbed?.length ? `<p class="sub" style="margin:10px 0 0">병합된 왕국 포함: ${x.absorbed.map(k => `<a href="#/k/${k}">#${k}</a>`).join(', ')}</p>` : ''}</section>` : ''}
+  <div class="two">${pyr.length ? `<section class="card"><h2>용광로 분포</h2><p class="sub">활동 영주 ${fmt(x.pyr.tg_active)}명 · 상위 10명이 전투력의 <b>${esc(x.pyr.top10_share)}%</b> · 보호막 ${esc(x.pyr.shielded_pct)}%</p>${pyr.map(p => `<div class="pyr"><span>${esc(p.label === 'Furnace' ? 'FC 미만' : p.label)}</span><i style="width:${(p.count / top * 100).toFixed(1)}%"></i><b>${p.count.toLocaleString()}</b><small>${(p.count / tot * 100).toFixed(1)}%</small></div>`).join('')}</section>` : ''}
+  ${x.week?.length ? `<section class="card"><h2>이번 주 새로 온 영주</h2>${x.week.slice(0, 15).map(w => `<p class="wk"><b>${w.a ? `[${esc(w.a)}] ` : ''}${esc(w.n)}</b><small>${esc(agoKo(w.ago))}</small></p>`).join('')}</section>` : ''}</div>
+  ${x.svs ? `<section class="card"><h2>왕국 대 왕국 (SvS) 시즌 ${esc(x.svs.season)}</h2><p class="sub"><b>#${W.kid}</b> vs <a href="#/k/${x.svs.opp}"><b>#${esc(x.svs.opp)}</b></a> · ${esc(x.svs.start || '')} 시작 · <a href="#/vs/${W.kid}/${x.svs.opp}">자세히 비교</a></p><table class="svs"><tr><th></th><th>#${W.kid}</th><th>#${esc(x.svs.opp)}</th></tr>${x.svs.cmp.map(([l, a, b]) => `<tr><td>${esc(tr(l))}</td><td class="${a >= b ? 'win' : ''}">${fmt(a)}</td><td class="${b > a ? 'win' : ''}">${fmt(b)}</td></tr>`).join('')}</table></section>` : ''}
+  ${x.hist?.length ? `<section class="card"><h2>SvS 기록 <small class="sub">점령 ${x.won ?? 0} · 잃음 ${x.lost ?? 0}</small></h2><table class="svs hist"><tr><th>날짜</th><th>상대</th><th>준비</th><th>성</th><th>집행관</th></tr>${x.hist.map(h => `<tr><td>${new Date(h.at * 1000).toLocaleDateString('ko-KR')}</td><td>${h.opp ? `<a href="#/k/${h.opp}">#${h.opp}</a>` : '–'}</td><td class="${h.prep === 'won' ? 'win' : h.prep === 'lost' ? 'lose' : ''}">${h.prep === 'won' ? '승리' : h.prep === 'lost' ? '패배' : '–'}${h.s ? `<small>${fmt(h.s)} – ${fmt(h.os)}</small>` : ''}</td><td class="${h.res === 'conquered' ? 'win' : h.res === 'held' ? '' : 'lose'}">${h.res === 'conquered' ? '점령' : h.res === 'held' ? '방어' : '패배'}</td><td>${h.n ? `${h.a ? `[${esc(h.a)}] ` : ''}${esc(h.n)}<small>${esc(tr(h.r || ''))}</small>` : '–'}</td></tr>`).join('')}</table></section>` : ''}`;
+}
+
 async function pageKingdom(kid, tab = '', sub) {
   const W = await world(kid);
   if (!W.s.power) { main.innerHTML = `<section class="hero"><h1>왕국 #${esc(kid)}</h1><p>이 왕국을 찾지 못했습니다.</p></section>`; return; }
@@ -297,6 +318,7 @@ async function pageKingdom(kid, tab = '', sub) {
     const draw = () => $('#bl').innerHTML = (W.boards[kBoard] || []).slice(0, 100).map(([c, v], i) => W.by[c] ? li(W, W.by[c], i + 1, score(kBoard, v)) : '').join('') || none('데이터가 없습니다.');
     $('#bd').onchange = e => { kBoard = e.target.value; draw(); }; draw();
   }
+  kingdomExtra(W);
   if (W.tracked) { const h = await get(`history/${kid}.json`); if ($('#ch')) chart($('#ch'), [{ pts: (h || []).filter(r => isNum(r.power)).map(r => ({ x: Date.parse(r.d), v: r.power })) }]); }
 }
 const allyLi = (W, a, i) => `<a class="li" href="#/k/${W.kid}/a/${a.aid}"><span class="no">${i}</span>${flag(a.flag)}<span class="nm"><b>[${esc(a.abbr)}] ${esc(a.name)}</b><small>${a.count ? `멤버 ${a.count}명` : '&nbsp;'}${a.leader ? `, 맹주 ${esc(a.leader)}` : ''}</small></span><span class="val">${fmt(a.power)}</span></a>`;
@@ -394,6 +416,19 @@ async function refresh(kid, c) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-fresh]'); if (b) refresh(location.hash.split('/')[2], b.dataset.fresh); });
 
+// whiteoutstats 공개 페이지에만 있는 정보: 장착한 스킨, 관직
+const SKT = { 1: '도시', 2: '행군', 3: '명패', 4: '아바타 프레임', 5: '칭호', 6: '행군', 7: '말풍선' };
+const sicon = u => u ? 'https://whiteoutstats.com' + u : '';
+async function playerExtra(m) {
+  if (!REFRESH || !m.u) return;
+  const x = m.x2 ??= await fetch(`${REFRESH}/x/p/${m.u}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!x) return;
+  const sk = (x.skins || []).filter(s => SKT[s.t]), el = $('#xs');
+  if (el && sk.length) el.innerHTML = `<h3 class="gl">장착한 스킨</h3><div class="skins">${sk.map(s => `<div class="sk"><img src="${esc(sicon(s.i))}" alt="" loading="lazy" referrerpolicy="no-referrer"><small>${SKT[s.t]}</small><b>${esc(tr(s.n))}</b>${s.e > 0 ? `<small>${when(s.e * 1000)}까지</small>` : ''}</div>`).join('')}</div>`;
+  const o = x.office, box = $('#xo');
+  if (box && o) { box.hidden = false; box.innerHTML = `<h2>관직과 칭호</h2><div class="office"><img src="${esc(sicon(o.i))}" alt="" referrerpolicy="no-referrer"><div><b>${esc(tr(o.n))}</b><small>${esc(tr(o.r || ''))}${o.at ? ` · 임명 ${ago(new Date(o.at * 1000).toISOString())}` : ''}</small><ul>${o.b.map(([l, v]) => `<li>${esc(tr(l))} <b>${esc(v)}</b></li>`).join('')}</ul></div></div>`; }
+}
+
 async function pagePlayer(kid, c, tab = '') {
   const W = await world(kid), m = W.by[c], my = seq;
   if (!m) { main.innerHTML = `<section class="hero"><a class="back" href="#/k/${esc(kid)}">← 왕국 #${esc(kid)}</a><h1>플레이어를 찾지 못했습니다</h1></section>`; return; }
@@ -417,12 +452,13 @@ async function pagePlayer(kid, c, tab = '') {
   const heroes = w?.heroes || [], cg = w?.chief_gear || {}, troops = w?.troops || [];
   const attr = Object.keys(BOARD).filter(b => !STAGE.includes(b) && b !== 'furnace' && m.ranks[b]);
   const shield = shieldOf(m) ? m.sh : p.shield_endtime * 1000 > Date.now() ? p.shield_endtime : 0;
-  const city = m.sk || isNum(m.f) ? `<section class="card sec"><h2>도시</h2><div class="cityv"><div class="cpic"><img src="${cityPic(m)}" alt="${m.sk ? '도시 스킨' : '기본 도시'}">${shield ? `<svg viewBox="-1.5 -1.45 3 2.5" aria-hidden="true"><radialGradient id="dome" cx=".5" cy=".6" r=".6"><stop stop-color="#5fd0ff" stop-opacity=".12"/><stop offset=".65" stop-color="#4fc3ff" stop-opacity=".38"/><stop offset="1" stop-color="#2aa5ff" stop-opacity=".75"/></radialGradient>${DOME}</svg>` : ''}</div><div class="cname">${fcOf(m.f) ? fc(fcOf(m.f)) : isNum(m.f) ? `<i>${m.f}</i>` : ''}<span>${a ? `[${esc(a.abbr)}]` : ''}${esc(m.n)}</span></div></div>${m.sk ? '' : '<p class="sub" style="margin:10px 0 0">스킨 정보가 없어 용광로 레벨에 맞는 기본 도시를 보여줍니다.</p>'}</section>` : '';
-  main.innerHTML = head + city + `<section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${p.last_active_at ? tile('마지막 접속', ago(new Date(p.last_active_at * 1000).toISOString()), `${when(p.last_active_at * 1000)}<br>${when(w.fetched_at || W.pAt)}에 확인`) : ''}${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(shield * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.map ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
+  const city = m.sk || isNum(m.f) ? `<section class="card sec"><h2>도시</h2><div class="cityv"><div class="cpic"><img src="${cityPic(m)}" alt="${m.sk ? '도시 스킨' : '기본 도시'}">${shield ? `<svg viewBox="-1.5 -1.45 3 2.5" aria-hidden="true"><radialGradient id="dome" cx=".5" cy=".6" r=".6"><stop stop-color="#5fd0ff" stop-opacity=".12"/><stop offset=".65" stop-color="#4fc3ff" stop-opacity=".38"/><stop offset="1" stop-color="#2aa5ff" stop-opacity=".75"/></radialGradient>${DOME}</svg>` : ''}</div><div class="cname">${fcOf(m.f) ? fc(fcOf(m.f)) : isNum(m.f) ? `<i>${m.f}</i>` : ''}<span>${a ? `[${esc(a.abbr)}]` : ''}${esc(m.n)}</span></div></div><div id="xs"></div>${m.sk ? '' : '<p class="sub" style="margin:10px 0 0">스킨 정보가 없어 용광로 레벨에 맞는 기본 도시를 보여줍니다.</p>'}</section>` : '';
+  main.innerHTML = head + city + `<section class="card sec" id="xo" hidden></section><section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${p.last_active_at ? tile('마지막 접속', ago(new Date(p.last_active_at * 1000).toISOString()), `${when(p.last_active_at * 1000)}<br>${when(w.fetched_at || W.pAt)}에 확인`) : ''}${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? when(shield * 1000) + '까지' : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.map ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
   <section class="card sec"><h2>속성</h2><dl class="tiles kv">${!m.ranks.personal_power ? tile('전투력', fmt(m.p)) : ''}${!m.ranks.kills ? tile('처치', fmt(m.k)) : ''}${attr.map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `왕국 ${kid}에서 <b>#${m.ranks[b][0]}</b>`)).join('')}</dl>${attr.length < 4 ? none(`나머지 항목은 왕국 순위 ${W.tracked ? 100 : 50}위 안에 들어야 나옵니다.`) : ''}</section>
   <section class="card sec"><h2>경기장 영웅</h2>${heroes.length ? `<div class="heroes">${heroes.map(heroCard).join('')}</div>` : none('아직 수집 전입니다. 전투력이 높은 플레이어부터 매일 자동으로 받고 있습니다.')}</section>
-  ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="sold">${troops.map(t => `<div class="so ${t.tier >= 11 ? 'red' : t.tier >= 10 ? 'ace' : ''}"><div class="sh"><i></i>${img(t.icon, '', PERSON)}${t.fire_crystal_level ? fc(t.fire_crystal_level) : ''}<em>${ROMAN[t.tier] || esc(t.tier)}</em></div><b>${t.tier === 11 ? '헬리오스 ' : t.tier === 10 ? '에이스 ' : ''}${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">장비 전투력 합계 <b>${fmt(m.ranks.chief_gear[1])}</b>, 왕국 ${m.ranks.chief_gear[0]}위</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">보석 전투력 합계 <b>${fmt(m.ranks.chief_charm[1])}</b>, 왕국 ${m.ranks.chief_charm[0]}위</p>` : '') : `<div class="troops">${(cg.items || []).map(x => `<div title="${esc(x.name)}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
+  ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="sold">${troops.map(t => `<div class="so ${t.tier >= 11 ? 'red' : t.tier >= 10 ? 'ace' : ''}"><div class="sh"><i></i>${img(t.icon, '', PERSON)}${t.fire_crystal_level ? fc(t.fire_crystal_level) : ''}<em>${ROMAN[t.tier] || esc(t.tier)}</em></div><b>${t.tier === 11 ? '헬리오스 ' : t.tier === 10 ? '에이스 ' : ''}${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">장비 전투력 합계 <b>${fmt(m.ranks.chief_gear[1])}</b>, 왕국 ${m.ranks.chief_gear[0]}위</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">보석 전투력 합계 <b>${fmt(m.ranks.chief_charm[1])}</b>, 왕국 ${m.ranks.chief_charm[0]}위</p>` : '') : `<div class="cgs">${(cg.items || []).map(x => `<div class="cg"><div class="gt ${x.quality >= 6 ? 'redg' : x.quality >= 5 ? 'gold' : x.quality === 4 ? 'epic' : 'rare'}">${img(x.icon, '', FLAG)}<b class="gp">${esc(String(x.tier || '').replace(/^\D+/, 'T'))}</b><span>${'★'.repeat(x.star || 0) || '☆'}</span></div><small>${esc(tr(x.slot))}</small><b>${esc(tr(x.name))}</b></div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
   ${['furnace', ...STAGE].some(b => m.ranks[b]) ? `<section class="card sec"><h2>왕국 랭킹</h2><dl class="tiles kv">${['furnace', ...STAGE].filter(b => m.ranks[b]).map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `<b>#${m.ranks[b][0]}</b>`)).join('')}</dl></section>` : ''}`;
+  playerExtra(m);
 }
 
 // ── 6. 비교 ─────────────────────────────
@@ -640,7 +676,12 @@ function kMap(W, head, focus = '') {
     if (ptr.size === 2) { const g = spread(), r = svg.getBoundingClientRect(), [a, b] = [...ptr.values()]; if (gap && g) zoom(gap / g, ((a[0] + b[0]) / 2 - r.left) / r.width, ((a[1] + b[1]) / 2 - r.top) / r.height); gap = g; } else draw();
   };
   svg.onpointerup = svg.onpointercancel = svg.onpointerleave = e => { ptr.delete(e.pointerId); };
-  svg.onclick = e => { const g = e.target.closest('[data-i]'); if (g && !moved) { const o = pts[g.dataset.i]; if (o.m && !near) { go(o.X, o.Y); } else pin(o.X, o.Y); pop(o); } const w = e.target.closest('[data-w]'); if (w && !moved) { const o = objs[w.dataset.w]; pin(mid2(o), mid3(o)); pop(o); } };
+  const exact = e => { // 확대했을 때는 그림의 실제 모양 안을 눌렀는지 본다 (겹치면 앞에 그려진 것)
+    const q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; const p = q.matrixTransform(svg.getScreenCTM().inverse());
+    for (let i = pts.length - 1; i >= 0; i--) { const o = pts[i]; if (!o.m) continue; const [X, Y] = proj(o.X, o.Y), dx = (p.x - X) / 1.1, dy = (p.y - Y + .2) / .85; if (dx * dx + dy * dy <= 1 && svg.querySelector(`[data-i="${i}"]`)?.style.display !== 'none') return svg.querySelector(`[data-i="${i}"]`); }
+    return null;
+  };
+  svg.onclick = e => { const g = near && !e.target.closest('[data-w]') ? exact(e) : e.target.closest('[data-i]'); if (g && !moved) { const o = pts[g.dataset.i]; if (o.m && !near) { go(o.X, o.Y); } else pin(o.X, o.Y); pop(o); } const w = e.target.closest('[data-w]'); if (w && !moved) { const o = objs[w.dataset.w]; pin(mid2(o), mid3(o)); pop(o); } };
   find(); draw(); new ResizeObserver(() => { lastK = 0; draw(); }).observe(svg);
   if (focus[0] === 'p' && W.by[focus.slice(1)]?.x) { const m = W.by[focus.slice(1)]; go(m.x + 1, m.y + 1); if (idx.has(m)) pop(pts[idx.get(m)]); }
   if (focus[0] === 'a') toHive();
@@ -662,4 +703,5 @@ async function route() {
 $('#find').onsubmit = e => { e.preventDefault(); const k = $('#find input').value.replace(/\D/g, ''); if (k) { location.hash = '#/k/' + k; $('#find input').value = ''; } };
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };
 addEventListener('hashchange', route);
+document.querySelector('.logo').addEventListener('click', e => { if (location.hash.replace(/^#\/?/, '') === '') { e.preventDefault(); last = ''; route(); } scrollTo(0, 0); });
 route();

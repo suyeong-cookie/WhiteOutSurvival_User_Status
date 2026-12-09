@@ -879,6 +879,19 @@ def build_search(tracked):
     print(f"  유저 찾기 {len(people)}명")
 
 
+def fetch_names():
+    """게임 속 한국어 이름(스킨, 관직, 장비, 영웅). 사이트의 공개 번역 파일에서 하루 1번 받는다."""
+    path = DATA / "ko.json"
+    if path.exists() and time.time() - path.stat().st_mtime < 20 * 3600:
+        return
+    req = urllib.request.Request("https://whiteoutstats.com/static/i18n-names/ko.js", headers={"User-Agent": "wos-server-compare/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        t = res.read().decode("utf-8")
+    names = json.loads(re.search(r'pack\.names\["ko"\] = (\{.*?\});\s*\n', t, re.S)[1])
+    write_json(path, names)
+    print(f"  한국어 이름 {len(names)}개")
+
+
 def fetch_icons():
     """영웅, 깃발, 장비 그림을 한 번만 받아 사이트에 같이 올린다."""
     urls = {f"/assets/icons/alliance_badge_{i:03d}.png" for i in range(1, 7)}
@@ -973,10 +986,10 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_all_skins, tracked), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_all_skins, tracked), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (fetch_skins, fetch_all_skins, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
+            if stop and fn not in (fetch_skins, fetch_all_skins, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)
