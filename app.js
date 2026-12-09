@@ -308,7 +308,7 @@ const DAY = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const XK = W => W.x2 ??= fetch(`${REFRESH}/x/k/${W.kid}`).then(r => r.ok ? r.json() : null).catch(() => null);
 const pct = (a, b) => (a || 0) + (b || 0) ? Math.round((a || 0) / ((a || 0) + (b || 0)) * 1000) / 10 : 50;
 const vbar = (label, a, b, f = fmt) => `<div class="vr"><b class="${a >= b ? 'up' : ''}">${f(a)}</b><div><span>${esc(label)}</span><i><em style="width:${pct(a, b)}%"></em></i></div><b class="${b > a ? 'up' : ''}">${f(b)}</b></div>`;
-const pill = (t, c) => `<span class="pl ${c}">${t}</span>`;
+const pill = (t, c) => `<span class="rz ${c}">${t}</span>`;
 const FCL = l => /^FC(\d+)$/.test(l) ? fc(+l.slice(2)) : '<span class="fc0">FC 전</span>';
 async function svsExtra(W, box) {
   if (!REFRESH) { box.innerHTML = ''; return; }
@@ -482,7 +482,7 @@ async function playerExtra(m) {
   if (!REFRESH || !m.u) return;
   const x = m.x2 ??= await fetch(`${REFRESH}/x/p/${m.u}`).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!x) return;
-  const sk = (x.skins || []).filter(s => SKT[s.t]), el = $('#xs');
+  const sk = (x.skins || []).filter(s => SKT[s.t] && s.i && s.n && s.n !== 'N/A'), el = $('#xs');
   if (el && sk.length) el.innerHTML = `<h3 class="gl">장착한 스킨</h3><div class="skins">${sk.map(s => `<div class="sk"><img src="${esc(sicon(s.i))}" alt="" loading="lazy" referrerpolicy="no-referrer"><small>${SKT[s.t]}</small><b>${esc(tr(s.n))}</b>${s.e > 0 ? `<small>${when(s.e * 1000)}까지</small>` : ''}</div>`).join('')}</div>`;
   const city = sk.find(s => s.t === 1), pic = $('.cpic img');
   if (city && pic && !m.sk) pic.src = sicon(city.i); // 지도에 없던 사람도 실제 도시 스킨으로
