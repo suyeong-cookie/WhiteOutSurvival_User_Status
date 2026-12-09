@@ -312,18 +312,18 @@ const pill = (t, c) => `<span class="rz ${c}">${t}</span>`;
 const FCL = l => /^FC(\d+)$/.test(l) ? fc(+l.slice(2)) : '<span class="fc0">FC 전</span>';
 async function svsExtra(W, box) {
   if (!REFRESH) { box.innerHTML = ''; return; }
-  box.innerHTML = none('SvS 정보를 불러오는 중…');
+  box.className = 'svsx'; box.innerHTML = none('SvS 정보를 불러오는 중…');
   const x = await XK(W);
   if (!box.isConnected) return;
   if (!x) { box.innerHTML = none('SvS 정보를 불러오지 못했습니다. 잠시 뒤에 다시 열어 주세요.'); return; }
   const v = x.svs, last = (x.hist || []).find(h => h.days?.length), P = x.pyr, pyr = P?.tg || [], top = Math.max(1, ...pyr.map(p => p.count)), tot = pyr.reduce((s, p) => s + p.count, 0) || 1;
   const mine = last ? last.days.reduce((s, d) => s + (d[0] || 0), 0) : 0, theirs = last ? last.days.reduce((s, d) => s + (d[1] || 0), 0) : 0, H = x.hist || [];
   const kd = (k, me) => `<a class="kb ${me ? 'me' : 'op'}" href="#/k/${esc(k)}">${CASTLE}<b>#${esc(k)}</b><small>왕국 ${esc(k)}</small></a>`;
-  box.innerHTML = `${v ? `<section class="vsh"><div class="vst"><span>왕국 대 왕국</span><b>SvS 시즌 ${esc(v.season)}</b><small>${esc(v.start || '')} 시작</small></div><div class="vsm">${kd(W.kid, 1)}<em>VS</em>${kd(v.opp)}</div>
+  box.innerHTML = `${v ? `<section class="vsh"><div class="vst"><span>최강 왕국 · 왕국 대 왕국</span><b>SvS 시즌 ${esc(v.season)}</b><small>${esc(v.start || '')} 시작</small></div><div class="vsm">${kd(W.kid, 1)}<em>VS</em>${kd(v.opp)}</div>
     <div class="vbs">${v.cmp.map(([l, a, b]) => vbar(tr(l), a, b)).join('')}</div><a class="vlink" href="#/vs/${W.kid}/${esc(v.opp)}">두 왕국 자세히 비교 →</a></section>` : ''}
   ${last ? `<section class="card"><h2>준비일 점수 <small class="sub">${new Date(last.at * 1000).toLocaleDateString('ko-KR')}${last.opp ? ` · 상대 #${esc(last.opp)}` : ''}</small></h2>
     <div class="ptot"><div class="${mine >= theirs ? 'w' : ''}"><small>#${W.kid}</small><b>${mine.toLocaleString()}</b></div><em>${mine >= theirs ? '승리' : '패배'}</em><div class="${theirs > mine ? 'w' : ''}"><small>#${esc(last.opp ?? '')}</small><b>${theirs.toLocaleString()}</b></div></div>
-    <div class="vbs">${last.days.map((d, i) => `<div class="dayr"><span class="dn">${i + 1}일차</span>${vbar(d[2] === 'done' ? '종료됨' : d[2] ? '진행 중' : '', d[0] || 0, d[1] || 0, n => n.toLocaleString())}</div>`).join('')}</div></section>` : ''}
+    <div class="vbs">${last.days.map((d, i) => `<div class="dayr"><span class="dn ${d[2] === 'done' ? 'on' : ''}" title="${i + 1}일차">${DAY[i] || i + 1}</span>${vbar(d[2] === 'done' ? '종료됨' : d[2] ? '진행 중' : '', d[0] || 0, d[1] || 0, n => n.toLocaleString())}</div>`).join('')}</div></section>` : ''}
   ${H.length ? `<section class="card"><h2>왕성 전투 기록</h2><div class="stt"><div class="g"><small>점령한 성</small><b>${x.won ?? 0}</b></div><div class="r"><small>잃은 성</small><b>${x.lost ?? 0}</b></div><div class="b"><small>준비전 승</small><b>${H.filter(h => h.prep === 'won').length}</b></div><div class="n"><small>준비전 패</small><b>${H.filter(h => h.prep === 'lost').length}</b></div></div>
     <div class="hl">${H.map(h => { const [rt, rc] = RES[h.res] || ['패배', 'lose']; return `<div class="hr ${rc}"><div class="hd"><b>${new Date(h.at * 1000).toLocaleDateString('ko-KR', { year: '2-digit', month: 'numeric', day: 'numeric' })}</b>${h.opp ? `<a href="#/k/${h.opp}">vs #${h.opp}</a>` : '<span>–</span>'}</div><div class="hx"><small>준비</small>${h.prep === 'won' ? pill('승리', 'win') : h.prep === 'lost' ? pill('패배', 'lose') : pill('–', '')}${h.s ? `<small class="sc">${fmt(h.s)} : ${fmt(h.os)}</small>` : ''}</div><div class="hx"><small>성</small>${pill(rt, rc || 'held')}</div><div class="hk">${h.n ? `<b>${h.a ? `<em>[${esc(h.a)}]</em>` : ''}${esc(h.n)}</b><small>${esc(tr(h.r || ''))}</small>` : '<small>기록 없음</small>'}</div></div>`; }).join('')}</div></section>` : ''}
   ${P ? `<section class="card"><h2>활동 영주 <b class="big">${fmt(P.tg_active ?? P.located)}</b>명 <small class="sub">현재 지도에 있는 영주</small></h2><div class="stt"><div class="b"><small>상위 1명 전투력 비중</small><b>${P.top1_share ?? '–'}%</b></div><div class="b"><small>상위 10명</small><b>${P.top10_share ?? '–'}%</b></div><div class="b"><small>상위 20명</small><b>${P.top20_share ?? '–'}%</b></div><div class="n"><small>보호막 켠 영주</small><b>${P.shielded_pct ?? '–'}%</b></div></div>
