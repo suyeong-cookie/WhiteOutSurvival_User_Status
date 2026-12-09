@@ -801,7 +801,7 @@ addEventListener('hashchange', route);
 // 머리글과 꼬리말도 고른 언어로. 언어 이름은 번역되지 않게 \u 로 적는다
 const LANGS = { en: 'English', ko: '\uD55C\uAD6D\uC5B4', es: 'Español', pt: 'Português', fr: 'Français', de: 'Deutsch', ru: 'Русский', tr: 'Türkçe', 'zh-CN': '简体中文', 'zh-TW': '繁體中文', ja: '日本語' };
 document.documentElement.lang = LANG; document.title = '화이트아웃 왕국 현황';
-$('.logo').innerHTML = `<img src="${LANG === 'ko' ? 'wordmark.png' : 'wordmark-en.svg'}" alt="화이트아웃 서바이벌" width="115" height="44"><span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
+$('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
 [...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교'][i]; });
 $('#find input').placeholder = '왕국 번호'; $('#find input').setAttribute('aria-label', '왕국 번호로 이동');
