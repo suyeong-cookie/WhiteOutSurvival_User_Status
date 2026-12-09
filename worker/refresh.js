@@ -32,7 +32,7 @@ const slimP = j => ({
 const slimK = j => {
   const kv = j.kvk_matchup || {}, th = (j.throne || {}).kvk || {};
   return {
-    court: (j.court || []).map(c => ({ n: c.nick_name, a: c.alliance_abbr, f: c.fid, r: c.role || c.office_name, i: c.office_icon, tg: c.tg_label })),
+    court: (j.court || []).filter(c => c.nick_name).map(c => ({ n: c.nick_name, a: c.alliance_abbr, f: c.fid, r: c.role || c.office_name, i: c.office_icon, tg: c.tg_label })),
     pyr: j.pyramid || null, act: j.active_players, total: j.player_count, absorbed: j.absorbed_kids || [],
     week: (j.week || []).slice(0, 30).map(w => ({ n: w.nick_name, a: w.alliance_abbr, l: w.label, ago: w.ago })),
     svs: kv.us ? { season: kv.season, start: kv.war_start, opp: (kv.opponent || {}).kid, cmp: (kv.compare || []).map(c => [c.label, c.us, c.them, c.kind]) } : null,
@@ -56,6 +56,13 @@ async function site(kind, id) {
 
 export default {
   async fetch(req, env) {
+    // 게임 그림: 그 사이트가 다른 사이트에서 바로 띄우는 것을 막아서 여기서 받아 준다 (7일 보관)
+    const pic = new URL(req.url).pathname.match(/^\/i\/([\w-]{1,80}\.png)$/);
+    if (pic) {
+      const r = await fetch(`https://whiteoutstats.com/assets/icons/${pic[1]}`, { headers: { 'User-Agent': 'wos-server-compare/1.0' }, cf: { cacheTtl: 604800, cacheEverything: true } });
+      if (!r.ok || !(r.headers.get('Content-Type') || '').startsWith('image/')) return new Response('', { status: 404 });
+      return new Response(r.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'Access-Control-Allow-Origin': '*' } });
+    }
     if (req.headers.get('Origin') !== SITE) return reply({ error: 'origin' }, 403);
     if (req.method !== 'GET') return reply({ error: 'method' }, 405);
     const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pk])\/(\d{1,12})$/);

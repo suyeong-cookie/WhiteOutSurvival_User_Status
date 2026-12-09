@@ -64,7 +64,8 @@ document.addEventListener('error', e => {
 
 // 게임 속 한국어 이름 (스킨, 관직, 장비, 영웅)
 let KO = {};
-const tr = s => KO[s] || KO[String(s).replace(/\s+/g, ' ')] || s;
+const KO2 = { 'Chief Minister': '수석 장관', 'Active Players': '활동 영주', 'Migrant Score': '이민 점수', 'Cross-State': '크로스 왕국', Title: '칭호', Office: '관직' };
+const tr = s => KO[s] || KO2[s] || KO[String(s).replace(/\s+/g, ' ')] || s;
 const agoKo = s => String(s || '').replace(/^(\d+)([smhd]) ago$/, (_, n, u) => n + { s: '초', m: '분', h: '시간', d: '일' }[u] + ' 전');
 
 // ── 데이터 ──────────────────────────────
@@ -418,7 +419,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-fres
 
 // whiteoutstats 공개 페이지에만 있는 정보: 장착한 스킨, 관직
 const SKT = { 1: '도시', 2: '행군', 3: '명패', 4: '아바타 프레임', 5: '칭호', 6: '행군', 7: '말풍선' };
-const sicon = u => u ? 'https://whiteoutstats.com' + u : '';
+const sicon = u => u ? `${REFRESH}/i/${u.split('/').pop()}` : '';
 async function playerExtra(m) {
   if (!REFRESH || !m.u) return;
   const x = m.x2 ??= await fetch(`${REFRESH}/x/p/${m.u}`).then(r => r.ok ? r.json() : null).catch(() => null);
