@@ -6,7 +6,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const G = ['whale', 'payer', 'light', 'unknown'];
 const SKINS = { whale: [6000220, 6000470, 6000500], payer: [6000570, 6000590, 6000310], light: [6000200, 6000390, 6000120, 6000420], unknown: [6000010, 6000017, 6000030] };
 
-let ready;
+let ready, topic = '';  // topic: 지금 보고 있는 주제
 const load = lang => ready ??= Promise.all([get('report.json'), get(`text.${lang}.json`), new Promise((ok, no) => {
   const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: HERE + 'page.css', onload: ok, onerror: no }); document.head.append(l);
 })]).catch(e => { ready = null; throw e; });
@@ -26,7 +26,7 @@ function facts(R, T) {
   const stay = by(R['14_leave_when'], 'day'), stop = by(R['15_leave_level'], 'lo'), ck = (t, m) => R['00_gone_check'].find(r => r.tracked === t && r.onmap === m), ph = by(R['18_photo_all'], 'plain'), lg = by(R['19_leave_language'], 'lang');
   const tr = R['21_transfer'], add = k => tr.reduce((a, r) => a + r[k], 0), gp = (f, t) => R['22_alliance_gap'].find(r => r.only_full === f && r.age_band === 4 && r.third === t).people_mid;
   const pt = v => Math.abs(v * 100).toFixed(0), am = R['16_alliance_mid'], al = R['16_alliance_low'], of = R['17_officer_leave'], pp = R['18_photo_pair'], mi = R['20_moved_leave'];
-  const one = v => v.toFixed(1);
+  const one = v => v.toFixed(1), sum = (k, col) => R[k].reduce((a, r) => a + r[col], 0);
   return {
     date: R.at.slice(0, 10), servers: num(o.servers), people: T.million(o.people), full_servers: num(o.full_servers), full_people: num(o.full_people),
     whales: num(o.whales), whale_servers: num(o.whale_servers), hypos: T.items.length,
@@ -49,7 +49,10 @@ function facts(R, T) {
     l_es: pct(lg.es.gone), l_en: pct(lg.en.gone), l_ru: pct(lg.ru.gone), l_ko: pct(lg.ko.gone), l_kn: num(lg.ko.people), mv_m: pct(mi.moved), mv_n: pct(mi.native), mv_lo: pt(mi.hi), mv_hi: pt(mi.lo),
     tr_n: num(add('moved')), tr_top: num(tr[0].moved + tr[1].moved), tr_q1: pct(tr[0].share), tr_q4: pct(tr[3].share, 1), tr_new: num(add('to_newer')), tr_pw: pct(add('moved_power') / add('power')),
     g_lo: num(gp(0, 1)), g_hi: num(gp(0, 3)), gf_lo: num(gp(1, 1)), gf_hi: num(gp(1, 3)), gf_n: num(R['22_alliance_gap'].reduce((a, r) => a + r.only_full * r.servers, 0)),
-    ck_off: pct(ck(1, 0).idle7), ck_on: pct(ck(1, 1).idle7), ck_oth: pct(ck(0, 0).idle7), ck_on_n: num(ck(0, 0).people), ro_s: num(R['00_roster'][0].servers), ro_p: num(R['00_roster'][0].people),
+    ck_off: pct(ck(1, 0).idle7), ck_on: pct(ck(1, 1).idle7), ck_oth: pct(ck(0, 0).idle7), ck_on_n: num(ck(0, 0).people),
+    e_n: num(sum('01_skin_level', 'people')), sh_n: num(sum('08_shield_place', 'people')), cr_n: num(sum('09_crowded', 'servers')), cc_n: num(sum('10_concentration', 'servers')), mv_sn: num(sum('11_moved', 'servers')),
+    mg_n: num(mg.payer.people + mg.light.people), la_n: num(sum('13_language', 'people')), lg_n: num(sum('19_leave_language', 'people')), a_n: num(am.pairs + al.pairs), r_n: num(of.pairs), mv_p: num(mi.pairs), tr_act: num(add('people')),
+    gap_n: num(R['22_alliance_gap'].reduce((a, r) => a + (r.only_full ? 0 : r.servers), 0)), ro_s: num(R['00_roster'][0].servers), ro_p: num(R['00_roster'][0].people),
   };
 }
 
@@ -119,7 +122,7 @@ function charts(R, T) {
       [[c.stayH, c.stay, c.kingdom(3730), c.kingdom(3713), c.people], ...R['14_leave_when'].map(r => [c.day(r.day), pct(r.stay, 1), pct(r.stay_3730, 1), pct(r.stay_3713, 1), n(r.people)])]],
     15: [bars(R['15_leave_level'].map(r => ({ l: c.fur[r.lo], bars: [{ v: r.stop_rate, s: 'o1', t: pct(r.stop_rate, r.stop_rate < .01 ? 1 : 0), x: n(r.reached) }] }))),
       [[c.furH, c.left, c.kingdom(3730), c.kingdom(3713), c.reached, c.stopped], ...R['15_leave_level'].map(r => [c.fur[r.lo], pct(r.stop_rate, 1), pct(r.rate_3730, 1), pct(r.rate_3713, 1), n(r.reached), n(r.stopped)])]],
-    16: [bars([[c.low, al.low, al.top, al.pairs], [c.mid, am.mid, am.top, am.pairs]].map(([l, x, y, m]) => ({ l, bars: [{ n: l, v: x, s: 'o2', t: pct(x), x: n(m) }, { n: c.top, v: y, s: 'o0', t: pct(y) }] })), { keys: [['o2', `${c.low}, ${c.mid}`], ['o0', c.top]] }),
+    16: [bars([[c.low, al.low, al.top, al.pairs], [c.mid, am.mid, am.top, am.pairs]].map(([l, x, y, m]) => ({ l, bars: [{ v: x, s: 'o2', t: pct(x), x: n(m) }, { n: c.top, v: y, s: 'o0', t: pct(y) }] })), { keys: [['o2', `${c.low}, ${c.mid}`], ['o0', c.top]] }),
       [[c.group, c.left, c.top, c.pairs], [c.low, pct(al.low, 1), pct(al.top, 1), n(al.pairs)], [c.mid, pct(am.mid, 1), pct(am.top, 1), n(am.pairs)]]],
     17: [bars([{ l: c.officerR4, bars: [{ v: of.officer, s: 'o2', t: pct(of.officer), x: n(of.pairs) }] }, { l: c.memberR3, bars: [{ v: of.member, s: 'o0', t: pct(of.member) }] }], { max: .2 }),
       [[c.group, c.left, c.pairs], [c.officerR4, pct(of.officer, 1), n(of.pairs)], [c.memberR3, pct(of.member, 1), n(of.pairs)]]],
@@ -152,15 +155,21 @@ export async function render(main, lang, alive) {
   const F = facts(R, T), t = s => esc(s).replace(/\{(\w+)\}/g, (m, k) => k in F ? `<b>${esc(F[k])}</b>` : m).replace(/%(<\/b>)?(?=[가-힣])/g, '%$1\u2060'), C = charts(R, T), L = T.label;
   const badge = v => `<span class="an-v v-${v}">${{ yes: '✓', no: '✕', part: '△', hold: '?' }[v]} ${esc(T.verdict[v])}</span>`;
   const skin = id => `<img src="data/img/skin_icon_${id}.png" alt="" loading="lazy">`;
+  const row = (k, v) => `<dt>${esc(L[k])}</dt><dd>${t(v)}</dd>`, link = i => `<a href="#/analysis/${i}">${esc(L.hypo)} ${i}</a>`;
+  // 주제마다 맨 위에 분석 방법을 짧게 설명한다. 과금 유저는 네 묶음, 나머지는 세 단계로 보여 준다
+  const intro = p => `<section class="card an-how"><h2>${esc(p.head)}</h2>${p.steps ? `<ol class="an-st3">${p.steps.map(([h, x]) => `<li><h3>${esc(h)}</h3><p>${t(x)}</p></li>`).join('')}</ol>` : `<div class="an-gr">${G.map(g => `<div class="an-gc"><div class="an-sk">${SKINS[g].map(skin).join('')}</div><h3><i class="s-${g}"></i>${esc(T.groups[g].name)}</h3><p>${esc(T.groups[g].desc)}</p><b>${pct(by(R['03_power_share'], 'grp')[g].people_share, 1)}</b></div>`).join('')}</div>`}${p.note ? `<p class="sub">${t(p.note)}</p>` : ''}</section>`;
+  // 카드에는 결론, 이유, 방법, 근거, 인사이트만 보이고 자세한 설명과 표, SQL 은 접어 둔다
+  const card = i => { const h = T.items[i - 1]; return `<article class="card an-h" id="h${i}"><header><span class="an-no">${esc(L.hypo)} ${i}</span>${badge(h.verdict)}<h3>${esc(h.title)}</h3></header><p class="an-key">${t(h.key)}</p>
+    <div class="an-2"><figure><figcaption>${esc(h.chart)}</figcaption>${C[i][0]}</figure><dl class="an-dl">${['why', 'how', 'base', 'insight'].map(k => `<div class="an-${k}">${row(k, h[k])}</div>`).join('')}</dl></div>
+    <div class="an-more"><details><summary>${esc(L.more)}</summary><p>${t(h.result)}</p><p>${t(h.caution)}</p></details><details><summary>${esc(L.table)}</summary>${table(C[i][1])}</details><details data-sql="${h.sql.join(',')}"><summary>${esc(L.sql)}</summary></details></div></article>`; };
   main.innerHTML = `<section class="hero"><h1>${esc(T.title)}</h1><p>${t(T.lead)}</p><dl class="stats">${T.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(put(v, F))}</dd></div>`).join('')}</dl></section>
-  <section class="card"><h2>${esc(L.summary)}</h2><ol class="an-sum">${T.summary.map(s => `<li>${t(s)}</li>`).join('')}</ol></section>
-  <section class="card"><h2>${esc(L.groups)}</h2><p class="sub">${t(T.groupNote)}</p><div class="an-gr">${G.map(g => `<div class="an-gc"><div class="an-sk">${SKINS[g].map(skin).join('')}</div><h3><i class="s-${g}"></i>${esc(T.groups[g].name)}</h3><p>${esc(T.groups[g].desc)}</p><b>${pct(by(R['03_power_share'], 'grp')[g].people_share, 1)}</b></div>`).join('')}</div></section>
-  <section class="card"><h2>${esc(L.index)}</h2><div class="an-ix">${T.items.map((h, i) => `<a href="#/analysis/${i + 1}"><span class="no">${i + 1}</span><span>${esc(h.title)}</span>${badge(h.verdict)}</a>`).join('')}</div></section>
-  ${T.sections.map(s => `<h2 class="an-sec">${esc(s.name)}</h2>${s.items.map(i => { const h = T.items[i - 1]; return `<article class="card an-h" id="h${i}"><header><span class="an-no">${esc(L.hypo)} ${i}</span>${badge(h.verdict)}<h3>${esc(h.title)}</h3></header>
-    <div class="an-2"><figure><figcaption>${esc(h.chart)}</figcaption>${C[i][0]}</figure><div class="an-tx"><h4>${esc(L.result)}</h4><p>${t(h.result)}</p><div class="an-in"><h4>${esc(L.insight)}</h4><p>${t(h.insight)}</p></div><h4>${esc(L.caution)}</h4><p class="an-ca">${t(h.caution)}</p></div></div>
-    <details><summary>${esc(L.table)}</summary>${table(C[i][1])}</details><details data-sql="${h.sql.join(',')}"><summary>${esc(L.sql)}</summary></details></article>`; }).join('')}`).join('')}
-  <h2 class="an-sec">${esc(L.ideas)}</h2><p class="sub an-sb">${esc(T.ideasNote)}</p><div class="an-id">${T.ideas.map((d, i) => `<section class="card"><span class="an-no">${esc(L.idea)} ${i + 1}</span><h3>${esc(d.title)}</h3><dl><dt>${esc(L.why)}</dt><dd>${t(d.why)} ${d.from.map(n => `<a href="#/analysis/${n}">${esc(L.hypo)} ${n}</a>`).join(', ')}</dd><dt>${esc(L.what)}</dt><dd>${t(d.what)}</dd><dt>${esc(L.check)}</dt><dd>${t(d.check)}</dd></dl></section>`).join('')}</div>
-  <section class="card an-me"><h2>${esc(L.method)}</h2><ul>${T.method.map(s => `<li>${t(s)}</li>`).join('')}</ul><h2>${esc(L.next)}</h2><ul>${T.next.map(s => `<li>${t(s)}</li>`).join('')}</ul></section><div class="an-tip" hidden></div>`;
+  <section class="card"><h2>${esc(L.top)}</h2><div class="an-top">${T.top.map(([v, x, i]) => `<a href="#/analysis/${i}"><b>${esc(put(v, F))}</b><span>${esc(x)}</span></a>`).join('')}</div>
+    <details class="an-all"><summary>${esc(put(L.index, F))}</summary><div class="an-ix">${T.items.map((h, i) => `<a href="#/analysis/${i + 1}"><span class="no">${i + 1}</span><span>${esc(h.title)}</span>${badge(h.verdict)}</a>`).join('')}</div></details></section>
+  <div class="an-tabs" role="tablist" aria-label="${esc(L.topics)}">${T.topics.map(p => `<button role="tab" id="t-${p.id}" aria-controls="p-${p.id}" data-go="${p.id}">${esc(p.name)} <small>${p.items.length}</small></button>`).join('')}</div>
+  ${T.topics.map((p, i) => { const next = T.topics[i + 1]; return `<div class="an-p" role="tabpanel" id="p-${p.id}" aria-labelledby="t-${p.id}">${intro(p)}${p.items.map(card).join('')}${next ? `<button class="btn an-nx" data-go="${next.id}" data-up>${esc(L.next)}: ${esc(next.name)} →</button>` : ''}</div>`; }).join('')}
+  <h2 class="an-sec">${esc(L.ideas)}</h2><p class="sub an-sb">${esc(T.ideasNote)}</p><div class="an-id">${T.ideas.map((d, i) => `<section class="card"><span class="an-no">${esc(L.idea)} ${i + 1}</span><h3>${esc(d.title)}</h3><p>${t(d.what)}</p><details><summary>${esc(L.ideaMore)}</summary><dl><dt>${esc(L.reason)}</dt><dd>${t(d.why)} ${d.from.map(link).join(', ')}</dd><dt>${esc(L.check)}</dt><dd>${t(d.check)}</dd></dl></details></section>`).join('')}</div>
+  <section class="card an-me"><details><summary>${esc(L.method)}</summary><ul>${T.method.map(x => `<li>${t(x)}</li>`).join('')}</ul></details><details><summary>${esc(L.todo)}</summary><ul>${T.next.map(x => `<li>${t(x)}</li>`).join('')}</ul></details></section><div class="an-tip" hidden></div>`;
+  openTopic(topic && T.topics.some(p => p.id === topic) ? topic : T.topics[0].id);
 
   // SQL 은 펼칠 때 파일을 읽어 보여 준다
   main.querySelectorAll('[data-sql]').forEach(d => d.ontoggle = async () => {
@@ -175,8 +184,21 @@ export async function render(main, lang, alive) {
   };
   main.onpointermove = main.onpointerdown = show; main.onpointerleave = () => { tip.hidden = true; };
   // 이미 보고 있는 가설을 다시 눌러도 그 자리로 간다
-  main.onclick = e => { const a = e.target.closest('a[href^="#/analysis/"]'); if (a && a.getAttribute('href') === location.hash) jump(a.hash.split('/')[2]); };
+  main.onclick = e => { const g = e.target.closest('[data-go]'); if (g) { openTopic(g.dataset.go); if ('up' in g.dataset) document.querySelector('.an-tabs').scrollIntoView({ block: 'start' }); return; }
+    const a = e.target.closest('a[href^="#/analysis/"]'); if (a && a.getAttribute('href') === location.hash) jump(a.hash.split('/')[2]); };
 }
 addEventListener('scroll', () => { const t = document.querySelector('.an-tip'); if (t) t.hidden = true; }, { passive: true });
 
-export const jump = n => document.getElementById('h' + n)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+/** 고른 주제만 보여 준다 */
+function openTopic(id) {
+  topic = id;
+  document.querySelectorAll('.an-p').forEach(p => { p.hidden = p.id !== 'p-' + id; });
+  document.querySelectorAll('.an-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.go === id));
+}
+
+/** 가설 n 이 있는 주제를 열고 그 자리로 간다 */
+export function jump(n) {
+  const h = document.getElementById('h' + n); if (!h) return;
+  openTopic(h.closest('.an-p').id.slice(2));
+  h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
