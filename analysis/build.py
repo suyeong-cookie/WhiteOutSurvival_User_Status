@@ -28,6 +28,8 @@ WHALE = {6000220: 1, 6000460: 2, 6000470: 3, 6000480: 4, 6000490: 5, 6000500: 6}
 LIGHT = {6000200, 6000390, 6000120, 6000420}  # 버섯, 눈사람, 배, 화산
 UNKNOWN = set(range(6000010, 6000019)) | {6000020, 6000030}  # 기본 도시, 어두운 성 2종
 
+PAIRED = ("05_fights", "06_officers", "16_alliance_mid", "16_alliance_low", "17_officer_leave", "18_photo_pair", "20_moved_leave")
+
 
 def group(skin):
     return "whale" if skin in WHALE else "light" if skin in LIGHT else "unknown" if skin in UNKNOWN else "payer"
@@ -38,6 +40,15 @@ def load(path, default=None):
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return default
+
+
+def stamp(text):
+    return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+
+
+def plain(url):
+    """직접 올린 사진이 아니라 게임이 주는 사진인가."""
+    return int(not url or url.startswith("/assets/"))
 
 
 class Median:
@@ -79,13 +90,30 @@ def fill(db):
     CREATE TABLE top50(kid INTEGER, fid INTEGER, pos INTEGER, power REAL, home INTEGER);
     CREATE TABLE member(kid INTEGER, fid INTEGER, kills REAL, role TEXT, PRIMARY KEY(kid, fid));
     CREATE TABLE detail(kid INTEGER, fid INTEGER, lang TEXT, gears INTEGER, red INTEGER, exclusive REAL, PRIMARY KEY(kid, fid));
+    CREATE TABLE alliance(kid INTEGER, pos INTEGER, power REAL, members INTEGER);
+    -- 연맹 명단을 10개 넘게 받은 왕국의 연맹원. gone = 명단에는 있는데 지도에서 도시가 사라짐, apos = 연맹의 왕국 안 순위
+    CREATE TABLE roster(kid INTEGER, fid INTEGER, power REAL, role TEXT, apos INTEGER, plain INTEGER, home INTEGER, gone INTEGER);
+    -- 상세 정보를 받은 유저. idle = 마지막 접속 뒤 지난 날, lived = 왕국이 열린 날부터 마지막 접속까지(추적 왕국만),
+    -- grew = 최근 며칠 사이 전투력이 달라졌는지(추적 왕국만)
+    CREATE TABLE visit(kid INTEGER, fid INTEGER, tracked INTEGER, power REAL, furnace INTEGER, lang TEXT, home INTEGER,
+                       idle REAL, lived REAL, onmap INTEGER, grew INTEGER, PRIMARY KEY(kid, fid));
+    CREATE TABLE transfer(kid INTEGER, fid INTEGER, to_kid INTEGER, day TEXT);  -- 추적 왕국에서 다른 왕국으로 옮긴 유저
     """)
     s = load(DATA / "summary.json")
     info = {str(r[s["fields"].index("kid")]): dict(zip(s["fields"], r)) for r in s["rows"]}
-    boards, seen = {}, []
+    boards, seen, lists, where = {}, [], {}, defaultdict(set)  # where: 유저의 도시가 있는 왕국
     for f in (DATA / "k").glob("*.json"):
         k = load(f)
         seen.append(k["fetched_at"])
+        flags = k.get("flags") or {}
+        size = {a: (flags.get(str(a)) or [0, None])[1] if len(flags.get(str(a)) or []) > 1 else None for a in [r[0] for r in k["al"]]}
+        rank = {r[0]: i for i, r in enumerate(sorted(k["al"], key=lambda r: -(r[3] or 0)), 1)}
+        db.executemany("INSERT INTO alliance VALUES(?,?,?,?)", [(int(f.stem), rank[r[0]], r[3], size[r[0]]) for r in k["al"]])
+        if k.get("full"):  # 명단을 거의 다 받은 연맹만 쓴다
+            got = Counter(m[7] for m in k["m"])
+            whole = {a for a, n in got.items() if size.get(a) and n >= size[a] * .9}
+            if len(whole) >= 10:
+                lists[int(f.stem)] = [(m[0], m[3], m[6], rank[m[7]], plain(m[8])) for m in k["m"] if m[0] and m[7] in whole]
         pp = k["b"].get("personal_power") or []
         if f.stem in info and len(pp) >= 30:
             boards[f.stem] = ([int(c) for c in k["p"]], pp[:50])
@@ -99,25 +127,48 @@ def fill(db):
         j, kid = load(f), int(f.stem)
         seen.append(j["at"])
         rows = [(r[0], r[8]) for r in j.get("rows") or []] or [(r[0], r[3]) for r in j.get("c") or []]
+        for c, _ in rows:
+            where[c].add(kid)
         planets = [(kid, c, WHALE[sk]) for c, sk in rows if sk in WHALE]
         db.executemany("INSERT INTO planet VALUES(?,?,?)", planets)
         i = info.get(f.stem, {})
         db.execute("INSERT INTO server VALUES(?,?,?,?,?)", (kid, i.get("age_days"), i.get("power"), len(rows), len(planets)))
         full = sorted((r for r in j.get("rows") or [] if r[3]), key=lambda r: -r[3])
-        at = datetime.fromisoformat(j["at"].replace("Z", "+00:00")).timestamp()
+        at = stamp(j["at"])
         db.executemany("INSERT OR IGNORE INTO city VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                        [(kid, r[0], r[3], r[8], group(r[8]), r[5], math.hypot(r[6] - 600, r[7] - 600),
                          int(bool(r[9]) and float(r[9]) > at), pos, len(full), home(r[0])) for pos, r in enumerate(full, 1)])
+    mapped = {r[0] for r in db.execute("SELECT DISTINCT kid FROM city")}
+    for kid, rows in lists.items():
+        if kid in mapped:  # 다른 왕국 지도에 있는 유저는 떠난 것이 아니라 옮긴 것이라 뺀다
+            db.executemany("INSERT INTO roster VALUES(?,?,?,?,?,?,?,?)",
+                           [(kid, c, p, r, a, ph, home(c), int(c not in where)) for c, p, r, a, ph in rows if kid in where.get(c, {kid})])
+    opened, grew = {}, {}
+    for t in TRACKED:
+        opened[t] = stamp(load(DATA / "states" / f"{t}.json")["state"]["opened_on"] + "T00:00:00Z")
+        for u, v in load(DATA / "phist" / f"{t}.json")["p"].items():
+            v = [x for x in v if x]
+            if len(v) > 1:
+                grew[int(u)] = int(v[0] != v[-1])
+        db.executemany("INSERT INTO transfer VALUES(?,?,?,?)", [(int(t), e["c"], int(e["to"]), e["d"])
+                                                               for e in load(DATA / "events" / f"{t}.json") if e["t"] == "out"])
+    went = set(db.execute("SELECT kid, fid FROM transfer"))
     for f in (DATA / "d").glob("*/*.json"):
-        if f.parent.name in TRACKED:
+        d, t = load(f), f.parent.name
+        p, last = d.get("player") or {}, (d.get("player") or {}).get("last_active_at")
+        kid, c = int(t), p.get("chief_id")
+        if last and kid in mapped and ((kid, c) in went or str(p.get("kid")) == t and kid in where.get(c, {kid})):
+            db.execute("INSERT OR REPLACE INTO visit VALUES(?,?,?,?,?,?,?,?,?,?,?)", (
+                kid, c, int(t in TRACKED), p.get("power"), p.get("furnace_level"), p.get("language"), home(c), (stamp(d["fetched_at"]) - last) / 86400,
+                (last - opened[t]) / 86400 if t in opened else None, int(kid in where.get(c, ())), grew.get(p.get("uid")) if t in TRACKED else None))
+        if t in TRACKED:
             continue
-        d = load(f)
-        p, heroes = d.get("player") or {}, d.get("heroes") or []
+        heroes = d.get("heroes") or []
         gear = [g for h in heroes for g in h.get("gear") or []]
         db.execute("INSERT OR REPLACE INTO detail VALUES(?,?,?,?,?,?)", (
             p.get("kid"), p.get("chief_id"), p.get("language"), len(gear), sum(bool(g.get("red")) for g in gear),
             statistics.mean(h.get("exclusive_gear_level") or 0 for h in heroes) if heroes else None))
-    db.executescript("CREATE INDEX c1 ON city(kid, grp, pos); ANALYZE;")
+    db.executescript("CREATE INDEX c1 ON city(kid, grp, pos); CREATE INDEX r1 ON roster(kid, power); ANALYZE;")
     return max(seen)
 
 
@@ -154,14 +205,15 @@ def main():
         cols = [c[0] for c in cur.description]
         out[f.stem] = [{c: round(v, 4) if isinstance(v, float) else v for c, v in zip(cols, r)} for r in cur]
         print(f"{f.stem}: {len(out[f.stem])}행")
-    for key in ("05_fights", "06_officers"):  # 짝지은 비교는 요약과 신뢰구간만 남긴다
-        pairs = [(r["kid"], r["whale"], r["payer"]) for r in out[key]]
-        mid = statistics.median if key == "05_fights" else statistics.mean
-        a, b = mid(p[1] for p in pairs), mid(p[2] for p in pairs)
-        stat = (lambda v: mid(x[0] for x in v) / mid(x[1] for x in v)) if key == "05_fights" else (lambda v: mid(x[0] for x in v) - mid(x[1] for x in v))
+    for key in PAIRED:  # 짝지은 비교는 요약과 신뢰구간만 남긴다. 세 번째 칸이 대상, 네 번째 칸이 비교한 유저다
+        a, b = list(out[key][0])[2:4]
+        pairs = [(r["kid"], r[a], r[b]) for r in out[key]]
+        ratio = key == "05_fights"
+        mid = statistics.median if ratio else statistics.fmean
+        stat = (lambda v: mid([x[0] for x in v]) / mid([x[1] for x in v])) if ratio else (lambda v: mid([x[0] for x in v]) - mid([x[1] for x in v]))
         lo, hi = interval(pairs, stat)
-        out[key] = {"pairs": len(pairs), "whale": round(a, 4), "payer": round(b, 4), "value": round(stat([p[1:] for p in pairs]), 4),
-                    "lo": round(lo, 4), "hi": round(hi, 4),
+        out[key] = {"pairs": len(pairs), a: round(mid([p[1] for p in pairs]), 4), b: round(mid([p[2] for p in pairs]), 4),
+                    "value": round(stat([p[1:] for p in pairs]), 4), "lo": round(lo, 4), "hi": round(hi, 4),
                     "win": sum(p[1] > p[2] for p in pairs), "lose": sum(p[1] < p[2] for p in pairs)}
     chance = scatter(db)
     for r in out["07_cluster"]:
