@@ -1,6 +1,6 @@
 {
   "title": "Data Analysis",
-  "lead": "What public data from {servers} kingdoms and {people} players says about paying players and how kingdoms change.",
+  "lead": "What public data from {servers} kingdoms and {people} players says about paying players, churn and how kingdoms change.",
   "stats": [["Kingdoms", "{servers}"], ["Players", "{people}"], ["Hypotheses tested", "{hypos}"], ["Data as of", "{date}"]],
   "million": "{m}M",
   "years": "{y} years",
@@ -13,7 +13,9 @@
   "summary": [
     "Players estimated to spend little or nothing hold {l_power} of kingdom power. Whales hold {w_power}.",
     "Whales fight {f_x}x as much as payers of similar rank, {o_w} of them are alliance officers, and they gather in a small share of kingdoms.",
-    "Each kingdom has about {light_per} free or light spenders in its top 10%. They are good candidates for a first-purchase offer."
+    "Each kingdom has about {light_per} free or light spenders in its top 10%. They are good candidates for a first-purchase offer.",
+    "More than half of the alliance members who started when their kingdom opened left within two months, many of them at furnace levels 10–19.",
+    "In the two kingdoms tracked daily, {tr_n} players moved to another kingdom within a day. Most were strong players, and they took {tr_pw} of active power with them."
   ],
   "groupNote": "Payment records are not public, so spending was estimated from city skins and gear. Shares are based on {full_people} players in the {full_servers} kingdoms where every player's power is known.",
   "groups": {
@@ -35,15 +37,26 @@
     "conc": { "1": "Least concentrated 25%", "4": "Most concentrated 25%" }, "top5": "top 5 share",
     "moved": "Share from other kingdoms", "serversH": "Kingdoms", "yearTick": "{y}y", "months": "{a}–{b} months", "monthsUp": "{a}+ months",
     "count": { "older_only": "From older kingdoms only", "both_ways": "From older or newer" },
-    "langH": "Language", "lang": { "arab": "Arabic", "en": "English", "ko": "Korean", "fr": "French", "tr": "Turkish", "zh_tw": "Chinese (Trad.)", "de": "German", "ja": "Japanese", "pl": "Polish" },
-    "shield": "Shield use", "dist": "Distance to map center (tiles)"
+    "langH": "Language", "lang": { "arab": "Arabic", "en": "English", "ko": "Korean", "fr": "French", "tr": "Turkish", "zh_tw": "Chinese (Trad.)", "de": "German", "ja": "Japanese", "pl": "Polish", "es": "Spanish", "ru": "Russian", "id": "Indonesian", "pt": "Portuguese", "th": "Thai" },
+    "shield": "Shield use", "dist": "Distance to map center (tiles)",
+    "stayH": "Time since opening", "day": "After {d} days", "stay": "Still playing", "kingdom": "Kingdom {k}",
+    "furH": "Furnace range", "fur": { "1": "Below level 10", "10": "Levels 10–14", "15": "Levels 15–19", "20": "Levels 20–24", "25": "Levels 25–29", "30": "Level 30 to FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 or higher" }, "reached": "Players who reached it", "stopped": "Left within it",
+    "left": "Share who left",
+    "low": "Alliances 10th or lower", "mid": "Alliances 4th–9th", "top": "Top 3 alliances", "pairs": "Players compared",
+    "matched": "Matched by power", "all": "All players", "officerR4": "Officers (R4)", "memberR3": "Members (R3)",
+    "plain": "Picture from the game", "custom": "Uploaded photo", "movedIn": "Moved in", "native": "Original players",
+    "quartH": "Power position among active players", "quart": ["", "Top 25%", "Top 25–50%", "Top 50–75%", "Bottom 25%"],
+    "movedN": "Moved", "movedShare": "Share who moved", "newer": "To a newer kingdom",
+    "gapLow": "Least dominated third", "gapHigh": "Most dominated third", "gapAll": "{a}, all", "gapFull": "{a}, 90+ members", "gapH": "Kingdom age and scope"
   },
   "sections": [
     { "name": "Telling payers apart", "items": [1, 2] },
     { "name": "Strong players and spending", "items": [3, 4] },
     { "name": "What whales do", "items": [5, 6, 7, 8] },
     { "name": "How kingdoms change", "items": [9, 10, 11, 12] },
-    { "name": "Comparing languages", "items": [13] }
+    { "name": "Comparing languages", "items": [13] },
+    { "name": "Why players leave", "items": [14, 15, 16, 17, 18, 19] },
+    { "name": "Moving kingdoms and alliance rivalry", "items": [20, 21, 22] }
   ],
   "items": [
     {
@@ -113,7 +126,7 @@
       "title": "Kingdoms dominated by a few players have fewer people", "verdict": "no", "sql": ["10_concentration"],
       "chart": "Median kingdom population by power concentration",
       "result": "Concentration is the top 5 players' share of the top 50's power. In {q_more} of six age bands, the most concentrated kingdoms had more people, not fewer.",
-      "insight": "A few dominant players do not seem to drive people away directly. Other causes, such as gaps between alliances or event timing, are worth checking first when a kingdom shrinks.",
+      "insight": "A few dominant players do not seem to drive people away directly. Other causes are worth checking first when a kingdom shrinks. Hypothesis 22 looks at gaps between alliances.",
       "caution": "This measures concentration within the top 50 only, not the gap between them and everyone else."
     },
     {
@@ -136,6 +149,69 @@
       "result": "Arabic players have the highest whale share at {ar_w}. Japanese players have few whales ({ja_w}) but the most payers ({ja_p}). Korean players are {ko_w} whales and {ko_p} payers.",
       "insight": "Offers could be tested by language: mid-priced packs first for Japanese players, high-priced packs first for Arabic players.",
       "caution": "Only the top 50 of strong kingdoms were compared. The Arabic group is small, with {ar_n} players."
+    },
+    {
+      "title": "Most players who leave do so early", "verdict": "yes", "sql": ["14_leave_when", "00_gone_check"],
+      "chart": "Share of alliance members still playing, by days since the kingdom opened",
+      "result": "The last login was checked for {v_n} alliance members who started around the time their kingdom opened. {s7} were still playing after 7 days, {s30} after 30 days and {s60} after 60 days. The decline then slowed, with {s360} left after 360 days.",
+      "insight": "Of the players who left, {s_early} were gone within two months. Work on new players should focus on growth and fitting into an alliance during that time, and track both 30-day and 60-day retention.",
+      "caution": "Only alliance members are counted, so including players who left before joining one would lower these numbers. The result covers the two kingdoms tracked daily. Both rank low in power and may lose more players than others. Last login times may be off by up to about two weeks."
+    },
+    {
+      "title": "Players get stuck at certain furnace levels", "verdict": "yes", "sql": ["15_leave_level"],
+      "chart": "Share of players who reached a furnace range and left within it",
+      "result": "Of the players who reached furnace level 10, {q10} left before passing level 14. The share was {q15} at levels 15–19 and {q20} at levels 20–24. It fell to {q30} once players reached level 30.",
+      "insight": "Players whose level has not moved for days at levels 10–19 deserve attention first. It is worth checking how much build time and materials grow in this range, and testing help for those who are stuck.",
+      "caution": "Low-level players are also players who started recently. Knowing whether difficulty drove them away requires the time spent at each level. This covers the same two kingdoms as hypothesis 14."
+    },
+    {
+      "title": "Players in weak alliances leave more often", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
+      "chart": "Share who left, matched by power",
+      "result": "Players were matched with others of similar power in the same kingdom. {a_low} of those in alliances ranked 10th or lower had left, against {a_lt} of their matches in the top 3. Alliances ranked 4–9 also lost more: {a_mid} against {a_mt}.",
+      "insight": "At the same power, players in active alliances were more likely to stay. Recommending an active alliance to players whose alliance has emptied out is worth testing as a way to keep them.",
+      "caution": "If top alliances remove inactive members, the gap looks larger than it is. Dedicated players may also move up to stronger alliances, so the verdict is 'partly supported'."
+    },
+    {
+      "title": "Alliance officers are less likely to leave", "verdict": "no", "sql": ["17_officer_leave"],
+      "chart": "Share who left, matched by power",
+      "result": "{r_o} of officers (R4) had left, against {r_m} of regular members (R3) of similar power in the same kingdom. Officers left slightly more often, not less (95% CI of the gap: {r_lo}–{r_hi} percentage points).",
+      "insight": "About one in ten officers has already left but still holds the role. A prompt that asks the leader to pass inactive officer seats to active members is worth testing.",
+      "caution": "If many alliances remove inactive members but keep officers, the officer rate looks higher than it is. Leaders were left out because almost none of them had left."
+    },
+    {
+      "title": "Players with their own profile photo leave less", "verdict": "part", "sql": ["18_photo_all", "18_photo_pair"],
+      "chart": "Share who left, by type of photo",
+      "result": "Across all players, {ph_p} of those using a picture supplied by the game had left, against {ph_c} of those who uploaded their own. Among players of similar power the gap shrinks to {pp_p} and {pp_c}.",
+      "insight": "Much of the gap seems to come from dedicated players also being the ones who upload photos. A photo event alone is unlikely to keep players, but a photo can hint at how interested a new player is.",
+      "caution": "It is not known when each photo was uploaded. The 95% CI of the gap that remains after matching power is {pp_lo}–{pp_hi} percentage points."
+    },
+    {
+      "title": "Churn differs by language", "verdict": "yes", "sql": ["19_leave_language"],
+      "chart": "Share who left by language (no login for more than 7 days)",
+      "result": "Among alliance members who started around the time their kingdom opened, {l_es} of Spanish and {l_en} of English players had left. Russian players had the lowest rate at {l_ru}, and it was the lowest in each of the two kingdoms. Korean players were at {l_ko}.",
+      "insight": "How well players who share a language find each other may play a part. Recommending same-language alliances first to new Spanish and English players would test this.",
+      "caution": "Countries and ads that bring players in may differ by language. The Korean group has only {l_kn} players, so its rate can swing widely."
+    },
+    {
+      "title": "Players who moved in from other kingdoms stay longer", "verdict": "yes", "sql": ["20_moved_leave"],
+      "chart": "Share who left, matched by power",
+      "result": "{mv_m} of players who moved in had left, against {mv_n} of original players of similar power in the same kingdom. The 95% CI of the gap is {mv_lo}–{mv_hi} percentage points.",
+      "insight": "Players who move seem committed to the game. Rewards for moving to a kingdom short on people could help raise its active population.",
+      "caution": "Dedicated players are probably the ones who move, so this does not show that transfers reduce churn. Home kingdoms are estimated from chief IDs."
+    },
+    {
+      "title": "Players who leave a kingdom are the ones falling behind", "verdict": "no", "sql": ["21_transfer"],
+      "chart": "Share who moved to another kingdom within a day",
+      "result": "In the two tracked kingdoms, {tr_n} players moved to another kingdom within a day, and {tr_top} of them were in the top half of active players by power. {tr_q1} of the top quarter moved, against {tr_q4} of the bottom quarter. {tr_new} went to a kingdom that opened more recently.",
+      "insight": "These two kingdoms show two kinds of departure. Early on, low-level players quit the game. Now, about a year in, strong players are moving to newer kingdoms. {tr_pw} of active power left within a day, so players who remain may need help regrouping their alliances during transfer periods.",
+      "caution": "This is one day of records from two kingdoms. The moves may be concentrated in a transfer window, so several months of records are needed to confirm the pattern."
+    },
+    {
+      "title": "Kingdoms dominated by one alliance have fewer people", "verdict": "hold", "sql": ["22_alliance_gap"],
+      "chart": "Median kingdom population by dominance of the top alliance",
+      "result": "Dominance is the top alliance's power divided by the second's. Among all kingdoms aged 2–2.5 years, the median is {g_lo} players where dominance is weak and {g_hi} where it is strong. When only kingdoms whose top two alliances both have 90 or more members are compared, the gap nearly disappears: {gf_lo} and {gf_hi}.",
+      "insight": "A kingdom with few people may not have enough players to fill a second alliance, which makes the first one look dominant. Before acting on alliance gaps, it should be checked which came first, the loss of people or the dominance.",
+      "caution": "The second comparison uses only {gf_n} strong kingdoms where both member counts are known. Their alliance gaps are also small, so no conclusion was drawn."
     }
   ],
   "ideasNote": "These proposals come from public data. Their real effect has to be tested with in-game payment and login records.",
@@ -163,11 +239,25 @@
       "why": "Japanese players include many payers ({ja_p}) and few whales ({ja_w}). Arabic players are {ar_w} whales.",
       "what": "Lead with mid-priced packs for Japanese players and high-priced packs for Arabic players.",
       "check": "Run A/B tests within each language and compare purchase rate and revenue per user."
+    },
+    {
+      "title": "Help for players stuck at furnace levels 10–19", "from": [14, 15],
+      "why": "{q10} of players who reached level 10 left before passing level 14, and {q15} of those who reached level 15 left before passing level 19.",
+      "what": "Give building materials and speedups to players in this range whose furnace level has not moved for more than three days.",
+      "check": "Split the group at random and compare login rate after 14 days and the share reaching level 20. Make sure the free items do not reduce purchases."
+    },
+    {
+      "title": "Recommend active alliances to players left behind", "from": [16, 19],
+      "why": "At similar power, {a_low} of players in alliances ranked 10th or lower had left, against {a_lt} in the top 3.",
+      "what": "When more than half of an alliance has not logged in for 7 days, recommend active alliances that share the language to those who remain.",
+      "check": "Show the recommendation to a random half of the group and compare login rate after 30 days. Both halves start out alike, so the difference shows the effect of the recommendation."
     }
   ],
   "method": [
     "Data: collected automatically by this site from the whiteoutstats.com API and map data, as of {date}.",
     "Scope: whale counts use all {servers} kingdoms. Power comparisons use the {full_servers} kingdoms where every player's power is known. Gear and language use up to the top 50 players of kingdoms with detailed profiles.",
+    "Who counts as having left: players on an alliance roster whose city has disappeared from the map. In the tracked kingdoms, {ck_off} of them had not logged in for more than 7 days, against {ck_on} of players still on the map. Among top players elsewhere, the share was {ck_oth} of {ck_on_n} who had disappeared.",
+    "Churn scope: hypotheses 16, 17, 18 and 20 use {ro_p} members in the {ro_s} kingdoms with rosters for 10 or more alliances. Hypotheses 14, 15, 19 and 21 use last login times and transfer records from the two kingdoms tracked daily.",
     "Comparison: players were compared within the same kingdom, at similar ranks or in kingdoms of similar age, so that power differences do not hide the result.",
     "Confidence intervals: kingdoms were resampled 1,000 times, since players in the same kingdom tend to be alike.",
     "Limits: spending is estimated from skins, and a single snapshot cannot separate cause from effect.",

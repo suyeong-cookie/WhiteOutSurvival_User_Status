@@ -23,6 +23,9 @@ function facts(R, T) {
   const f = R['05_fights'], h = R['06_officers'], cl = by(R['07_cluster'], 'whales'), cr = (b, w) => R['09_crowded'].find(r => r.age_band === b && r.whales === w).people_mid;
   const cc = (b, q) => R['10_concentration'].find(r => r.age_band === b && r.quart === q).people_mid, mv = R['11_moved'], peak = mv.reduce((a, b) => b.moved > a.moved ? b : a);
   const mg = by(R['12_moved_by_group'], 'grp'), la = by(R['13_language'], 'lang'), sp = by(R['08_shield_place'], 'grp');
+  const stay = by(R['14_leave_when'], 'day'), stop = by(R['15_leave_level'], 'lo'), ck = (t, m) => R['00_gone_check'].find(r => r.tracked === t && r.onmap === m), ph = by(R['18_photo_all'], 'plain'), lg = by(R['19_leave_language'], 'lang');
+  const tr = R['21_transfer'], add = k => tr.reduce((a, r) => a + r[k], 0), gp = (f, t) => R['22_alliance_gap'].find(r => r.only_full === f && r.age_band === 4 && r.third === t).people_mid;
+  const pt = v => Math.abs(v * 100).toFixed(0), am = R['16_alliance_mid'], al = R['16_alliance_low'], of = R['17_officer_leave'], pp = R['18_photo_pair'], mi = R['20_moved_leave'];
   const one = v => v.toFixed(1);
   return {
     date: R.at.slice(0, 10), servers: num(o.servers), people: T.million(o.people), full_servers: num(o.full_servers), full_people: num(o.full_people),
@@ -39,6 +42,14 @@ function facts(R, T) {
     mp1: pct(mg.payer.older_only), ml1: pct(mg.light.older_only), mp2: pct(mg.payer.both_ways), ml2: pct(mg.light.both_ways),
     ar_w: pct(la.arab.whale), ar_n: num(la.arab.people), ja_w: pct(la.ja.whale), ja_p: pct(la.ja.payer), ko_w: pct(la.ko.whale), ko_p: pct(la.ko.payer),
     sh_w: pct(sp.whale.shield, 1), sh_p: pct(sp.payer.shield, 1), sh_l: pct(sp.light.shield, 1), d_w: num(sp.whale.dist), d_p: num(sp.payer.dist),
+    v_n: num(stay[7].people), s7: pct(stay[7].stay), s30: pct(stay[30].stay), s60: pct(stay[60].stay), s360: pct(stay[360].stay), s_early: pct((1 - stay[60].stay) / stay[60].gone),
+    q10: pct(stop[10].stop_rate), q15: pct(stop[15].stop_rate), q20: pct(stop[20].stop_rate), q30: pct(stop[30].stop_rate),
+    a_mid: pct(am.mid), a_mt: pct(am.top), a_low: pct(al.low), a_lt: pct(al.top), r_o: pct(of.officer), r_m: pct(of.member), r_lo: pt(of.lo), r_hi: pt(of.hi),
+    ph_p: pct(ph[1].gone), ph_c: pct(ph[0].gone), pp_p: pct(pp.plain), pp_c: pct(pp.custom), pp_lo: pt(pp.lo), pp_hi: pt(pp.hi),
+    l_es: pct(lg.es.gone), l_en: pct(lg.en.gone), l_ru: pct(lg.ru.gone), l_ko: pct(lg.ko.gone), l_kn: num(lg.ko.people), mv_m: pct(mi.moved), mv_n: pct(mi.native), mv_lo: pt(mi.hi), mv_hi: pt(mi.lo),
+    tr_n: num(add('moved')), tr_top: num(tr[0].moved + tr[1].moved), tr_q1: pct(tr[0].share), tr_q4: pct(tr[3].share, 1), tr_new: num(add('to_newer')), tr_pw: pct(add('moved_power') / add('power')),
+    g_lo: num(gp(0, 1)), g_hi: num(gp(0, 3)), gf_lo: num(gp(1, 1)), gf_hi: num(gp(1, 3)), gf_n: num(R['22_alliance_gap'].reduce((a, r) => a + r.only_full * r.servers, 0)),
+    ck_off: pct(ck(1, 0).idle7), ck_on: pct(ck(1, 1).idle7), ck_oth: pct(ck(0, 0).idle7), ck_on_n: num(ck(0, 0).people), ro_s: num(R['00_roster'][0].servers), ro_p: num(R['00_roster'][0].people),
   };
 }
 
@@ -57,7 +68,7 @@ function bars(rows, { max, keys } = {}) {
 /** 전체를 100%로 나눈 막대. rows = [{ l, x, v: { whale, payer, light, unknown } }] */
 function stack(rows, T) {
   return legend(G.map(g => [g, T.groups[g].name])) + `<div class="an-bars">${rows.map(r => `<div class="an-r"><span class="an-l">${esc(r.l)}</span><div class="an-st">${G.map(g => {
-    const v = r.v[g]; return v < .0005 ? '' : mark('s-' + g + (v >= .09 ? ' an-w' : ''), `flex:${v}`, [r.l, T.groups[g].name, pct(v, v < .1 ? 1 : 0) + (r.x ? ` (${r.x})` : '')].join(' · '), v >= .09 ? pct(v) : '');
+    const v = r.v[g]; return v < .0005 ? '' : mark('s-' + g + (v >= .1 ? ' an-w' : ''), `flex:${v}`, [r.l, T.groups[g].name, pct(v, v < .1 ? 1 : 0) + (r.x ? ` (${r.x})` : '')].join(' · '), v >= .1 ? pct(v) : '');
   }).join('')}</div></div>`).join('')}</div>`;
 }
 
@@ -80,6 +91,9 @@ function charts(R, T) {
   const pos = R['04_power_position'].map(r => ({ l: c.pos[r.upto], v: r, x: n(r.people) })), lang = R['13_language'].map(r => ({ l: c.lang[r.lang], v: r, x: n(r.people) }));
   const crowd = (b, w) => R['09_crowded'].find(r => r.age_band === b && r.whales === w), conc = (b, q) => R['10_concentration'].find(r => r.age_band === b && r.quart === q), B6 = [1, 2, 3, 4, 5, 6];
   const mg = by(R['12_moved_by_group'], 'grp'), sp = by(R['08_shield_place'], 'grp');
+  // 이탈 비교는 진한 막대가 대상, 옅은 막대가 비교한 유저다
+  const al = R['16_alliance_low'], am = R['16_alliance_mid'], of = R['17_officer_leave'], pp = R['18_photo_pair'], ph = by(R['18_photo_all'], 'plain'), mi = R['20_moved_leave'];
+  const gap = (f, b, t) => R['22_alliance_gap'].find(r => r.only_full === f && r.age_band === b && r.third === t), gapRows = [4, 5, 6].flatMap(b => [0, 1].map(f => [f, b, (f ? c.gapFull : c.gapAll)(c.age[b])]));
   return {
     1: [bars(R['01_skin_level'].map(r => ({ l: c.skin[r.skin], bars: [{ v: r.exclusive, s: skinS[r.skin], t: r.exclusive.toFixed(1), x: n(r.people) }] })), { max: 10, keys: G.map(g => [g, gn(g)]) }),
       [[c.skinH, c.level, c.red, c.people], ...R['01_skin_level'].map(r => [c.skin[r.skin], r.exclusive.toFixed(1), pct(r.red_share), n(r.people)])]],
@@ -101,6 +115,24 @@ function charts(R, T) {
     12: [bars(['older_only', 'both_ways'].map(k => ({ l: c.count[k], bars: ['payer', 'light'].map(g => ({ n: gn(g), v: mg[g][k], s: g, t: pct(mg[g][k]), x: n(mg[g].people) })) })), { keys: [['payer', gn('payer')], ['light', gn('light')]] }),
       [[c.group, c.count.older_only, c.count.both_ways, c.people], ...G.map(g => [gn(g), pct(mg[g].older_only, 1), pct(mg[g].both_ways, 1), n(mg[g].people)])]],
     13: [stack(lang, T), gTable(lang, c.langH)],
+    14: [bars(R['14_leave_when'].map(r => ({ l: c.day(r.day), bars: [{ v: r.stay, s: 'o1', t: pct(r.stay) }] })), { max: 1 }),
+      [[c.stayH, c.stay, c.kingdom(3730), c.kingdom(3713), c.people], ...R['14_leave_when'].map(r => [c.day(r.day), pct(r.stay, 1), pct(r.stay_3730, 1), pct(r.stay_3713, 1), n(r.people)])]],
+    15: [bars(R['15_leave_level'].map(r => ({ l: c.fur[r.lo], bars: [{ v: r.stop_rate, s: 'o1', t: pct(r.stop_rate, r.stop_rate < .01 ? 1 : 0), x: n(r.reached) }] }))),
+      [[c.furH, c.left, c.kingdom(3730), c.kingdom(3713), c.reached, c.stopped], ...R['15_leave_level'].map(r => [c.fur[r.lo], pct(r.stop_rate, 1), pct(r.rate_3730, 1), pct(r.rate_3713, 1), n(r.reached), n(r.stopped)])]],
+    16: [bars([[c.low, al.low, al.top, al.pairs], [c.mid, am.mid, am.top, am.pairs]].map(([l, x, y, m]) => ({ l, bars: [{ n: l, v: x, s: 'o2', t: pct(x), x: n(m) }, { n: c.top, v: y, s: 'o0', t: pct(y) }] })), { keys: [['o2', `${c.low}, ${c.mid}`], ['o0', c.top]] }),
+      [[c.group, c.left, c.top, c.pairs], [c.low, pct(al.low, 1), pct(al.top, 1), n(al.pairs)], [c.mid, pct(am.mid, 1), pct(am.top, 1), n(am.pairs)]]],
+    17: [bars([{ l: c.officerR4, bars: [{ v: of.officer, s: 'o2', t: pct(of.officer), x: n(of.pairs) }] }, { l: c.memberR3, bars: [{ v: of.member, s: 'o0', t: pct(of.member) }] }], { max: .2 }),
+      [[c.group, c.left, c.pairs], [c.officerR4, pct(of.officer, 1), n(of.pairs)], [c.memberR3, pct(of.member, 1), n(of.pairs)]]],
+    18: [bars([[c.all, ph[1].gone, ph[0].gone, ph[1].people], [c.matched, pp.plain, pp.custom, pp.pairs]].map(([l, x, y, m]) => ({ l, bars: [{ n: c.plain, v: x, s: 'o2', t: pct(x), x: n(m) }, { n: c.custom, v: y, s: 'o0', t: pct(y) }] })), { keys: [['o2', c.plain], ['o0', c.custom]] }),
+      [[c.group, c.plain, c.custom], [c.all, `${pct(ph[1].gone, 1)} (${n(ph[1].people)})`, `${pct(ph[0].gone, 1)} (${n(ph[0].people)})`], [c.matched, `${pct(pp.plain, 1)} (${n(pp.pairs)})`, pct(pp.custom, 1)]]],
+    19: [bars(R['19_leave_language'].map(r => ({ l: c.lang[r.lang], bars: [{ v: r.gone, s: 'o1', t: pct(r.gone), x: n(r.people) }] })), { max: 1 }),
+      [[c.langH, c.left, c.kingdom(3730), c.kingdom(3713), c.people], ...R['19_leave_language'].map(r => [c.lang[r.lang], pct(r.gone, 1), pct(r.gone_3730, 1), pct(r.gone_3713, 1), n(r.people)])]],
+    20: [bars([{ l: c.movedIn, bars: [{ v: mi.moved, s: 'o2', t: pct(mi.moved), x: n(mi.pairs) }] }, { l: c.native, bars: [{ v: mi.native, s: 'o0', t: pct(mi.native) }] }]),
+      [[c.group, c.left, c.pairs], [c.movedIn, pct(mi.moved, 1), n(mi.pairs)], [c.native, pct(mi.native, 1), n(mi.pairs)]]],
+    21: [bars(R['21_transfer'].map(r => ({ l: c.quart[r.quart], bars: [{ v: r.share, s: 'o1', t: pct(r.share, r.share < .01 ? 1 : 0), x: `${num(r.moved)}/${num(r.people)}` }] }))),
+      [[c.quartH, c.movedShare, c.movedN, c.newer, c.people], ...R['21_transfer'].map(r => [c.quart[r.quart], pct(r.share, 1), n(r.moved), n(r.to_newer), n(r.people)])]],
+    22: [bars(gapRows.map(([f, b, l]) => ({ l, bars: [[1, 'o0', c.gapLow], [3, 'o2', c.gapHigh]].map(([t, s, m]) => ({ n: m, v: gap(f, b, t).people_mid, s, t: num(gap(f, b, t).people_mid), x: c.servers(gap(f, b, t).servers) })) })), { keys: [['o0', c.gapLow], ['o2', c.gapHigh]] }),
+      [[c.gapH, c.gapLow, c.gapHigh], ...[...[1, 2, 3].map(b => [0, b, c.gapAll(c.age[b])]), ...gapRows].map(([f, b, l]) => [l, ...[1, 3].map(t => `${num(gap(f, b, t).people_mid)} (${c.servers(gap(f, b, t).servers)})`)])]],
     8: [bars(G.map(g => ({ l: gn(g), bars: [{ v: sp[g].shield, s: g, t: pct(sp[g].shield, 1), x: n(sp[g].people) }] })), { max: .1 }),
       [[c.group, c.shield, c.dist, c.people], ...G.map(g => [gn(g), pct(sp[g].shield, 1), num(sp[g].dist), n(sp[g].people)])]],
   };
@@ -115,6 +147,7 @@ export async function render(main, lang, alive) {
   const c = raw.chart, put = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => k in o ? o[k] : m), rom = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
   const T = { ...raw, n: n => put(raw.n, { n }), million: v => put(raw.million, { man: Math.round(v / 1e4), m: (v / 1e6).toFixed(2) }), years: y => put(raw.years, { y: Math.round(y) }),
     chart: { ...c, tier: t => put(t < 6 ? c.tier : c.tierOnly, { t: rom[t] }), tierOnly: t => put(c.tierOnly, { t: rom[t] }), rank: n => put(c.rank, { n }), servers: n => put(c.servers, { n: num(n) }), yearTick: y => put(c.yearTick, { y }),
+      day: d => put(c.day, { d }), kingdom: k => put(c.kingdom, { k }), gapAll: a => put(c.gapAll, { a }), gapFull: a => put(c.gapFull, { a }),
       quarter: q => q ? put(q === 14 ? c.monthsUp : c.months, { a: q * 3, b: q * 3 + 3 }) : put(c.months, { a: 0, b: 3 }) } };
   const F = facts(R, T), t = s => esc(s).replace(/\{(\w+)\}/g, (m, k) => k in F ? `<b>${esc(F[k])}</b>` : m).replace(/%(<\/b>)?(?=[가-힣])/g, '%$1\u2060'), C = charts(R, T), L = T.label;
   const badge = v => `<span class="an-v v-${v}">${{ yes: '✓', no: '✕', part: '△', hold: '?' }[v]} ${esc(T.verdict[v])}</span>`;
