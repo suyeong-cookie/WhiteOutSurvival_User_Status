@@ -1,0 +1,174 @@
+"""수집해 둔 데이터로 '데이터 분석' 탭의 숫자를 계산한다. (표준 라이브러리만 사용)
+
+  1. data/ 의 JSON 을 SQLite 표로 옮긴다.
+  2. analysis/sql/*.sql 을 차례로 실행한다. 파일 이름의 번호가 화면의 가설 번호다.
+  3. 신뢰구간과 무작위 배치 비교만 파이썬으로 계산해 analysis/report.json 에 저장한다.
+
+쓰는 법:
+  git fetch origin data && mkdir -p data && git archive origin/data | tar -x -C data
+  python3 analysis/build.py
+"""
+import bisect
+import json
+import math
+import os
+import random
+import sqlite3
+import statistics
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("WOS_DATA_DIR") or HERE.parent / "data")
+TRACKED = {"3730", "3713"}  # 전원을 조회한 왕국. 상위 50명만 조회한 다른 왕국과 섞지 않는다
+
+# 도시 스킨으로 나눈 유저 묶음. 결제 기록이 아니라 추정이다
+WHALE = {6000220: 1, 6000460: 2, 6000470: 3, 6000480: 4, 6000490: 5, 6000500: 6}  # 화이트아웃 행성 I~VI
+LIGHT = {6000200, 6000390, 6000120, 6000420}  # 버섯, 눈사람, 배, 화산
+UNKNOWN = set(range(6000010, 6000019)) | {6000020, 6000030}  # 기본 도시, 어두운 성 2종
+
+
+def group(skin):
+    return "whale" if skin in WHALE else "light" if skin in LIGHT else "unknown" if skin in UNKNOWN else "payer"
+
+
+def load(path, default=None):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default
+
+
+class Median:
+    """SQLite 에 없는 중앙값 함수."""
+    def __init__(self):
+        self.v = []
+
+    def step(self, x):
+        if x is not None:
+            self.v.append(x)
+
+    def finalize(self):
+        return statistics.median(self.v) if self.v else None
+
+
+def home_finder(boards):
+    """영주 ID 로 계정이 처음 만들어진 왕국을 추정하는 함수를 만든다.
+
+    영주 ID 는 계정을 만든 순서대로 커지고 왕국도 순서대로 열린다. 왕국마다 영주 ID 중앙값을 구해
+    이웃 11개 왕국으로 고르게 한 뒤, 어떤 ID 가 어느 왕국의 중앙값과 가까운지 찾는다."""
+    kids = sorted(boards, key=int)
+    mid = [statistics.median(boards[k]) for k in kids]
+    smooth = [statistics.median(mid[max(0, i - 5):i + 6]) for i in range(len(mid))]
+    line, top = [], 0
+    for v in smooth:
+        top = max(top, v)
+        line.append(top)
+    nums = [int(k) for k in kids]
+    return lambda c: nums[min(len(nums) - 1, bisect.bisect_left(line, int(c)))]
+
+
+def fill(db):
+    db.executescript("""
+    CREATE TABLE server(kid INTEGER PRIMARY KEY, age INTEGER, power REAL, people INTEGER, whales INTEGER);
+    -- 전원의 전투력을 아는 왕국의 유저. pos 는 왕국 안 전투력 순위, n 은 왕국 인원, home 은 계정을 처음 만든 왕국(추정)
+    CREATE TABLE city(kid INTEGER, fid INTEGER, power REAL, skin INTEGER, grp TEXT, aid INTEGER,
+                      dist REAL, shield INTEGER, pos INTEGER, n INTEGER, home INTEGER, PRIMARY KEY(kid, fid));
+    CREATE TABLE planet(kid INTEGER, fid INTEGER, tier INTEGER);            -- 모든 왕국의 행성 스킨 유저
+    CREATE TABLE top50(kid INTEGER, fid INTEGER, pos INTEGER, power REAL, home INTEGER);
+    CREATE TABLE member(kid INTEGER, fid INTEGER, kills REAL, role TEXT, PRIMARY KEY(kid, fid));
+    CREATE TABLE detail(kid INTEGER, fid INTEGER, lang TEXT, gears INTEGER, red INTEGER, exclusive REAL, PRIMARY KEY(kid, fid));
+    """)
+    s = load(DATA / "summary.json")
+    info = {str(r[s["fields"].index("kid")]): dict(zip(s["fields"], r)) for r in s["rows"]}
+    boards, seen = {}, []
+    for f in (DATA / "k").glob("*.json"):
+        k = load(f)
+        seen.append(k["fetched_at"])
+        pp = k["b"].get("personal_power") or []
+        if f.stem in info and len(pp) >= 30:
+            boards[f.stem] = ([int(c) for c in k["p"]], pp[:50])
+        db.executemany("INSERT OR REPLACE INTO member VALUES(?,?,?,?)",
+                       [(int(f.stem), m[0], m[5], m[6]) for m in k.get("m") or [] if m[0] and m[6]])
+    home = home_finder({k: v[0] for k, v in boards.items()})
+    for k, (_, pp) in boards.items():
+        db.executemany("INSERT INTO top50 VALUES(?,?,?,?,?)",
+                       [(int(k), c, i, p, home(c)) for i, (c, p) in enumerate(pp, 1)])
+    for f in (DATA / "skins").glob("*.json"):
+        j, kid = load(f), int(f.stem)
+        seen.append(j["at"])
+        rows = [(r[0], r[8]) for r in j.get("rows") or []] or [(r[0], r[3]) for r in j.get("c") or []]
+        planets = [(kid, c, WHALE[sk]) for c, sk in rows if sk in WHALE]
+        db.executemany("INSERT INTO planet VALUES(?,?,?)", planets)
+        i = info.get(f.stem, {})
+        db.execute("INSERT INTO server VALUES(?,?,?,?,?)", (kid, i.get("age_days"), i.get("power"), len(rows), len(planets)))
+        full = sorted((r for r in j.get("rows") or [] if r[3]), key=lambda r: -r[3])
+        at = datetime.fromisoformat(j["at"].replace("Z", "+00:00")).timestamp()
+        db.executemany("INSERT OR IGNORE INTO city VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                       [(kid, r[0], r[3], r[8], group(r[8]), r[5], math.hypot(r[6] - 600, r[7] - 600),
+                         int(bool(r[9]) and float(r[9]) > at), pos, len(full), home(r[0])) for pos, r in enumerate(full, 1)])
+    for f in (DATA / "d").glob("*/*.json"):
+        if f.parent.name in TRACKED:
+            continue
+        d = load(f)
+        p, heroes = d.get("player") or {}, d.get("heroes") or []
+        gear = [g for h in heroes for g in h.get("gear") or []]
+        db.execute("INSERT OR REPLACE INTO detail VALUES(?,?,?,?,?,?)", (
+            p.get("kid"), p.get("chief_id"), p.get("language"), len(gear), sum(bool(g.get("red")) for g in gear),
+            statistics.mean(h.get("exclusive_gear_level") or 0 for h in heroes) if heroes else None))
+    db.executescript("CREATE INDEX c1 ON city(kid, grp, pos); ANALYZE;")
+    return max(seen)
+
+
+def interval(pairs, stat, rounds=1000):
+    """왕국 단위로 다시 뽑아 95% 신뢰구간을 구한다. 같은 왕국 유저끼리 닮은 점을 감안한 방법이다."""
+    by = defaultdict(list)
+    for kid, *v in pairs:
+        by[kid].append(v)
+    keys, rng, out = list(by), random.Random(1), []
+    for _ in range(rounds):
+        out.append(stat([v for k in rng.choices(keys, k=len(keys)) for v in by[k]]))
+    out.sort()
+    return out[int(rounds * .025)], out[int(rounds * .975)]
+
+
+def scatter(db, rounds=300):
+    """행성 유저를 왕국 전투력에 비례해 무작위로 놓으면 왕국마다 몇 명씩 있을지 계산한다."""
+    rows = db.execute("SELECT power, whales FROM server WHERE power > 0").fetchall()
+    total, rng, acc = sum(r[1] for r in rows), random.Random(1), Counter()
+    for _ in range(rounds):
+        hit = Counter(rng.choices(range(len(rows)), [r[0] for r in rows], k=total))
+        acc.update("0" if not n else "1" if n == 1 else "2-4" if n < 5 else "5-9" if n < 10 else "10+"
+                   for n in (hit[i] for i in range(len(rows))))
+    return {k: round(v / rounds) for k, v in acc.items()}
+
+
+def main():
+    db = sqlite3.connect(":memory:")
+    db.create_aggregate("median", 1, Median)
+    at = fill(db)
+    out = {}
+    for f in sorted((HERE / "sql").glob("*.sql")):
+        cur = db.execute(f.read_text(encoding="utf-8"))
+        cols = [c[0] for c in cur.description]
+        out[f.stem] = [{c: round(v, 4) if isinstance(v, float) else v for c, v in zip(cols, r)} for r in cur]
+        print(f"{f.stem}: {len(out[f.stem])}행")
+    for key in ("05_fights", "06_officers"):  # 짝지은 비교는 요약과 신뢰구간만 남긴다
+        pairs = [(r["kid"], r["whale"], r["payer"]) for r in out[key]]
+        mid = statistics.median if key == "05_fights" else statistics.mean
+        a, b = mid(p[1] for p in pairs), mid(p[2] for p in pairs)
+        stat = (lambda v: mid(x[0] for x in v) / mid(x[1] for x in v)) if key == "05_fights" else (lambda v: mid(x[0] for x in v) - mid(x[1] for x in v))
+        lo, hi = interval(pairs, stat)
+        out[key] = {"pairs": len(pairs), "whale": round(a, 4), "payer": round(b, 4), "value": round(stat([p[1:] for p in pairs]), 4),
+                    "lo": round(lo, 4), "hi": round(hi, 4),
+                    "win": sum(p[1] > p[2] for p in pairs), "lose": sum(p[1] < p[2] for p in pairs)}
+    chance = scatter(db)
+    for r in out["07_cluster"]:
+        r["random"] = chance.get(r["whales"], 0)
+    (HERE / "report.json").write_text(json.dumps({"at": at, "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"), **out},
+                                                 ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
