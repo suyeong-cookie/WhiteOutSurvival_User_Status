@@ -58,7 +58,7 @@ jobs:
           git push -qf origin "$commit:refs/heads/data"
 
       - name: 사이트 묶기
-        run: mkdir _site && cp index.html app.js planet.jpg wordmark.png wordmark-en.png _site/ && sed -i "s/__V__/$GITHUB_RUN_ID/g" _site/index.html && if [ -s worker/url.txt ]; then sed -i "s|^const REFRESH = '';|const REFRESH = '$(cat worker/url.txt)';|" _site/app.js; fi && python scripts/i18n.py _site && cp -r gear mapart charms _site/ && cp -r data _site/data && if [ -d search ]; then cp -r search _site/data/search; fi
+        run: mkdir _site && cp index.html app.js planet.jpg wordmark.png wordmark-en.png _site/ && sed -i "s/__V__/$GITHUB_RUN_ID/g" _site/index.html && if [ -s worker/url.txt ]; then sed -i "s|^const REFRESH = '';|const REFRESH = '$(cat worker/url.txt)';|" _site/app.js; fi && python scripts/i18n.py _site && cp -r gear mapart charms analysis _site/ && cp -r data _site/data && if [ -d search ]; then cp -r search _site/data/search; fi
 
       - uses: actions/upload-pages-artifact@v5
       # 올린 직후에는 GitHub이 파일을 못 찾을 때가 있어 잠깐 기다리고, 실패하면 한 번 더 한다

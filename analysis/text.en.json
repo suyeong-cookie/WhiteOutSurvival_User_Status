@@ -1,0 +1,180 @@
+{
+  "title": "Data Analysis",
+  "lead": "What public data from {servers} kingdoms and {people} players says about paying players and how kingdoms change.",
+  "stats": [["Kingdoms", "{servers}"], ["Players", "{people}"], ["Hypotheses tested", "{hypos}"], ["Data as of", "{date}"]],
+  "million": "{m}M",
+  "years": "{y} years",
+  "n": "{n}",
+  "label": {
+    "summary": "Key findings", "groups": "How players were grouped", "index": "Hypotheses and verdicts", "hypo": "Hypothesis", "result": "Result", "insight": "Insight", "caution": "Caveats",
+    "table": "Data table", "sql": "SQL used", "sqlFail": "Could not load the SQL.", "ideas": "Proposals and how to test them", "idea": "Proposal", "why": "Evidence", "what": "Proposal", "check": "How to test", "method": "Data and method", "next": "What comes next"
+  },
+  "verdict": { "yes": "Supported", "no": "Not supported", "part": "Partly supported", "hold": "Undecided" },
+  "summary": [
+    "Players estimated to spend little or nothing hold {l_power} of kingdom power. Whales hold {w_power}.",
+    "Whales fight {f_x}x as much as payers of similar rank, {o_w} of them are alliance officers, and they gather in a small share of kingdoms.",
+    "Each kingdom has about {light_per} free or light spenders in its top 10%. They are good candidates for a first-purchase offer."
+  ],
+  "groupNote": "Payment records are not public, so spending was estimated from city skins and gear. Shares are based on {full_people} players in the {full_servers} kingdoms where every player's power is known.",
+  "groups": {
+    "whale": { "name": "Whales", "desc": "Frost Sphere I–VI skins" },
+    "payer": { "name": "Payers", "desc": "Other event and shop skins" },
+    "light": { "name": "Free to light", "desc": "Mushroom, snowman, ship and volcano skins" },
+    "unknown": { "name": "Unclear", "desc": "Default city and two dark castles" }
+  },
+  "chart": {
+    "people": "Players", "group": "Group", "powerMid": "Median power", "posMid": "Median rank in kingdom", "known": "Players with known power",
+    "skinH": "Skin", "level": "Average exclusive gear level", "red": "Red gear share",
+    "skin": { "planet": "Frost Sphere", "other": "Other skins", "default": "Default city", "dark": "Dark castle", "mushroom": "Mushroom", "ship": "Ship", "volcano": "Volcano", "snowman": "Snowman" },
+    "tierH": "Tier", "tier": "Tier {t} or higher", "tierOnly": "Tier {t}", "atLeast": "At this tier or higher", "now": "At this tier", "rank": "#{n}",
+    "sharePeople": "Share of players", "sharePower": "Share of power",
+    "posH": "Power position in kingdom", "pos": { "1": "Top 1%", "5": "Top 1–5%", "10": "Top 5–10%", "20": "Top 10–20%", "30": "Top 20–30%", "50": "Top 30–50%", "100": "Bottom 50%" },
+    "nearPayer": "Payers of similar rank", "kills": "Kills per 100 power", "officer": "Alliance officer share",
+    "whalesH": "Whales in kingdom", "whalesIn": { "0": "0", "1": "1", "2-4": "2–4", "5-9": "5–9", "10+": "10 or more" }, "actual": "Actual kingdoms", "random": "If spread at random",
+    "ageH": "Kingdom age", "age": ["", "6–12 months", "1–1.5 years", "1.5–2 years", "2–2.5 years", "2.5–3 years", "3+ years"], "whaleN": ["No whales", "1 whale", "2 or more whales"], "servers": "{n} kingdoms",
+    "conc": { "1": "Least concentrated 25%", "4": "Most concentrated 25%" }, "top5": "top 5 share",
+    "moved": "Share from other kingdoms", "serversH": "Kingdoms", "yearTick": "{y}y", "months": "{a}–{b} months", "monthsUp": "{a}+ months",
+    "count": { "older_only": "From older kingdoms only", "both_ways": "From older or newer" },
+    "langH": "Language", "lang": { "arab": "Arabic", "en": "English", "ko": "Korean", "fr": "French", "tr": "Turkish", "zh_tw": "Chinese (Trad.)", "de": "German", "ja": "Japanese", "pl": "Polish" },
+    "shield": "Shield use", "dist": "Distance to map center (tiles)"
+  },
+  "sections": [
+    { "name": "Telling payers apart", "items": [1, 2] },
+    { "name": "Strong players and spending", "items": [3, 4] },
+    { "name": "What whales do", "items": [5, 6, 7, 8] },
+    { "name": "How kingdoms change", "items": [9, 10, 11, 12] },
+    { "name": "Comparing languages", "items": [13] }
+  ],
+  "items": [
+    {
+      "title": "City skins hint at how much a player spends", "verdict": "yes", "sql": ["01_skin_level"],
+      "chart": "Average exclusive gear level by skin, players ranked 11–30",
+      "result": "Gear differed by skin even among players of similar rank. The average exclusive gear level was {e_planet} for Frost Sphere, {e_other} for other skins, {e_mush} for mushroom and {e_snow} for snowman. Ship and volcano were first classed as paid skins, but their low levels ({e_ship} and {e_volc}) moved them to the free to light group.",
+      "insight": "Even without payment records, skins and gear together can sort players by spending level. Every analysis below uses these groups.",
+      "caution": "Skins are easier to collect over time, and some payers do not wear one. Default-city players average {e_default}, which suggests payers are mixed in, so they are kept separate."
+    },
+    {
+      "title": "Few players climb to the higher Frost Sphere tiers", "verdict": "yes", "sql": ["02_planet_steps"],
+      "chart": "Players at each Frost Sphere tier or higher",
+      "result": "Of {whales} Frost Sphere players, {t2} are at tier II or higher, {t3} at tier III or higher, and {t6} at the final tier VI. Median power rises from {p1} at tier I to {p3} at tier III.",
+      "insight": "{r2} went from tier I to II, and {r3} from II to III. Of those who reached tier IV, {r5} went on to V. Tests that lower the step between tiers should start at tier I, where most players stop.",
+      "caution": "Only the skin worn now is visible, so this assumes players climbed one tier at a time. Just {t4} players are at tier IV or higher, so those rates can swing easily."
+    },
+    {
+      "title": "Whales hold most of a kingdom's power", "verdict": "no", "sql": ["03_power_share"],
+      "chart": "Share of players and share of power by group",
+      "result": "Whales are {w_people} of players and hold {w_power} of power. Each has about {w_times}x the average power, yet their total share is small. The free to light group holds the most: {l_people} of players with {l_power} of power.",
+      "insight": "A kingdom's strength comes from steady free and light spenders. How many of them stay deserves to be tracked as a key metric alongside whale revenue.",
+      "caution": "Based on {full_servers} strong kingdoms that are more than a year old. The unclear group includes payers who do not wear a skin."
+    },
+    {
+      "title": "Most strong players are payers", "verdict": "part", "sql": ["04_power_position", "04_top10", "04_gear_gap"],
+      "chart": "Player mix by power position in the kingdom",
+      "result": "Whales and payers make up {paid1} of the top 1%. Widen that to the top 10% and they drop to {paid10}, while free to light players reach {light10}.",
+      "insight": "Each kingdom has about {light_per} free to light players in its top 10%. Among players ranked 11–30, their exclusive gear averages {g_light}, below the {g_payer} of payers. They already invest time and have a clear gap to fill, which makes them good candidates for a first purchase.",
+      "caution": "Counting the unclear group as payers would raise the payer share."
+    },
+    {
+      "title": "Whales fight more than payers of similar rank", "verdict": "yes", "sql": ["05_fights"],
+      "chart": "Kills per 100 power (median)",
+      "result": "Each whale was matched with the three payers closest in rank in the same kingdom. Whales had {f_x}x the kills per power (95% CI {f_lo}–{f_hi}x) and came out ahead in {f_win} of {f_pairs} comparisons.",
+      "insight": "Fighting seems to be where whales feel the effect of what they spent. Content that gives them a reason to fight, such as battle seasons or honor rewards, may help keep them alongside growth packs.",
+      "caution": "Kills add up over time, so long-time players have more. Daily records are needed to see recent fighting."
+    },
+    {
+      "title": "Whales hold leading roles in alliances", "verdict": "yes", "sql": ["06_officers"],
+      "chart": "Share who are alliance officers (Leader, R4)",
+      "result": "{o_w} of whales were alliance officers, against {o_p} of payers of similar rank in the same kingdom. The 95% CI of the gap is {o_lo}–{o_hi} percentage points.",
+      "insight": "When a whale leaves, revenue falls and the alliance may lose someone who runs it. Signs of a whale leaving call for a response at the alliance level.",
+      "caution": "Based on {o_pairs} whales whose role is known. The data cannot tell whether spending led to the role or the role led to spending."
+    },
+    {
+      "title": "Whales are spread evenly across kingdoms", "verdict": "no", "sql": ["07_cluster"],
+      "chart": "Kingdoms by number of whales",
+      "result": "If whales were spread at random in proportion to kingdom power, {c0r} kingdoms would have none. In fact {c0} do. Chance alone would give {c10r} kingdoms with 10 or more whales, but there are {c10}.",
+      "insight": "Whales gather where other whales are. Using the number of whales along with total power when pairing kingdoms for SvS could reduce one-sided matches.",
+      "caution": "It is not yet clear whether whales moved together or grew together by competing in the same kingdom."
+    },
+    {
+      "title": "Whales shield more often and gather near the map center", "verdict": "no", "sql": ["08_shield_place"],
+      "chart": "Shield use among players ranked 11–100",
+      "result": "Shield use was low and similar for whales ({sh_w}), payers ({sh_p}) and free to light players ({sh_l}). Distance to the map center was also close: {d_w} tiles for whales and {d_p} for payers.",
+      "insight": "Shields and city location do little to identify whales. How much they fight and their role in the alliance say more.",
+      "caution": "Each kingdom was checked at one moment in the day. Results may differ during battles."
+    },
+    {
+      "title": "Kingdoms with whales have more players", "verdict": "yes", "sql": ["09_crowded"],
+      "chart": "Median kingdom population by age and number of whales",
+      "result": "Among kingdoms of similar age, more whales went with more players in all six age bands. Kingdoms aged 2–2.5 years have a median of {s0} players without whales and {s2} with two or more.",
+      "insight": "Whales may keep people around, or they may pick busy kingdoms. The right response depends on which it is, so the next step is to compare population before and after a whale arrives or leaves.",
+      "caution": "Larger kingdoms are also more likely to have a whale by chance. This result alone does not show the cause."
+    },
+    {
+      "title": "Kingdoms dominated by a few players have fewer people", "verdict": "no", "sql": ["10_concentration"],
+      "chart": "Median kingdom population by power concentration",
+      "result": "Concentration is the top 5 players' share of the top 50's power. In {q_more} of six age bands, the most concentrated kingdoms had more people, not fewer.",
+      "insight": "A few dominant players do not seem to drive people away directly. Other causes, such as gaps between alliances or event timing, are worth checking first when a kingdom shrinks.",
+      "caution": "This measures concentration within the top 50 only, not the gap between them and everyone else."
+    },
+    {
+      "title": "Older kingdoms have more players from elsewhere", "verdict": "part", "sql": ["11_moved"],
+      "chart": "Share of the top 50 who came from another kingdom (median)",
+      "result": "The share was 0% for the first nine months and peaked at {m_peak} at around {m_year}. It fell after that. Chief IDs grow in the order accounts are created, which makes it possible to estimate where each account began.",
+      "insight": "The top of a kingdom starts to change quickly at around one year. Alliance content that brings newcomers and existing players together at that point is worth testing as a way to keep existing players.",
+      "caution": "Values are low for the oldest kingdoms because few kingdoms are older than they are. Players moved by kingdom merges could not be separated."
+    },
+    {
+      "title": "Payers move between kingdoms more often", "verdict": "hold", "sql": ["12_moved_by_group"],
+      "chart": "Estimated share who moved, top 10% of each kingdom",
+      "result": "Counting only players from older kingdoms gives {mp1} for payers and {ml1} for free to light players. Counting those from newer kingdoms too gives {mp2} and {ml2}, almost the same.",
+      "insight": "The conclusion changes with the counting method, so the verdict is on hold. Older accounts have also had more time to collect skins, which may be part of the gap.",
+      "caution": "Moves are estimated from chief IDs. This will be tested again once daily records show actual moves."
+    },
+    {
+      "title": "Spending looks different across languages", "verdict": "yes", "sql": ["13_language"],
+      "chart": "Player mix by language, top 50 of each kingdom",
+      "result": "Arabic players have the highest whale share at {ar_w}. Japanese players have few whales ({ja_w}) but the most payers ({ja_p}). Korean players are {ko_w} whales and {ko_p} payers.",
+      "insight": "Offers could be tested by language: mid-priced packs first for Japanese players, high-priced packs first for Arabic players.",
+      "caution": "Only the top 50 of strong kingdoms were compared. The Arabic group is small, with {ar_n} players."
+    }
+  ],
+  "ideasNote": "These proposals come from public data. Their real effect has to be tested with in-game payment and login records.",
+  "ideas": [
+    {
+      "title": "A first-purchase pack for strong free and light spenders", "from": [4],
+      "why": "{light10} of the top 10% are free to light players, and their exclusive gear trails payers of similar rank.",
+      "what": "Show a low-priced pack with exclusive gear materials to this group only.",
+      "check": "Run an A/B test that shows the pack to a random half of the group. Compare first-purchase rate, and make sure 7-day churn does not get worse."
+    },
+    {
+      "title": "Early warning when a whale may leave", "from": [5, 6],
+      "why": "{o_w} of whales are alliance officers, so one departure can affect a whole alliance.",
+      "what": "Alert the operations team when a whale's power or kills stop growing for several days, and respond with alliance-level rewards.",
+      "check": "Compare alliances that lost a whale with similar alliances that kept theirs, using member count after 30 days."
+    },
+    {
+      "title": "SvS pairing that counts whales", "from": [7],
+      "why": "{c10} kingdoms have 10 or more whales, so matches can be one-sided even when total power is close.",
+      "what": "Add the number of whales to the score used for SvS pairing.",
+      "check": "First check past seasons for a link between whale gap and score gap. If there is one, try the new pairing on some kingdoms and compare score gaps and participation."
+    },
+    {
+      "title": "Offers tailored by language", "from": [13],
+      "why": "Japanese players include many payers ({ja_p}) and few whales ({ja_w}). Arabic players are {ar_w} whales.",
+      "what": "Lead with mid-priced packs for Japanese players and high-priced packs for Arabic players.",
+      "check": "Run A/B tests within each language and compare purchase rate and revenue per user."
+    }
+  ],
+  "method": [
+    "Data: collected automatically by this site from the whiteoutstats.com API and map data, as of {date}.",
+    "Scope: whale counts use all {servers} kingdoms. Power comparisons use the {full_servers} kingdoms where every player's power is known. Gear and language use up to the top 50 players of kingdoms with detailed profiles.",
+    "Comparison: players were compared within the same kingdom, at similar ranks or in kingdoms of similar age, so that power differences do not hide the result.",
+    "Confidence intervals: kingdoms were resampled 1,000 times, since players in the same kingdom tend to be alike.",
+    "Limits: spending is estimated from skins, and a single snapshot cannot separate cause from effect.",
+    "Tools: SQL (SQLite) and the Python standard library for the numbers, HTML, CSS and SVG for the charts."
+  ],
+  "next": [
+    "Keep daily records to see how a kingdom's population changes after a whale leaves or moves.",
+    "Measure consistency by how many days in a row power grows, and look for signals that appear before a player leaves."
+  ]
+}
