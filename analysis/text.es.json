@@ -1,0 +1,372 @@
+{
+  "title": "Análisis de datos",
+  "lead": "Hipótesis comprobadas una por una con datos públicos de {servers} regiones y {people} de jugadores.",
+  "stats": [["Regiones", "{servers}"], ["Jugadores", "{people}"], ["Hipótesis comprobadas", "{hypos}"], ["Fecha de los datos", "{date}"]],
+  "million": "{m} millones",
+  "years": "año {y}",
+  "n": "{n}",
+  "label": {
+    "top": "Resultados clave", "hypo": "Hipótesis", "why": "Por qué se planteó", "how": "Cómo se analizó", "base": "Datos usados", "insight": "Idea clave", "more": "Resultado detallado y limitaciones",
+    "table": "Tabla de datos", "sql": "SQL utilizado", "sqlFail": "No se pudo cargar el SQL.", "topics": "Elegir tema", "index": "Las {hypos} hipótesis de un vistazo", "next": "Siguiente tema", "ideas": "Propuestas",
+    "idea": "Propuesta", "reason": "Fundamento", "check": "Cómo comprobarlo", "ideaMore": "Fundamento y cómo comprobarlo", "method": "Datos y método", "todo": "Qué se comprobará después"
+  },
+  "verdict": { "yes": "Se cumple", "no": "No se cumple", "part": "Se cumple en parte", "hold": "Sin conclusión" },
+  "top": [
+    ["{s_early}", "de los jugadores que abandonaron lo hicieron en los dos primeros meses", 14],
+    ["{q10}", "de los jugadores que llegaron al nivel 10 del horno abandonaron sin pasar del 14", 15],
+    ["{l_power}", "del poder de la región está en manos de jugadores con poco o ningún gasto", 3],
+    ["{f_x}×", "la actividad de combate de las ballenas frente a la de los jugadores de pago de puesto similar", 5]
+  ],
+  "groups": {
+    "whale": { "name": "Ballenas", "desc": "Aspectos Esfera Helada I–VI" },
+    "payer": { "name": "De pago", "desc": "Otros aspectos de eventos y tienda" },
+    "light": { "name": "Poco o ningún gasto", "desc": "Aspectos de hongo, muñeco de nieve, barco y volcán" },
+    "unknown": { "name": "Sin determinar", "desc": "Colonia predeterminada y dos castillos oscuros" }
+  },
+  "chart": {
+    "people": "Jugadores", "group": "Grupo", "powerMid": "Poder mediano", "posMid": "Puesto mediano en la región", "known": "Jugadores con poder conocido",
+    "skinH": "Aspecto", "level": "Nivel medio de equipo exclusivo", "red": "% de equipo rojo",
+    "skin": { "planet": "Esfera Helada", "other": "Otros aspectos", "default": "Colonia predeterminada", "dark": "Castillo oscuro", "mushroom": "Hongo", "ship": "Barco", "volcano": "Volcán", "snowman": "Muñeco de nieve" },
+    "tierH": "Nivel", "tier": "Nivel {t} o superior", "tierOnly": "Nivel {t}", "atLeast": "En ese nivel o superior", "now": "En ese nivel", "rank": "#{n}",
+    "sharePeople": "% de jugadores", "sharePower": "% de poder",
+    "posH": "Posición por poder en la región", "pos": { "1": "Top 1%", "5": "Top 1–5%", "10": "Top 5–10%", "20": "Top 10–20%", "30": "Top 20–30%", "50": "Top 30–50%", "100": "50% inferior" },
+    "nearPayer": "De pago, puesto similar", "kills": "Bajas por cada 100 de poder", "officer": "% de oficiales de alianza",
+    "whalesH": "Ballenas en la región", "whalesIn": { "0": "0", "1": "1", "2-4": "2–4", "5-9": "5–9", "10+": "10 o más" }, "actual": "Reparto real", "random": "Reparto al azar",
+    "ageH": "Edad de la región", "age": ["", "6–12 meses", "1–1.5 años", "1.5–2 años", "2–2.5 años", "2.5–3 años", "3 años o más"], "whaleN": ["Sin ballenas", "1 ballena", "2 o más ballenas"], "servers": "{n} regiones",
+    "conc": { "1": "25% con menor concentración", "4": "25% con mayor concentración" }, "top5": "parte del top 5:",
+    "moved": "% venido de otra región", "serversH": "Regiones", "yearTick": "año {y}", "months": "{a}–{b} meses", "monthsUp": "{a} meses o más",
+    "count": { "older_only": "Solo de regiones más antiguas", "both_ways": "De más antiguas y más nuevas" },
+    "langH": "Idioma", "lang": { "arab": "Árabe", "en": "Inglés", "ko": "Coreano", "fr": "Francés", "tr": "Turco", "zh_tw": "Chino (trad.)", "de": "Alemán", "ja": "Japonés", "pl": "Polaco", "es": "Español", "ru": "Ruso", "id": "Indonesio", "pt": "Portugués", "th": "Tailandés" },
+    "shield": "Uso del escudo", "dist": "Distancia al centro del mapa (casillas)",
+    "stayH": "Días desde la apertura", "day": "Día {d}", "stay": "Seguían jugando", "kingdom": "Región {k}",
+    "furH": "Tramo del horno", "fur": { "1": "Antes del nivel 10", "10": "Niveles 10–14", "15": "Niveles 15–19", "20": "Niveles 20–24", "25": "Niveles 25–29", "30": "Nivel 30 a FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 o más" }, "reached": "Llegaron al tramo", "stopped": "Abandonaron en él",
+    "left": "% de abandono",
+    "low": "Alianzas del puesto 10 o inferior", "mid": "Alianzas 4–9", "top": "Alianzas del top 3", "pairs": "Jugadores comparados",
+    "matched": "Con poder similar", "all": "Todos los jugadores", "officerR4": "Oficiales (R4)", "memberR3": "Miembros normales (R3)",
+    "plain": "Imagen del juego", "custom": "Foto propia", "movedIn": "Venidos de otra región", "native": "Originales",
+    "quartH": "Posición por poder entre los activos", "quart": ["", "Top 25%", "Top 25–50%", "Top 50–75%", "25% inferior"],
+    "movedN": "Cambiaron de región", "movedShare": "% que cambió de región", "newer": "Fueron a una región más nueva",
+    "gapLow": "Tercio con menor dominio", "gapHigh": "Tercio con mayor dominio", "gapAll": "{a}, todas", "gapFull": "{a}, 90+ miembros", "gapH": "Edad y alcance"
+  },
+  "topics": [
+    {
+      "id": "pay", "name": "Jugadores de pago", "items": [1, 2, 3, 4, 13],
+      "head": "Cómo se distinguió a los jugadores de pago",
+      "note": "Los registros de pago no son públicos, así que el nivel de gasto se estimó a partir del aspecto de colonia y del equipo. Los porcentajes se calcularon con {full_people} jugadores de {full_servers} regiones."
+    },
+    {
+      "id": "whale", "name": "Ballenas", "items": [5, 6, 7, 8],
+      "head": "Cómo se analizó a las ballenas",
+      "steps": [["Encontrar a las ballenas", "Se clasificó como ballenas a los {whales} jugadores con un aspecto Esfera Helada I–VI."], ["Encontrar jugadores similares", "Se buscó a los 3 jugadores de pago con el puesto más cercano en la misma región."], ["Comparar las diferencias", "Así se reducen las diferencias que se deben a ser un jugador fuerte, y se ve si hay rasgos propios de las ballenas."]],
+      "note": "Las hipótesis 5 y 6 usan este método. En las hipótesis 7 y 8, el método se explica en cada tarjeta."
+    },
+    {
+      "id": "churn", "name": "Abandono", "items": [14, 15, 16, 17, 18, 19],
+      "head": "Cómo se identificó a los jugadores que abandonaron",
+      "steps": [["Comparar la lista y el mapa", "Si un jugador pasa mucho tiempo sin conectarse, su colonia desaparece del mapa. Se buscó a los jugadores que están en la lista de una alianza pero no en el mapa."], ["Comprobar que funciona", "En las regiones con seguimiento diario, el {ck_off} de estos jugadores llevaba más de 7 días sin conectarse."], ["Comparar jugadores similares", "Los jugadores más débiles abandonan más. Para quitar ese efecto, se comparó a jugadores de poder similar."]],
+      "note": "Las hipótesis 14, 15 y 19 usan directamente la hora de la última conexión."
+    },
+    {
+      "id": "kingdom", "name": "Regiones", "items": [9, 10, 11, 12, 20, 21, 22],
+      "head": "Cómo se compararon las regiones",
+      "steps": [["Agrupar regiones similares", "La población de una región cambia mucho según su edad. Por eso se agruparon las regiones de edad similar."], ["Comparar la población", "Entre regiones de la misma edad, se analizó si la población cambia según el número de ballenas o la diferencia entre alianzas."], ["Estimar la región de origen", "Los ID de jefe aumentan en el orden en que se crean las cuentas. Con ese número se estimó en qué región empezó cada jugador."]]
+    }
+  ],
+  "items": [
+    {
+      "title": "El aspecto de colonia da una idea del nivel de gasto", "verdict": "yes", "sql": ["01_skin_level"],
+      "chart": "Nivel medio de equipo exclusivo por aspecto, puestos 11–30 de cada región",
+      "key": "El nivel medio de equipo exclusivo es {e_planet} en los jugadores con Esfera Helada y {e_snow} en los que llevan el muñeco de nieve.",
+      "why": "Los registros de pago no son públicos. Los jugadores que gastan dinero suelen llevar aspectos de colonia especiales, así que el aspecto se eligió como pista.",
+      "how": "Se agrupó a jugadores de puesto similar, del 11 al 30 de su región, y se analizó si el nivel de equipo cambia según el aspecto.",
+      "base": "{e_n} jugadores de los primeros puestos",
+      "insight": "Con solo ver el aspecto se puede separar a grandes rasgos el nivel de gasto. Las demás hipótesis usan esta misma clasificación.",
+      "result": "Incluso entre jugadores de puesto similar, el equipo cambia según el aspecto. El nivel medio de equipo exclusivo es {e_planet} con Esfera Helada, {e_other} con otros aspectos, {e_mush} con el hongo y {e_snow} con el muñeco de nieve. El barco y el volcán se clasificaron al principio como aspectos de pago, pero sus niveles resultaron bajos ({e_ship} y {e_volc}) y pasaron al grupo de poco o ningún gasto.",
+      "caution": "Cuanto más tiempo se juega, más fácil es reunir aspectos, y hay jugadores que gastan dinero y no llevan ninguno. Los jugadores con la colonia predeterminada tienen un nivel medio de {e_default}. Parece que entre ellos hay jugadores de pago, y por eso se dejaron aparte."
+    },
+    {
+      "title": "Cuanto más alto es el nivel de Esfera Helada, menos jugadores quedan", "verdict": "yes", "sql": ["02_planet_steps"],
+      "chart": "Jugadores en cada nivel de Esfera Helada o superior",
+      "key": "De los {whales} jugadores con Esfera Helada, solo {t6} llegaron al último nivel, el VI.",
+      "why": "Esfera Helada es el aspecto de quienes gastan mucho. Saber en qué nivel dejan de subir muestra qué parte de la oferta conviene mejorar.",
+      "how": "Se buscó en todas las regiones a los jugadores con Esfera Helada y se contaron por nivel.",
+      "base": "{servers} regiones",
+      "insight": "Solo el {r2} pasó del nivel I al II. Valdría la pena empezar por facilitar ese primer paso.",
+      "result": "De los {whales} jugadores con Esfera Helada, {t2} tienen el nivel II o superior, {t3} el III o superior y {t6} el último nivel, el VI. El poder mediano sube de {p1} en el nivel I a {p3} en el III.",
+      "caution": "Solo se ve el aspecto que se lleva ahora, así que el cálculo supone que los niveles se suben uno a uno. En el nivel IV o superior hay solo {t4} jugadores, por lo que un cambio pequeño altera mucho los porcentajes."
+    },
+    {
+      "title": "Las ballenas tienen la mayor parte del poder de la región", "verdict": "no", "sql": ["03_power_share"],
+      "chart": "Porcentaje de jugadores y de poder por grupo",
+      "key": "Las ballenas tienen el {w_power} del poder total de la región, y los jugadores con poco o ningún gasto, el {l_power}.",
+      "why": "En este juego, quien más gasta más fuerte se hace. Por eso se esperaba que las ballenas tuvieran la mayor parte del poder de la región.",
+      "how": "Se dividió a los jugadores en cuatro grupos y se comparó la suma del poder de cada grupo.",
+      "base": "{full_servers} regiones, {full_people} jugadores",
+      "insight": "La fuerza de una región viene de los jugadores constantes. Conviene seguir de cerca cuántos de ellos se quedan, además de los ingresos.",
+      "result": "Las ballenas son el {w_people} de los jugadores y tienen el {w_power} del poder. Cada una tiene unas {w_times} veces el poder medio, pero su parte en el total de la región es pequeña. El grupo que reúne más poder es el de poco o ningún gasto: el {l_people} de los jugadores tiene el {l_power} del poder.",
+      "caution": "Son resultados de {full_servers} regiones con mucho poder y más de un año de antigüedad. El grupo “Sin determinar” incluye jugadores de pago que no llevan ningún aspecto."
+    },
+    {
+      "title": "La mayoría de los jugadores fuertes son jugadores de pago", "verdict": "part", "sql": ["04_power_position", "04_top10", "04_gear_gap"],
+      "chart": "Composición de los jugadores según su posición por poder en la región",
+      "key": "En el top 1%, el {paid1} son ballenas o jugadores de pago, pero en el top 10% bajan al {paid10}.",
+      "why": "Se quería saber cuántos jugadores se han hecho fuertes casi sin gastar dinero.",
+      "how": "En cada región se ordenó a los jugadores por poder y se calculó el porcentaje de los cuatro grupos en cada posición.",
+      "base": "{full_servers} regiones, {full_people} jugadores",
+      "insight": "En el top 10% de cada región hay unos {light_per} jugadores con poco o ningún gasto. Son buenos candidatos para ofrecerles una primera compra.",
+      "result": "En el top 1% de la región, las ballenas y los jugadores de pago suman el {paid1}. Al ampliar al top 10%, bajan al {paid10}, y los jugadores con poco o ningún gasto ocupan el {light10}.",
+      "caution": "Si el grupo “Sin determinar” se cuenta también como jugadores de pago, el porcentaje de estos sube aún más."
+    },
+    {
+      "title": "Las ballenas luchan más que los jugadores de pago de puesto similar", "verdict": "yes", "sql": ["05_fights"],
+      "chart": "Bajas por cada 100 de poder (mediana)",
+      "key": "La actividad de combate de las ballenas es {f_x} veces la de los jugadores de pago de puesto similar.",
+      "why": "Saber qué disfrutan en el juego quienes gastan mucho ayuda a encontrar formas de retenerlos.",
+      "how": "Para cada ballena se buscó a los 3 jugadores de pago con el puesto más cercano en la misma región, y se comparó cuánto lucharon en relación con su poder.",
+      "base": "{f_pairs} ballenas",
+      "insight": "Los contenidos que dan motivos para luchar, como las temporadas de batalla o las recompensas de honor, podrían ayudar a retener a las ballenas.",
+      "result": "Se emparejó a cada ballena con los 3 jugadores de pago de puesto más cercano en la misma región. En relación con su poder, las bajas de las ballenas son {f_x} veces las de esos jugadores (intervalo de confianza del 95%: de {f_lo} a {f_hi} veces). Las ballenas quedaron por delante en el {f_win} de las {f_pairs} comparaciones.",
+      "caution": "Las bajas se acumulan, así que quien lleva más tiempo jugando tiene más. Para saber cuánto se ha luchado últimamente hacen falta registros diarios."
+    },
+    {
+      "title": "Las ballenas ocupan cargos de mando en las alianzas", "verdict": "yes", "sql": ["06_officers"],
+      "chart": "Porcentaje de oficiales de alianza (líder y R4)",
+      "key": "El {o_w} de las ballenas eran oficiales de alianza, frente al {o_p} de los jugadores de pago de puesto similar.",
+      "why": "Si las ballenas dirigen las alianzas, la salida de una sola podría hacer tambalear a toda la alianza.",
+      "how": "Para cada ballena se buscó a los 3 jugadores de pago con el puesto más cercano y se compararon sus cargos en la alianza.",
+      "base": "{o_pairs} ballenas",
+      "insight": "Cuando una ballena da señales de irse, conviene atender también a su alianza.",
+      "result": "El {o_w} de las ballenas eran oficiales de alianza, frente al {o_p} de los jugadores de pago de puesto similar en la misma región. El intervalo de confianza del 95% de la diferencia va de {o_lo} a {o_hi} puntos porcentuales.",
+      "caution": "Son resultados de {o_pairs} ballenas cuyo cargo se pudo comprobar. No se puede distinguir si llegaron a ser oficiales por ser ballenas o si gastaron más por ser oficiales."
+    },
+    {
+      "title": "Las ballenas se reparten por igual entre las regiones", "verdict": "no", "sql": ["07_cluster"],
+      "chart": "Número de regiones según cuántas ballenas tienen",
+      "key": "Hay {c10} regiones con 10 o más ballenas. Si estuvieran repartidas al azar, habría {c10r}.",
+      "why": "Si las ballenas se concentran en un lado, el SvS, donde se enfrentan las regiones, puede acabar siendo muy desigual.",
+      "how": "Se simuló 300 veces un reparto al azar de las ballenas y se comparó con el reparto real.",
+      "base": "{servers} regiones, {whales} ballenas",
+      "insight": "Al elegir los rivales del SvS, tener en cuenta el número de ballenas además del poder puede reducir los enfrentamientos desiguales.",
+      "result": "Si las ballenas estuvieran repartidas al azar en proporción al poder de cada región, habría {c0r} regiones sin ballenas, pero en realidad hay {c0}. Con 10 o más ballenas habría {c10r}, y en realidad hay {c10}.",
+      "caution": "Todavía no se sabe si las ballenas cambiaron de región juntas o si aumentaron juntas al competir dentro de la misma región."
+    },
+    {
+      "title": "Las ballenas activan más el escudo y se reúnen en el centro del mapa", "verdict": "no", "sql": ["08_shield_place"],
+      "chart": "Uso del escudo, puestos 11–100 de cada región",
+      "key": "El uso del escudo fue similar: {sh_w} de las ballenas y {sh_p} de los jugadores de pago.",
+      "why": "Las ballenas tienen mucho que perder, así que se esperaba que protegieran más su colonia y ocuparan buenas posiciones.",
+      "how": "Se comparó por grupos el uso del escudo y la distancia al centro del mapa de los jugadores en los puestos 11–100 de su región.",
+      "base": "{sh_n} jugadores",
+      "insight": "Es difícil distinguir a las ballenas por el escudo o por la ubicación de la colonia. Cuánto luchan y su cargo en la alianza son rasgos más claros.",
+      "result": "El uso del escudo fue bajo y similar en todos: {sh_w} de las ballenas, {sh_p} de los jugadores de pago y {sh_l} de los jugadores con poco o ningún gasto. La distancia al centro del mapa tampoco fue muy distinta: {d_w} casillas en las ballenas y {d_p} en los jugadores de pago.",
+      "caution": "Son valores tomados en un solo momento del día. Pueden ser distintos en las horas de combate."
+    },
+    {
+      "title": "Las regiones con ballenas tienen más jugadores", "verdict": "yes", "sql": ["09_crowded"],
+      "chart": "Población de la región según su edad y sus ballenas (mediana)",
+      "key": "Las regiones de 2–2.5 años tienen {s0} jugadores si no hay ballenas y {s2} si hay 2 o más.",
+      "why": "Se quería saber si las ballenas dan vida a la región o hacen que otros jugadores se vayan.",
+      "how": "Se agruparon las regiones de edad similar y se analizó si su población cambia según el número de ballenas.",
+      "base": "{cr_n} regiones",
+      "insight": "Para saber si las ballenas retuvieron a la gente o si llegaron a regiones ya concurridas, hacen falta registros de antes y después de que una ballena llegue o se vaya.",
+      "result": "Al comparar regiones de edad similar, en los 6 tramos de edad había más población cuantas más ballenas había. Las regiones de 2–2.5 años tienen {s0} jugadores si no hay ballenas y {s2} si hay 2 o más.",
+      "caution": "En una región con más jugadores también es más probable que haya una ballena por casualidad. Este resultado no basta para hablar de la causa."
+    },
+    {
+      "title": "Las regiones con el poder concentrado en unos pocos tienen menos jugadores", "verdict": "no", "sql": ["10_concentration"],
+      "chart": "Población de la región según la concentración de poder (mediana)",
+      "key": "En {q_more} de los 6 tramos de edad, las regiones con mayor concentración tenían más jugadores, no menos.",
+      "why": "Se esperaba que, si unos pocos eran demasiado fuertes, los demás perdieran las ganas y abandonaran.",
+      "how": "Se calculó qué parte del poder del top 50 tiene el top 5 y se comparó la población entre regiones de edad similar.",
+      "base": "{cc_n} regiones",
+      "insight": "El dominio de unos pocos jugadores fuertes no parece llevar directamente a una pérdida de jugadores. La diferencia entre alianzas se analiza en la hipótesis 22.",
+      "result": "La concentración se midió como la parte del poder del top 50 que tiene el top 5. En {q_more} de los 6 tramos de edad, las regiones con mayor concentración tenían más jugadores, no menos.",
+      "caution": "Solo se midió la concentración dentro del top 50. No se tuvo en cuenta la diferencia entre esos jugadores y los demás."
+    },
+    {
+      "title": "Cuanto más antigua es una región, más jugadores venidos de otras tiene", "verdict": "part", "sql": ["11_moved"],
+      "chart": "Porcentaje del top 50 por poder que vino de otra región (mediana)",
+      "key": "El porcentaje de jugadores venidos de otras regiones alcanza su máximo, {m_peak}, en torno al {m_year} de la región, y es menor en las regiones más antiguas.",
+      "why": "En este juego se puede cambiar de región, así que interesaba saber cuánto cambian los primeros puestos con el tiempo.",
+      "how": "Los ID de jefe aumentan en el orden en que se crean las cuentas. Con ese dato se estimó en qué región empezó cada jugador del top 50.",
+      "base": "El top 50 de {mv_sn} regiones",
+      "insight": "Los primeros puestos cambian rápido en torno al primer año. Valdría la pena probar entonces contenidos de alianza que reúnan a los jugadores nuevos y a los que ya estaban.",
+      "result": "Fue del 0% durante los primeros nueve meses y subió hasta el {m_peak} en torno al {m_year}. Después volvió a bajar. La región donde se creó cada cuenta se estimó con el ID de jefe, que aumenta en el orden en que se crean las cuentas.",
+      "caution": "En las regiones más antiguas el valor sale bajo porque hay pocas regiones anteriores a ellas. No se pudo distinguir a los jugadores trasladados por la fusión de regiones."
+    },
+    {
+      "title": "Los jugadores de pago cambian más de región", "verdict": "hold", "sql": ["12_moved_by_group"],
+      "chart": "Porcentaje estimado que cambió de región, top 10% de cada región",
+      "key": "El resultado cambia según el método de cálculo, así que no se sacó ninguna conclusión.",
+      "why": "Se quería saber si los jugadores que gastan dinero van de una región a otra en busca de una mejor.",
+      "how": "Se estimó la región de origen del top 10% de cada región y se comparó el porcentaje que cambió de región entre los jugadores de pago y los jugadores con poco o ningún gasto.",
+      "base": "{mg_n} jugadores",
+      "insight": "Se volverá a comprobar cuando los registros diarios muestren quién cambió realmente de región.",
+      "result": "Si solo se cuenta a quienes vienen de regiones más antiguas, hay diferencia: {mp1} de los jugadores de pago y {ml1} de los jugadores con poco o ningún gasto. Si se cuenta también a quienes vienen de regiones más nuevas, los valores son casi iguales: {mp2} y {ml2}.",
+      "caution": "El cambio de región es una estimación basada en el ID de jefe. Se volverá a comprobar cuando los registros diarios confirmen los cambios reales."
+    },
+    {
+      "title": "La forma de gastar cambia según el idioma", "verdict": "yes", "sql": ["13_language"],
+      "chart": "Composición del top 50 de cada región por idioma",
+      "key": "Los jugadores de habla árabe tienen el mayor porcentaje de ballenas ({ar_w}), y los de habla japonesa, el mayor porcentaje de jugadores de pago ({ja_p}).",
+      "why": "Si la forma de gastar cambia según el idioma, las ofertas también deben ser distintas.",
+      "how": "Se dividió por idioma al top 50 de cada región y se comparó el porcentaje de los cuatro grupos.",
+      "base": "{la_n} jugadores de los primeros puestos",
+      "insight": "Valdría la pena probar a mostrar primero ofertas de precio medio a los jugadores de habla japonesa y ofertas de precio alto a los de habla árabe.",
+      "result": "Los jugadores de habla árabe tienen el mayor porcentaje de ballenas: {ar_w}. Entre los de habla japonesa hay pocas ballenas ({ja_w}), pero el porcentaje de jugadores de pago es el mayor ({ja_p}). Entre los de habla coreana, las ballenas son el {ko_w} y los jugadores de pago, el {ko_p}.",
+      "caution": "Solo se comparó el top 50 de regiones fuertes. El grupo de habla árabe es más bien pequeño, con {ar_n} jugadores."
+    },
+    {
+      "title": "Los jugadores abandonan sobre todo al principio", "verdict": "yes", "sql": ["14_leave_when", "00_gone_check"],
+      "chart": "Porcentaje de miembros que seguían jugando, por días desde la apertura de la región",
+      "key": "El {s_early} de los jugadores que abandonaron lo hizo en los dos primeros meses.",
+      "why": "Hay que saber cuándo abandonan los jugadores para decidir en qué momento actuar.",
+      "how": "Para cada jugador se calcularon los días entre la apertura de la región y su última conexión.",
+      "base": "2 regiones con seguimiento diario, {v_n} miembros de alianza",
+      "insight": "Las medidas para jugadores nuevos deberían centrarse en los dos primeros meses, con seguimiento de la retención a 30 y a 60 días.",
+      "result": "Se comprobó la última conexión de {v_n} miembros de alianza que empezaron hacia la apertura de su región. A los 7 días seguía el {s7}, pero a los 30 días solo quedaba el {s30} y a los 60 días, el {s60}. Después el descenso fue más lento, y a los 360 días quedaba el {s360}.",
+      "caution": "Solo se contó a jugadores que entraron en una alianza. Si se incluyera a quienes abandonaron antes de entrar, los valores serían más bajos. Son resultados de las 2 regiones con seguimiento diario. Las dos ocupan puestos más bien bajos por poder y pueden tener más abandono que otras. La hora de la última conexión parece tener un error de hasta unas 2 semanas."
+    },
+    {
+      "title": "Hay tramos del horno en los que muchos jugadores se detienen", "verdict": "yes", "sql": ["15_leave_level"],
+      "chart": "Porcentaje de jugadores que llegaron a un tramo del horno y abandonaron en él",
+      "key": "El {q10} de los jugadores que llegaron al nivel 10 abandonó sin pasar del 14.",
+      "why": "Se esperaba que los jugadores se cansaran y abandonaran en los tramos donde el progreso se vuelve lento.",
+      "how": "Se comprobó el último nivel de horno de quienes abandonaron. Para cada tramo se calculó qué porcentaje de los jugadores que llegaron a él abandonó allí.",
+      "base": "2 regiones con seguimiento diario, {v_n} miembros de alianza",
+      "insight": "Conviene ayudar primero a los jugadores de los niveles 10–19 que llevan varios días sin subir de nivel.",
+      "result": "El {q10} de los jugadores que llegaron al nivel 10 del horno abandonó sin pasar del 14. En los niveles 15–19 abandonó el {q15}, y en los niveles 20–24, el {q20}. Una vez alcanzado el nivel 30, el porcentaje baja mucho, hasta el {q30}.",
+      "caution": "Los jugadores de nivel bajo también son jugadores que empezaron hace poco. Para saber si abandonaron por la dificultad hace falta el tiempo que pasaron en cada nivel. Son resultados de las mismas 2 regiones que en la hipótesis 14."
+    },
+    {
+      "title": "Los jugadores de alianzas débiles abandonan más", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
+      "chart": "Porcentaje de abandono entre jugadores de poder similar",
+      "key": "Con un poder similar, abandonó el {a_low} en las alianzas del puesto 10 o inferior y el {a_lt} en las del top 3. Parte de la diferencia puede deberse a que las mejores alianzas expulsan a los miembros inactivos.",
+      "why": "Gran parte del contenido del juego se juega en alianza, así que se esperaba que una alianza débil lo hiciera menos divertido y llevara al abandono.",
+      "how": "En las alianzas débiles hay muchos jugadores débiles. Para quitar ese efecto, se emparejó a jugadores de poder similar de la misma región.",
+      "base": "{ro_s} regiones, {a_n} jugadores comparados",
+      "insight": "Valdría la pena probar a recomendar alianzas activas a los jugadores cuya alianza ha perdido miembros.",
+      "result": "Se emparejó a jugadores de poder similar de la misma región. Abandonó el {a_low} de los jugadores de alianzas del puesto 10 o inferior, frente al {a_lt} de los jugadores del top 3 con los que se les emparejó. En las alianzas del 4 al 9 el porcentaje también fue mayor: {a_mid}, frente al {a_mt} de los jugadores del top 3 emparejados.",
+      "caution": "Si las mejores alianzas expulsaron a los miembros que llevaban mucho tiempo inactivos, la diferencia sale mayor de lo que es. También puede influir que los jugadores más dedicados se hayan pasado a las mejores alianzas. Por eso el veredicto es “Se cumple en parte”."
+    },
+    {
+      "title": "Los oficiales de alianza abandonan menos", "verdict": "no", "sql": ["17_officer_leave"],
+      "chart": "Porcentaje de abandono entre jugadores de poder similar",
+      "key": "Abandonó el {r_o} de los oficiales y el {r_m} de los miembros normales de poder similar.",
+      "why": "Se esperaba que quienes tienen un cargo siguieran jugando por responsabilidad.",
+      "how": "Se comparó a cada oficial (R4) con 3 miembros normales (R3) de poder similar de la misma región.",
+      "base": "{ro_s} regiones, {r_n} oficiales",
+      "insight": "Valdría la pena probar una función que sugiera pasar a un miembro activo el cargo de un oficial que lleva mucho tiempo sin conectarse.",
+      "result": "Abandonó el {r_o} de los oficiales (R4) y el {r_m} de los miembros normales (R3) de poder similar en la misma región. Los oficiales abandonaron incluso un poco más (intervalo de confianza del 95% de la diferencia: de {r_lo} a {r_hi} puntos porcentuales).",
+      "caution": "Si muchas alianzas expulsan a los miembros inactivos pero conservan a los oficiales, el porcentaje de abandono de los oficiales sale más alto de lo que es. Los líderes quedaron fuera de la comparación porque casi ninguno había abandonado."
+    },
+    {
+      "title": "Los jugadores que suben su propia foto de perfil abandonan menos", "verdict": "part", "sql": ["18_photo_all", "18_photo_pair"],
+      "chart": "Porcentaje de abandono según el tipo de foto",
+      "key": "Abandonó el {ph_p} de quienes usan una imagen del juego y el {ph_c} de quienes subieron su propia foto. La diferencia es grande, pero entre jugadores de poder similar los valores son {pp_p} y {pp_c}.",
+      "why": "Se esperaba que quienes personalizan su perfil tuvieran apego al juego y abandonaran menos.",
+      "how": "Primero se comparó a todos los jugadores. Después se comparó a jugadores de poder similar para ver si la diferencia se mantenía.",
+      "base": "{ro_s} regiones, {ro_p} miembros de alianza",
+      "insight": "Parece que influye mucho que los jugadores más dedicados sean también los que suben una foto. Es difícil reducir el abandono solo con un evento para subir fotos.",
+      "result": "Al comparar a todos los jugadores sin más ajustes, abandonó el {ph_p} de quienes usan una imagen del juego y el {ph_c} de quienes subieron su propia foto, una diferencia grande. Entre jugadores de poder similar, la diferencia se reduce mucho: {pp_p} y {pp_c}.",
+      "caution": "No se sabe cuándo se subió cada foto. El intervalo de confianza del 95% de la diferencia que queda al igualar el poder va de {pp_lo} a {pp_hi} puntos porcentuales."
+    },
+    {
+      "title": "El porcentaje de abandono cambia según el idioma", "verdict": "yes", "sql": ["19_leave_language"],
+      "chart": "Porcentaje de abandono por idioma (más de 7 días sin conectarse)",
+      "key": "Abandonó el {l_es} de los jugadores de habla hispana, el {l_en} de los de habla inglesa y el {l_ru} de los de habla rusa.",
+      "why": "Se esperaba que el abandono dependiera también de lo fácil que es encontrar jugadores que hablen el mismo idioma.",
+      "how": "Se dividió por idioma a los miembros de alianza que empezaron hacia la apertura de su región y se comparó el porcentaje que llevaba más de 7 días sin conectarse.",
+      "base": "2 regiones con seguimiento diario, {lg_n} miembros de alianza",
+      "insight": "Valdría la pena probar a recomendar primero alianzas de su mismo idioma a los jugadores nuevos de los idiomas con más abandono.",
+      "result": "Entre los miembros de alianza que empezaron hacia la apertura de su región, abandonó el {l_es} de los de habla hispana y el {l_en} de los de habla inglesa. Los de habla rusa tuvieron el porcentaje más bajo, {l_ru}, y también fue el más bajo en cada una de las 2 regiones por separado. Entre los de habla coreana fue del {l_ko}.",
+      "caution": "El país de origen de los jugadores y la publicidad que los trajo pueden variar según el idioma. El grupo de habla coreana es pequeño, con {l_kn} jugadores, por lo que su porcentaje puede variar mucho."
+    },
+    {
+      "title": "Los jugadores venidos de otras regiones se quedan más", "verdict": "yes", "sql": ["20_moved_leave"],
+      "chart": "Porcentaje de abandono entre jugadores de poder similar",
+      "key": "Abandonó el {mv_m} de los jugadores venidos de otras regiones y el {mv_n} de los jugadores originales de poder similar.",
+      "why": "Se quería saber si la función de cambiar de región ayuda a retener a los jugadores.",
+      "how": "Se estimó la región de origen con el ID de jefe y se comparó a jugadores de poder similar de la misma región.",
+      "base": "{ro_s} regiones, {mv_p} jugadores venidos de otras regiones",
+      "insight": "Dar ventajas a quienes se trasladan a una región con pocos jugadores podría ayudar a aumentar los jugadores activos.",
+      "result": "Abandonó el {mv_m} de los jugadores venidos de otras regiones y el {mv_n} de los jugadores originales de poder similar en la misma región. El intervalo de confianza del 95% de la diferencia va de {mv_lo} a {mv_hi} puntos porcentuales.",
+      "caution": "Es muy posible que solo hayan cambiado de región los jugadores más dedicados. Es difícil afirmar que el traslado haya reducido el abandono. La región de origen se estimó con el ID de jefe."
+    },
+    {
+      "title": "Los jugadores que se van de una región son los que se quedaron atrás", "verdict": "no", "sql": ["21_transfer"],
+      "chart": "Porcentaje de jugadores que pasaron a otra región en un día",
+      "key": "El número de jugadores que cambiaron de región en un día fue {tr_n}, con {tr_top} en la mitad superior por poder.",
+      "why": "Se esperaba que los jugadores superados por la competencia se fueran a otra región.",
+      "how": "Se compararon las listas de alianza de ayer y de hoy para encontrar a los jugadores que desaparecieron, y se comprobó en qué región están ahora.",
+      "base": "2 regiones con seguimiento diario, {tr_act} jugadores activos",
+      "insight": "En un día se fue el {tr_pw} del poder de los jugadores activos. Parece necesario ayudar a quienes se quedan a reorganizar sus alianzas.",
+      "result": "En las 2 regiones con seguimiento, el número de jugadores que pasaron a otra región en un día fue {tr_n}, con {tr_top} en la mitad superior por poder de los jugadores activos. Cambió de región el {tr_q1} del top 25% y el {tr_q4} del 25% inferior. El número de los que fueron a una región abierta más recientemente fue {tr_new}.",
+      "caution": "Son los registros de un solo día en 2 regiones. Puede ser un movimiento concentrado en el periodo de traslado, así que hay que volver a comprobarlo con registros de varios meses."
+    },
+    {
+      "title": "Las regiones dominadas por la alianza número 1 tienen menos jugadores", "verdict": "hold", "sql": ["22_alliance_gap"],
+      "chart": "Población de la región según el dominio de la alianza número 1 (mediana)",
+      "key": "Al volver a comparar solo regiones con mucha población, la diferencia casi desapareció, así que no se sacó ninguna conclusión.",
+      "why": "Se esperaba que, si una alianza era demasiado fuerte, los jugadores de las demás perdieran las ganas y abandonaran.",
+      "how": "Se calculó cuántas veces más fuerte es la alianza número 1 que la número 2, y se comparó la población de las regiones. Después se repitió la comparación solo con las regiones donde ambas tienen 90 miembros o más.",
+      "base": "{gap_n} regiones",
+      "insight": "Primero hay que averiguar si el dominio surgió porque bajó la población o si la población bajó por el dominio.",
+      "result": "El dominio se midió como el poder de la alianza número 1 dividido entre el de la número 2. En el total de regiones de 2–2.5 años hay {g_lo} jugadores donde el dominio es débil y {g_hi} donde es fuerte. Si solo se comparan las regiones donde las dos primeras alianzas tienen 90 miembros o más, los valores son {gf_lo} y {gf_hi}, casi sin diferencia.",
+      "caution": "La segunda comparación usa solo {gf_n} regiones fuertes donde se conoce el número de miembros de ambas alianzas. En ellas la diferencia entre alianzas también suele ser pequeña, así que no se sacó ninguna conclusión."
+    }
+  ],
+  "ideasNote": "Estas propuestas parten de datos públicos. Su efecto real debe comprobarse con los registros de pago y de conexión del propio juego.",
+  "ideas": [
+    {
+      "title": "Una primera compra pensada para jugadores fuertes con poco o ningún gasto", "from": [4],
+      "what": "Mostrar una oferta de bajo precio con materiales de equipo exclusivo solo a los jugadores con poco o ningún gasto del top 10% de cada región.",
+      "why": "El {light10} del top 10% de cada región son jugadores con poco o ningún gasto, y su nivel de equipo exclusivo es más bajo que el de los jugadores de pago de puesto similar.",
+      "check": "Hacer una prueba A/B: dividir al azar en dos a los jugadores elegidos y mostrar la oferta solo a una mitad. Comparar sobre todo la tasa de primera compra y comprobar también que la tasa de abandono a 7 días no empeore."
+    },
+    {
+      "title": "Alerta temprana de abandono de ballenas", "from": [5, 6],
+      "what": "Avisar al equipo de operaciones si el poder o las bajas de una ballena no aumentan durante varios días, y responder con recompensas para toda la alianza.",
+      "why": "El {o_w} de las ballenas son oficiales de alianza, así que el abandono de una sola puede afectar a toda la alianza.",
+      "check": "Comparar el número de miembros a los 30 días entre las alianzas que perdieron una ballena y otras en condiciones similares que la conservaron."
+    },
+    {
+      "title": "Elección de rivales del SvS que tenga en cuenta las ballenas", "from": [7],
+      "what": "Añadir el número de ballenas a la puntuación con la que se eligen los rivales del SvS.",
+      "why": "Hay {c10} regiones con 10 o más ballenas, así que el resultado puede inclinarse hacia un lado aunque el poder total sea similar.",
+      "check": "Primero, ver en los registros de temporadas pasadas si la diferencia de ballenas se relaciona con la diferencia de puntos. Si hay relación, aplicar el nuevo método solo en algunas regiones y comparar la diferencia de puntos y la participación."
+    },
+    {
+      "title": "Ofertas distintas según el idioma", "from": [13],
+      "what": "Mostrar primero ofertas de precio medio a los jugadores de habla japonesa y ofertas de precio alto a los de habla árabe.",
+      "why": "Entre los jugadores de habla japonesa hay muchos jugadores de pago ({ja_p}) y pocas ballenas ({ja_w}). Entre los de habla árabe, las ballenas son el {ar_w}.",
+      "check": "Hacer pruebas A/B dentro de cada idioma y comparar la tasa de compra y el gasto por jugador."
+    },
+    {
+      "title": "Ayuda para jugadores estancados en los niveles 10–19 del horno", "from": [14, 15],
+      "what": "Dar materiales de construcción y aceleradores a los jugadores de los niveles 10–19 del horno que llevan más de 3 días sin subir de nivel.",
+      "why": "El {q10} de los jugadores que llegaron al nivel 10 abandonó sin pasar del 14, y el {q15} de los que llegaron al nivel 15 abandonó sin pasar del 19.",
+      "check": "Dividir al azar en dos a los jugadores elegidos y comparar a los 14 días la tasa de conexión y la tasa de llegada al nivel 20. Comprobar también que las compras no bajen por los objetos regalados."
+    },
+    {
+      "title": "Recomendar alianzas activas a los jugadores cuya alianza ha perdido miembros", "from": [16, 19],
+      "what": "Si la mitad o más de los miembros de una alianza llevan más de 7 días sin conectarse, recomendar a los que quedan alianzas activas de su mismo idioma.",
+      "why": "Con un poder similar, abandonó el {a_low} de los jugadores de alianzas del puesto 10 o inferior y el {a_lt} de los de alianzas del top 3.",
+      "check": "Mostrar la recomendación solo a una mitad elegida al azar y comparar la tasa de conexión a los 30 días. Al dividir al azar, las dos mitades parten de las mismas condiciones y se puede ver el efecto de la recomendación."
+    }
+  ],
+  "method": [
+    "Datos: este sitio los recopila automáticamente de la API de whiteoutstats.com y de los datos del mapa. Son datos del {date}.",
+    "Alcance: para el número y el reparto de las ballenas se usaron las {servers} regiones. Para comparar el poder se usaron las {full_servers} regiones donde se conoce el poder de todos los jugadores. El equipo y el idioma se compararon entre los primeros puestos, hasta 50 jugadores por región, en las regiones con información detallada.",
+    "Criterio de abandono: se contó como abandono que un jugador esté en la lista de una alianza pero su colonia haya desaparecido del mapa. En las regiones con seguimiento, el {ck_off} de los desaparecidos llevaba más de 7 días sin conectarse, frente a solo el {ck_on} de los que seguían en el mapa. En los primeros puestos de otras regiones, fue el {ck_oth} de los {ck_on_n} desaparecidos.",
+    "Alcance de la comparación de abandono: las hipótesis 16, 17, 18 y 20 usan {ro_p} miembros de las {ro_s} regiones con listas de 10 alianzas o más. Las hipótesis 14, 15, 19 y 21 usan la última conexión y los registros de traslado de las 2 regiones con seguimiento diario.",
+    "Método de comparación: para que las diferencias de poder no oculten el resultado, se comparó dentro de la misma región, entre puestos similares o entre regiones de edad similar.",
+    "Intervalos de confianza: como los jugadores de una misma región se parecen entre sí, se calcularon repitiendo 1,000 veces el muestreo por regiones.",
+    "Límites: no hay registros de pago, así que el nivel de gasto se estimó con los aspectos. Además, son datos de un solo momento y no permiten separar causa y efecto.",
+    "Herramientas: los cálculos se hicieron con SQL (SQLite) y la biblioteca estándar de Python, y los gráficos con HTML, CSS y SVG."
+  ],
+  "next": [
+    "Se reunirán registros diarios para ver cómo cambia la población de una región después de que una ballena abandone o cambie de región.",
+    "Se medirá la constancia por los días seguidos en que sube el poder, y se buscarán las señales que aparecen antes de un abandono."
+  ]
+}

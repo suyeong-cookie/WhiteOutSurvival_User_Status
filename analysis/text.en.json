@@ -350,7 +350,7 @@
     },
     {
       "title": "Recommend active alliances to players left behind", "from": [16, 19],
-      "what": "When more than half of an alliance has not logged in for 7 days, recommend active alliances that share the language to those who remain.",
+      "what": "When half or more of an alliance has not logged in for more than 7 days, recommend active alliances that share the language to those who remain.",
       "why": "At similar power, {a_low} of players in alliances ranked 10th or lower had left, against {a_lt} in the top 3.",
       "check": "Show the recommendation to a random half of the group and compare login rate after 30 days. Both halves start out alike, so the difference shows the effect of the recommendation."
     }

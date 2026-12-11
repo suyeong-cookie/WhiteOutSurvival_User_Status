@@ -7,7 +7,7 @@ const G = ['whale', 'payer', 'light', 'unknown'];
 const SKINS = { whale: [6000220, 6000470, 6000500], payer: [6000570, 6000590, 6000310], light: [6000200, 6000390, 6000120, 6000420], unknown: [6000010, 6000017, 6000030] };
 
 let ready, topic = '';  // topic: 지금 보고 있는 주제
-const load = lang => ready ??= Promise.all([get('report.json'), get(`text.${lang}.json`), new Promise((ok, no) => {
+const load = lang => ready ??= Promise.all([get('report.json'), get(`text.${lang}.json`).catch(() => get('text.en.json')), new Promise((ok, no) => {
   const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: HERE + 'page.css', onload: ok, onerror: no }); document.head.append(l);
 })]).catch(e => { ready = null; throw e; });
 
@@ -144,7 +144,7 @@ function charts(R, T) {
 const table = t => `<div class="an-tw"><table><thead><tr>${t[0].map((h, i) => `<th${i ? '' : ' class="t"'}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map((v, i) => `<td${i ? '' : ' class="t"'}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 export async function render(main, lang, alive) {
-  const [R, raw] = await load(lang === 'ko' ? 'ko' : 'en');
+  const [R, raw] = await load(lang);
   if (!alive()) return;
   // 언어마다 모양이 다른 문구는 "{n}명" 같은 틀로 적어 두고 여기서 함수로 바꾼다
   const c = raw.chart, put = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => k in o ? o[k] : m), rom = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
