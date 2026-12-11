@@ -296,6 +296,7 @@ async function pageKingdoms() {
 const nameWords = s => { const n = String(s ?? '').normalize('NFKC').toLowerCase(); return n.match(/[\p{L}\p{N}]+/gu) || [n.replace(/\s+/g, '')]; };
 const findForm = (q = '', kid = '') => `<form class="uf" role="search"><h2>유저 찾기</h2><div><input id="uq" type="search" placeholder="닉네임 또는 영주 ID" value="${esc(q)}" aria-label="닉네임 또는 영주 ID" autocomplete="off"><input id="uk" inputmode="numeric" placeholder="왕국 번호 (선택)" value="${esc(kid)}" aria-label="왕국 번호, 안 적어도 됩니다"><button class="btn">찾기</button></div></form>`;
 const bindFind = () => { $('.uf').onsubmit = e => { e.preventDefault(); const q = $('#uq').value.trim(), k = $('#uk').value.replace(/\D/g, ''); if (q) location.hash = `#/find/${encodeURIComponent(q)}${k ? '/' + k : ''}`; else if (k) location.hash = `#/k/${k}/players`; else $('#uq').focus(); }; };
+const WAIT = '전체 유저에서 더 찾는 중…';
 async function pageFind(q = '', kid = '') {
   const my = seq, info = await get('search/info.json');
   if (my !== seq) return;
@@ -305,7 +306,7 @@ async function pageFind(q = '', kid = '') {
   const row = (W, m) => [+W.kid, m.c, m.n, W.al[m.a]?.abbr, m.p, m.v];
   const put = r => { const w = nameWords(r[2]), n = w.join(''); if (n === want) same.push(r); else if (kid ? n.includes(want) : w.some((_, i) => i < 4 && w.slice(i).join('').startsWith(want))) near.push(r); };
   if (kid) {
-    const W = await world(kid);
+    const W = await world(kid); await loadAll(W); if (my !== seq) return;
     for (const m of Object.values(W.by)) if (isId && String(m.c) === q) byId.push(row(W, m)); else put(row(W, m));
   } else {
     if (isId) { const k = (await get(`search/i/${+q % 256}.json`))?.[q]; if (k) { const W = await world(String(k)), m = W.by[q]; if (m) byId.push(row(W, m)); } }
@@ -314,18 +315,19 @@ async function pageFind(q = '', kid = '') {
   if (my !== seq) return;
   const order = (a, b) => a[0] - b[0] || (b[4] || 0) - (a[4] || 0); same.sort(order); near.sort(order); // 작은 왕국부터
   const list = (t, rows, max) => rows.length ? `<section class="card"><h2>${t} ${U.p(rows.length.toLocaleString())}</h2>${rows.slice(0, max).map(r => `<a class="li ur" href="#/p/${r[0]}/${r[1]}"><span class="kno">#${r[0]}</span>${face(r[5])}<span class="nm"><b>${esc(r[2])}</b><small>${r[3] ? `[${esc(r[3])}] ` : ''}ID ${r[1]}</small></span><span class="val">${r[4] ? fmt(r[4]) : ''}</span></a>`).join('')}${rows.length > max ? `<div class="pager"><button class="btn" data-more>더 보기</button></div>` : ''}</section>` : '';
-  let max = 50;
+  let max = 50, note = '';
   const draw = () => {
-    $('#ur').innerHTML = list('영주 ID가 같은 유저', byId, max) + list('닉네임이 같은 유저', same, max) + list('비슷한 닉네임', near, max) || `<section class="card"><p style="margin:0"><b>찾지 못했습니다.</b> 닉네임을 앞 글자부터 정확히 적거나 왕국 번호를 같이 적어 보세요. 아직 수집하지 않은 유저일 수도 있습니다.</p></section>`;
+    $('#ur').innerHTML = (note && none(note)) + (list('영주 ID가 같은 유저', byId, max) + list('닉네임이 같은 유저', same, max) + list('비슷한 닉네임', near, max) || note !== WAIT && `<section class="card"><p style="margin:0"><b>찾지 못했습니다.</b> 닉네임을 앞 글자부터 정확히 적거나 왕국 번호를 같이 적어 보세요. 아직 수집하지 않은 유저일 수도 있습니다.</p></section>` || '');
     $('#ur').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { max += 100; draw(); });
   };
-  draw();
-  // 아직 모으지 못한 유저: whiteoutstats 전체 검색에서 더 찾는다
-  if (kid || !REFRESH || want.length < 2) return;
-  const more = await fetch(`${REFRESH}/x/s?q=${encodeURIComponent(q)}`).then(r => r.ok ? r.json() : []).catch(() => []);
-  if (my !== seq || !more.length) return;
+  // 아직 모으지 못한 유저: whiteoutstats 전체 검색에서 더 찾는다 (한 번에 100명까지 준다)
+  if (kid || !REFRESH || want.length < 2) return draw();
+  note = WAIT; draw();
+  const more = await fetch(`${REFRESH}/x/s?q=${encodeURIComponent(q)}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (my !== seq) return;
+  note = !more ? '전체 검색이 잠시 되지 않아 모아 둔 유저만 나옵니다. 잠시 뒤에 다시 찾아 주세요.' : more.length >= 100 ? '같은 이름이 많아 일부만 나옵니다. 왕국 번호를 같이 적으면 그 왕국의 모든 유저 중에서 찾습니다.' : '';
   const have = new Set([...byId, ...same, ...near].map(r => +r[1]));
-  for (const r of more) { found[r[1]] = r; if (have.has(+r[1])) continue; have.add(+r[1]); if (isId && String(r[1]) === q) byId.push(r); else put(r); }
+  for (const r of more || []) { found[r[1]] = r; if (have.has(+r[1])) continue; have.add(+r[1]); if (isId && String(r[1]) === q) byId.push(r); else put(r); }
   same.sort(order); near.sort(order); draw();
 }
 const found = {}; // 전체 검색에서 찾은 유저 (프로필을 처음 열 때 씀)
