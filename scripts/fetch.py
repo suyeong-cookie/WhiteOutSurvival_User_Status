@@ -17,6 +17,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from track import Tracker
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("WOS_DATA_DIR") or ROOT / "data")
 SEARCH = Path(os.environ.get("WOS_SEARCH_DIR") or ROOT / "search")  # 배포할 때만 쓰고 저장하지 않는다
@@ -35,7 +37,12 @@ SKIN_RUN, SKIN_GAP = 500, 2  # 다른 왕국 도시 스킨: 1시간에 최대 50
 FRONT = 24                 # 첫 화면 왕국 수. 전체 명단은 매일, 상위 50명 영웅은 3일마다 받는다
 DAILY = 100                # 순위를 매일 새로 받을 상위 왕국 수
 FRONT_TAGS, OTHER_TAGS = 20, 5  # 왕국마다 명단을 받을 연맹 수 (1개 = 호출 1회, 최대 100명)
-MAX_MB = 750               # 데이터가 이보다 커지면 왕국을 더 늘리지 않는다 (Pages 한도 1GB)
+ROSTERS = 300              # 연맹 명단 전체를 받을 상위 왕국 수
+HEROES, OTHER_HEROES = 50, 10  # 영웅·장비를 받을 인원: 첫 화면 왕국, 나머지 왕국 (전체 순위 100명은 왕국과 관계없이 받는다)
+DETAIL_DAYS = 75           # 새로 받지 않은 지 이만큼 지난 영웅·장비는 지운다
+# Pages 한도는 1GB 이고 사이트에는 유저 찾기 색인(약 100MB)이 더 붙는다. 위 규칙대로면 데이터는 700MB 쯤에서 더 늘지 않는다.
+# 예상보다 커져도 이미 받은 것은 계속 새로 고치고, 처음 받는 것만 건너뛴다
+DETAIL_MB, MAX_MB = 720, 800  # 영웅·장비와 명단, 지도
 RUN_CALLS = 900            # 한 번 실행에서 대량 수집에 쓸 최대 호출 수 (분당 60회라 약 15분)
 COMFORT = 300              # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
 
@@ -257,6 +264,11 @@ def get_map(kid, path="?kid={}&layers=cities&limit=50000"):
 def save_skins(kid, j, full):
     """full 이면 이름까지(rows), 아니면 영주 ID·위치·스킨만(c) 저장한다."""
     cities = [c for c in j.get("cities") or [] if c.get("fid") and c.get("x") is not None and str(c.get("kid")) == kid]
+    path = DATA / "skins" / f"{kid}.json"
+    if cities and not track_changes(kid, read_json(path, {}), cities):
+        write_json(path, {**read_json(path, {}), "ts": int(time.time()), "short": 1})  # 다음에도 이만큼이면 그대로 받아들인다
+        print(f"  {kid} 도시 목록이 {len(cities)}곳으로 크게 줄어 한 번 건너뜀")
+        return len(cities)
     at = (j.get("stats") or {}).get("location_updated_at")
     out = {"v": 2, "ts": int(time.time()), "fetched_at": now_iso(),
            "at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if at else now_iso()}
@@ -267,8 +279,27 @@ def save_skins(kid, j, full):
     else:
         out["c"] = [[c["fid"], c["x"], c["y"], c.get("city_skin_id")] for c in cities]
     if cities:
-        write_json(DATA / "skins" / f"{kid}.json", out)
+        write_json(path, out)
     return len(cities)
+
+
+tracker = None
+
+
+def track_changes(kid, old, cities):
+    """지난번 지도와 비교해 전투력 변화와 왕국 이동을 기록한다. 기록이 실패해도 지도는 저장한다."""
+    global tracker
+    try:
+        tracker = tracker or Tracker(DATA, now_iso()[:10])
+        return tracker.compare(kid, old, cities)
+    except Exception as e:
+        print(f"::warning::{kid} 변화 기록 실패: {type(e).__name__} {e}")
+        return True
+
+
+def save_lost():
+    if tracker:
+        tracker.save()
 
 
 def save_terr(kid):
@@ -298,6 +329,10 @@ def fetch_skins(kid):
     print(f"  {kid} 도시 {n}곳")
 
 
+def data_mb():
+    return sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6
+
+
 def fetch_all_skins(tracked):
     """다른 왕국의 도시 스킨. 첫 화면 왕국부터 전투력 순서로 돌아가며 모두 하루 1번.
     사이트가 거절하면 바로 멈추고 하루 쉰다."""
@@ -316,26 +351,35 @@ def fetch_all_skins(tracked):
         return now - ts.get(k, 0) > 22 * 3600 or k in named and not (DATA / "terr" / f"{k}.json").exists()
 
     todo = [k for k in order if k in front and due_now(k)]
-    if sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6 < MAX_MB:
-        # 안 받은 왕국을 전투력 순서로 먼저, 다음은 오래된 순서
-        todo += sorted((k for k in order if k not in front and due_now(k)), key=lambda k: ts.get(k, 0))
+    grow = data_mb() < MAX_MB
+    # 안 받은 왕국을 전투력 순서로 먼저, 다음은 오래된 순서
+    todo += sorted((k for k in order if k not in front and due_now(k) and (grow or k in ts)), key=lambda k: ts.get(k, 0))
     st["next"] = int(now) + 3300  # 1시간에 1번만
-    got = people = 0
+    got = people = fails = 0
     try:
         for kid in todo[:SKIN_RUN]:
             if time.time() - STARTED > 2400:
                 break
-            ts[kid] = int(now)
+            before, ts[kid] = ts.get(kid, 0), int(now)
             try:
                 people += save_skins(kid, get_map(kid), kid in named)
                 got += 1
                 if kid in named:
                     time.sleep(SKIN_GAP)
                     save_terr(kid)
-            except urllib.error.HTTPError as e:
-                if e.code not in (404, 409):  # 404, 409 는 지도가 없는 왕국
+                fails = 0
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                code = getattr(e, "code", 500)
+                if code >= 500:  # 사이트의 일시 오류. 이 왕국은 다음 시간에 다시 받고, 이어서 3번이면 이번에는 그만한다
+                    ts[kid] = before
+                    fails += 1
+                    print(f"  {kid} 지도 건너뜀: {e}")
+                    if fails >= 3:
+                        raise
+                    time.sleep(20)
+                elif code not in (404, 409):  # 404, 409 는 지도가 없는 왕국. 나머지는 거절이라 하루 쉰다
                     st["next"] = int(now) + 86400
-                    ts.pop(kid)
+                    ts[kid] = before
                     raise
             time.sleep(SKIN_GAP)
     finally:
@@ -596,8 +640,8 @@ def bulk_reserve():
 
 def fetch_bulk(tracked):
     """하루 한도를 중요한 순서로 쓴다.
-    1) 상위 왕국 순위  2) 첫 화면 왕국 명단  3) 추적 왕국 전원  4) 첫 화면 왕국 영웅
-    5) 나머지 왕국을 전투력 순서대로"""
+    1) 전체 순위 100명 영웅  2) 상위 왕국 순위  3) 첫 화면 왕국 명단  4) 추적 왕국 전원
+    5) 첫 화면 왕국 영웅  6) 나머지 왕국을 전투력 순서대로"""
     budget = min(RUN_CALLS, max(0, (quota["day"] or 0) - bulk_reserve()))
     print(f"  대량 수집에 {budget}회 사용")
     ts_path, kt_path = DATA / "detail_ts.json", DATA / "k50_ts.json"
@@ -619,9 +663,11 @@ def fetch_bulk(tracked):
             used += len(chunk)
             yield fetch_details(chunk, ts)
 
-    def members(kid, tags, hours, limit):
+    def members(kid, tags, hours, limit, grow=True):
         nonlocal used
         k = read_json(DATA / "k" / f"{kid}.json", {})
+        if not grow and not k.get("full"):
+            return
         cost = len(k.get("al", [])[:tags])
         if cost and time.time() - k.get("full", 0) > hours * 3600 and room(cost, limit):
             used += cost
@@ -630,12 +676,18 @@ def fetch_bulk(tracked):
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 print(f"  왕국 {kid} 명단 건너뜀: {e}")
 
-    def heroes(kid, hours, limit):
-        top = read_json(DATA / "k" / f"{kid}.json", {}).get("b", {}).get("personal_power", [])[:50]
-        for _ in details([(kid, str(c)) for c, _ in top if due(ts, str(c), hours)], limit):
+    def heroes(kid, n, hours, limit, grow=True):
+        top = read_json(DATA / "k" / f"{kid}.json", {}).get("b", {}).get("personal_power", [])[:n]
+        for _ in details([(kid, str(c)) for c, _ in top if due(ts, str(c), hours) and (grow or str(c) in ts)], limit):
             pass
 
     try:
+        # 전체 순위 페이지의 100명은 오늘 몫이 모자라도 먼저 받는다
+        best100 = [(str(p[0]), str(p[1])) for p in read_json(DATA / "top.json", {}).get("players", [])]
+        todo = [(k, c) for k, c in best100 if k not in tracked and due(ts, c, 70)]
+        if (quota["day"] or 0) >= COMFORT + len(todo):
+            for _ in details(todo, max(budget, len(todo))):
+                pass
         for kid in order[:DAILY]:
             if time.time() - kt.get(kid, 0) > 22 * 3600 and room(1, budget):
                 used += 1
@@ -665,22 +717,39 @@ def fetch_bulk(tracked):
                         cities[c] = {"c": p.get("chief_id"), "x": p["x"], "y": p["y"], "t": now_iso()}
                 write_json(path, {"fetched_at": now_iso(), "rows": list(cities.values())})
         for kid in front:
-            heroes(kid, 70, budget)
-        size = sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6
-        print(f"  데이터 {size:.0f}MB")
-        if size < MAX_MB:
-            # 아직 순위가 없는 왕국이 남았으면 반만 쓰고, 나머지는 그 왕국들에 쓴다
-            share = used + int((budget - used) * (0.8 if len(kt) >= len(order) * 0.98 else 0.5))
-            for kid in order[FRONT:]:
-                if not room(1, share):
-                    break
-                members(kid, OTHER_TAGS, 24 * 14, share)
-                heroes(kid, 24 * 45, share)
+            heroes(kid, HEROES, 70, budget)
+        size = data_mb()
+        grow = size < DETAIL_MB
+        print(f"  데이터 {size:.0f}MB" if grow else f"::warning::데이터가 {size:.0f}MB 라 영웅·장비와 명단은 이미 받은 것만 새로 고침")
+        # 아직 순위가 없는 왕국이 남았으면 반만 쓰고, 나머지는 그 왕국들에 쓴다
+        share = used + int((budget - used) * (0.8 if len(kt) >= len(order) * 0.98 else 0.5))
+        for i, kid in enumerate(order[FRONT:], FRONT):
+            if not room(1, share):
+                break
+            if i < ROSTERS:
+                members(kid, OTHER_TAGS, 24 * 14, share, grow)
+            heroes(kid, OTHER_HEROES, 24 * 45, share, grow)
         print(f"  영웅·장비 누적 {len(ts)}명")
     finally:
         write_json(ts_path, ts)
         write_json(kt_path, kt)
     fetch_others(tracked, budget - used)
+
+
+def prune_details():
+    """더는 새로 받지 않는 유저의 영웅·장비를 지운다. 계속 받는 유저는 45일 안에 새로 받으므로 남는다."""
+    old = time.time() - DETAIL_DAYS * 86400
+    limit, n = datetime.fromtimestamp(old, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), 0
+    for f in (DATA / "d").rglob("*.json"):
+        with f.open("rb") as h:
+            m = re.match(rb'\{"fetched_at":"([^"]+)"', h.read(60))
+        if m and m[1].decode() < limit:
+            f.unlink()
+            n += 1
+    if n:
+        ts = read_json(DATA / "detail_ts.json", {})
+        write_json(DATA / "detail_ts.json", {c: v for c, v in ts.items() if v[0] >= old})
+        print(f"  오래된 영웅·장비 {n}명 지움")
 
 
 def fetch_summary():
@@ -721,7 +790,7 @@ OTHER_BOARDS = CORE_BOARDS + ["furnace", "building_power", "research_power", "ma
 def fetch_one_other(kid, rosters):
     """다른 왕국: 랭킹 상위 50명 (호출 1회) + 상위 2개 연맹 명단과 사진 (호출 2회)."""
     old = read_json(DATA / "k" / f"{kid}.json", {})
-    rosters = rosters and not old.get("full")  # 전체 명단을 받은 왕국은 그대로 둔다
+    rosters = rosters and time.time() - old.get("full", 0) > 30 * 86400  # 전체 명단을 2주마다 받는 왕국은 그대로 둔다
     boards = parse_boards(call(f"/states/{kid}?include=boards&limit=50"))
     if not boards:
         raise ValueError("순위가 비어 있음")
@@ -992,10 +1061,10 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_all_skins, tracked), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (prune_details,), (fetch_all_skins, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (fetch_skins, fetch_all_skins, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
+            if stop and fn not in (prune_details, fetch_skins, fetch_all_skins, save_lost, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)
