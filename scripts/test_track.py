@@ -123,6 +123,17 @@ class TrackTest(unittest.TestCase):
         self.assertEqual(sorted((e[1], e[4]) for e in self.track(1)["in"]), [(77, 5), (88, None)])
         self.assertEqual(self.track(5)["out"], [["2026-12-11", 77, "u77", 1_000_000, 1]])
 
+    def test_old_moves_become_monthly_counts(self):
+        a, b = [city(c) for c in range(1, 11)], [city(c) for c in range(11, 21)]
+        self.run_day("2026-12-09", ("1", a), ("2", b))
+        self.run_day("2026-12-10", ("1", a[2:]), ("2", b + a[:2]))
+        self.run_day("2027-01-13", ("1", a[2:]), ("2", b + a[:2]))
+        self.assertEqual((len(self.track(2)["in"]), self.track(2).get("past")), (2, None))
+        self.run_day("2027-01-14", ("1", a[2:]), ("2", b + a[:2]))
+        self.run_day("2027-01-15", ("1", a[2:]), ("2", b + a[:2]))  # 두 번 세지 않는다
+        self.assertEqual((self.track(2)["in"], self.track(2)["past"]), ([], {"2026-12": [2, 0]}))
+        self.assertEqual((self.track(1)["out"], self.track(1)["past"]), ([], {"2026-12": [0, 2]}))
+
     def test_keeps_thirty_days(self):
         a = [city(c) for c in range(1, 10)]
         for d in range(1, 32):

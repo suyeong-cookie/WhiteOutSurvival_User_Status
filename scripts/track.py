@@ -6,6 +6,8 @@
   new, gone  날짜별로 지도에 새로 나타난 인원, 지도에서 사라진 인원
   in, out    들어온 유저, 나간 유저 [날짜, 영주 ID, 이름, 전투력, 상대 왕국]
              상대 왕국이 null 이면 다른 왕국에서 찾지 못한 상위 유저다.
+  past       보관이 끝난 달의 이동 인원 {"2026-12": [들어옴, 나감]}
+이민은 한 달에 한 번이라 이름은 다음 이민이 시작될 무렵까지만 두고, 그 뒤에는 인원수만 남긴다.
 """
 import json
 import re
@@ -14,7 +16,8 @@ from datetime import date, timedelta
 TOP = 30       # 전투력을 기록할 상위 인원
 FOLLOW = 60    # 한 번 기록한 사람은 이 순위 안에 있는 동안 계속 기록한다
 NAMED = 100    # 상대 왕국을 모르는 유저는 이 순위 안일 때만 이름을 남긴다
-KEEP = 30      # 보관 일수
+KEEP = 30      # 전투력 보관 일수
+KEEP_MOVES = 35  # 들어오고 나간 유저의 이름 보관 일수
 LOST_DAYS = 2  # 사라진 유저를 다른 왕국에서 찾아보는 일수
 RANK_DAYS = 7  # 순위 자료가 이보다 오래된 왕국은 원래 왕국을 찾는 데 쓰지 않는다
 SHORT = .7     # 인원이 이보다 줄면 목록이 잘린 것으로 보고 한 번 건너뛴다
@@ -61,9 +64,13 @@ class Tracker:
                          {"days": [], "p": {}, "n": {}, "new": [], "gone": [], "in": [], "out": []})
 
     def write(self, kid, t):
-        since = self.ago(KEEP)
-        for k in ("in", "out"):
-            t[k] = [e for e in t[k] if e[0] > since][-1500:]
+        since = self.ago(KEEP_MOVES)
+        for i, k in enumerate(("in", "out")):
+            live = [e for e in t[k] if e[0] > since][-1500:]
+            for e in t[k][:len(t[k]) - len(live)]:  # 날짜 순서로 쌓이므로 앞쪽이 지울 기록이다
+                if e[4] is not None:
+                    t.setdefault("past", {}).setdefault(e[0][:7], [0, 0])[i] += 1
+            t[k] = live
         self.dump(self.data / "track" / f"{kid}.json", t)
 
     def save(self):
