@@ -8,7 +8,7 @@ app.js 는 한국어로 쓰고, 올릴 때 이 스크립트가 언어마다 app.
 쓰는 법:
   python scripts/i18n.py <사이트 폴더>        app.js 를 읽어 app.<언어>.js 를 쓴다
   python scripts/i18n.py --keys              번역할 문구 목록(i18n/keys.json)을 새로 만든다
-  python scripts/i18n.py --check             사전에 빠진 문구를 언어별로 보여 준다
+  python scripts/i18n.py --check             사전에 빠진 문구와 '데이터 분석' 글의 틀린 곳을 언어별로 보여 준다
 """
 import json
 import re
@@ -63,6 +63,33 @@ def build(src, lang):
     return js, missing
 
 
+def text_diff(a, b, at=""):
+    """'데이터 분석' 글(analysis/text.<언어>.json)이 한국어 원문과 짝이 맞는지 본다. 틀린 곳을 돌려준다."""
+    if type(a) is not type(b):
+        return [f"{at}: 값의 종류가 다름"]
+    if isinstance(a, dict):
+        if a.keys() != b.keys():
+            return [f"{at}: 항목이 다름 {sorted(a.keys() ^ b.keys())}"]
+        return [x for k in a for x in text_diff(a[k], b[k], f"{at}.{k}" if at else k)]
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return [f"{at}: 개수가 다름 {len(a)} / {len(b)}"]
+        return [x for i, (p, q) in enumerate(zip(a, b)) for x in text_diff(p, q, f"{at}[{i}]")]
+    if not isinstance(a, str):
+        return [] if a == b else [f"{at}: {a} 이어야 함"]
+    if re.search(r"^topics\[\d+\]\.id$|^items\[\d+\]\.(verdict|sql\[\d+\])$", at):  # 코드가 쓰는 값
+        return [] if a == b else [f"{at}: {a} 이어야 함"]
+    out = [f"{at}: 빈 글"] if a.strip() and not b.strip() else []
+    if re.search(HANGUL, b):
+        out.append(f"{at}: 한국어가 남음")
+    if re.search(r"<\w", b):
+        out.append(f"{at}: 태그가 들어감")
+    spots = [set(re.findall(r"\{(\w+)\}", x)) for x in (a, b)]
+    if spots[0] != spots[1] and at != "million":  # million 은 언어마다 단위가 다르다
+        out.append(f"{at}: 숫자 자리가 다름 {sorted(spots[0] ^ spots[1])}")
+    return out
+
+
 def main():
     src = (ROOT / "app.js").read_text(encoding="utf-8")
     if sys.argv[1:] == ["--keys"]:
@@ -74,6 +101,14 @@ def main():
         for lang in LANGS:
             _, miss = build(src, lang)
             print(lang, "빠짐", len(set(miss)), sorted(set(miss))[:20])
+        read = lambda lang: json.loads((ROOT / "analysis" / f"text.{lang}.json").read_text(encoding="utf-8"))
+        ko = read("ko")
+        for lang in LANGS:
+            try:
+                bad = text_diff(ko, read(lang))
+            except (OSError, ValueError) as e:
+                bad = [f"{type(e).__name__}: {e}"]
+            print(lang, "데이터 분석 글 틀린 곳", len(bad), *bad[:30], sep="\n  " if bad else " ")
         return
     site = Path(sys.argv[1])
     src = (site / "app.js").read_text(encoding="utf-8")

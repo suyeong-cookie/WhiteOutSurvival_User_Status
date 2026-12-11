@@ -782,17 +782,25 @@ function kMap(W, head, focus = '') {
   if (focus[0] === 'a') toHive();
 }
 
+// ── 데이터 분석 ──────────────────────────
+// 글과 그래프는 analysis/ 폴더에 따로 있고, 탭을 열 때만 읽는다
+async function pageAnalysis(n, alive) {
+  const A = await import('./analysis/page.js');
+  if (!document.querySelector('.an-h')) await A.render(main, LANG, alive);
+  if (n && alive()) A.jump(n); else if (alive()) scrollTo(0, 0);
+}
+
 // ── 주소와 테마 ───────────────────────────
 let seq = 0, last = '';
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' ? pg : '')));
-  const key = pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' || pg === 'analysis' ? pg : '')));
+  const key = pg === 'analysis' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
-    if (pg === 'k' || pg === 'p') await world(r[0]); else await kingdoms();
+    if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#find').onsubmit = e => { e.preventDefault(); const k = $('#find input').value.replace(/\D/g, ''); if (k) { location.hash = '#/k/' + k; $('#find input').value = ''; } };
@@ -803,7 +811,7 @@ const LANGS = { en: 'English', ko: '\uD55C\uAD6D\uC5B4', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교'][i]; });
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교', '데이터 분석'][i]; });
 $('#find input').placeholder = '왕국 번호'; $('#find input').setAttribute('aria-label', '왕국 번호로 이동');
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);

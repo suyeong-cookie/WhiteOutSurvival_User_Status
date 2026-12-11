@@ -1,0 +1,372 @@
+{
+  "title": "Análise de dados",
+  "lead": "Hipóteses testadas uma a uma com dados públicos de {servers} estados e {people} de jogadores.",
+  "stats": [["Estados", "{servers}"], ["Jogadores", "{people}"], ["Hipóteses testadas", "{hypos}"], ["Data dos dados", "{date}"]],
+  "million": "{m} milhões",
+  "years": "ano {y}",
+  "n": "{n}",
+  "label": {
+    "top": "Principais resultados", "hypo": "Hipótese", "why": "Por que foi levantada", "how": "Como foi analisada", "base": "Dados usados", "insight": "Insight", "more": "Resultado detalhado e ressalvas",
+    "table": "Tabela de dados", "sql": "SQL usado", "sqlFail": "Não foi possível carregar o SQL.", "topics": "Escolher tema", "index": "As {hypos} hipóteses num relance", "next": "Próximo tema", "ideas": "Propostas",
+    "idea": "Proposta", "reason": "Base", "check": "Como testar", "ideaMore": "Base e como testar", "method": "Dados e método", "todo": "O que será verificado depois"
+  },
+  "verdict": { "yes": "Confirmada", "no": "Não se confirmou", "part": "Confirmada em parte", "hold": "Sem conclusão" },
+  "top": [
+    ["{s_early}", "dos jogadores que abandonaram o jogo saíram nos dois primeiros meses", 14],
+    ["{q10}", "dos jogadores que chegaram ao nível 10 da fornalha abandonaram sem passar do 14", 15],
+    ["{l_power}", "do poder do estado está com jogadores com pouco ou nenhum gasto", 3],
+    ["{f_x}×", "a atividade de combate das baleias em relação à dos jogadores pagantes de posição parecida", 5]
+  ],
+  "groups": {
+    "whale": { "name": "Baleias", "desc": "Visuais Esfera de Gelo I–VI" },
+    "payer": { "name": "Pagantes", "desc": "Outros visuais de eventos e da loja" },
+    "light": { "name": "Pouco ou nenhum gasto", "desc": "Visuais de cogumelo, boneco de neve, navio e vulcão" },
+    "unknown": { "name": "Não definidos", "desc": "Cidade padrão e dois castelos sombrios" }
+  },
+  "chart": {
+    "people": "Jogadores", "group": "Grupo", "powerMid": "Poder mediano", "posMid": "Posição mediana no estado", "known": "Jogadores com poder conhecido",
+    "skinH": "Visual", "level": "Nível médio do equipamento exclusivo", "red": "% de equipamento vermelho",
+    "skin": { "planet": "Esfera de Gelo", "other": "Outros visuais", "default": "Cidade padrão", "dark": "Castelo sombrio", "mushroom": "Cogumelo", "ship": "Navio", "volcano": "Vulcão", "snowman": "Boneco de neve" },
+    "tierH": "Nível", "tier": "Nível {t} ou acima", "tierOnly": "Nível {t}", "atLeast": "Nesse nível ou acima", "now": "Nesse nível", "rank": "#{n}",
+    "sharePeople": "% de jogadores", "sharePower": "% do poder",
+    "posH": "Posição por poder no estado", "pos": { "1": "Top 1%", "5": "Top 1–5%", "10": "Top 5–10%", "20": "Top 10–20%", "30": "Top 20–30%", "50": "Top 30–50%", "100": "50% de baixo" },
+    "nearPayer": "Pagantes de posição parecida", "kills": "Abates a cada 100 de poder", "officer": "% de oficiais da aliança",
+    "whalesH": "Baleias no estado", "whalesIn": { "0": "0", "1": "1", "2-4": "2–4", "5-9": "5–9", "10+": "10 ou mais" }, "actual": "Distribuição real", "random": "Distribuição ao acaso",
+    "ageH": "Idade do estado", "age": ["", "6–12 meses", "1–1.5 ano", "1.5–2 anos", "2–2.5 anos", "2.5–3 anos", "3 anos ou mais"], "whaleN": ["Sem baleias", "1 baleia", "2 ou mais baleias"], "servers": "{n} estados",
+    "conc": { "1": "25% com menor concentração", "4": "25% com maior concentração" }, "top5": "fatia do top 5:",
+    "moved": "% vindo de outro estado", "serversH": "Estados", "yearTick": "ano {y}", "months": "{a}–{b} meses", "monthsUp": "{a} meses ou mais",
+    "count": { "older_only": "Só de estados mais antigos", "both_ways": "De mais antigos e mais novos" },
+    "langH": "Idioma", "lang": { "arab": "Árabe", "en": "Inglês", "ko": "Coreano", "fr": "Francês", "tr": "Turco", "zh_tw": "Chinês (trad.)", "de": "Alemão", "ja": "Japonês", "pl": "Polonês", "es": "Espanhol", "ru": "Russo", "id": "Indonésio", "pt": "Português", "th": "Tailandês" },
+    "shield": "Uso do escudo", "dist": "Distância até o centro do mapa (quadrados)",
+    "stayH": "Dias desde a abertura", "day": "Dia {d}", "stay": "Ainda jogavam", "kingdom": "Estado {k}",
+    "furH": "Faixa da fornalha", "fur": { "1": "Antes do nível 10", "10": "Níveis 10–14", "15": "Níveis 15–19", "20": "Níveis 20–24", "25": "Níveis 25–29", "30": "Nível 30 a FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 ou mais" }, "reached": "Chegaram à faixa", "stopped": "Abandonaram nela",
+    "left": "% de abandono",
+    "low": "Alianças da posição 10 ou abaixo", "mid": "Alianças 4–9", "top": "Alianças do top 3", "pairs": "Jogadores comparados",
+    "matched": "Com poder parecido", "all": "Todos os jogadores", "officerR4": "Oficiais (R4)", "memberR3": "Membros comuns (R3)",
+    "plain": "Imagem do jogo", "custom": "Foto própria", "movedIn": "Vindos de outro estado", "native": "Originais",
+    "quartH": "Posição por poder entre os ativos", "quart": ["", "Top 25%", "Top 25–50%", "Top 50–75%", "25% de baixo"],
+    "movedN": "Mudaram de estado", "movedShare": "% que mudou de estado", "newer": "Foram para um estado mais novo",
+    "gapLow": "Terço com menor domínio", "gapHigh": "Terço com maior domínio", "gapAll": "{a}, todos", "gapFull": "{a}, 90+ membros", "gapH": "Idade e alcance"
+  },
+  "topics": [
+    {
+      "id": "pay", "name": "Jogadores pagantes", "items": [1, 2, 3, 4, 13],
+      "head": "Como os jogadores pagantes foram separados",
+      "note": "Os registros de pagamento não são públicos, então o nível de gasto foi estimado pelo visual da cidade e pelo equipamento. As porcentagens foram calculadas com {full_people} jogadores de {full_servers} estados."
+    },
+    {
+      "id": "whale", "name": "Baleias", "items": [5, 6, 7, 8],
+      "head": "Como as baleias foram analisadas",
+      "steps": [["Encontrar as baleias", "Os {whales} jogadores com um visual Esfera de Gelo I–VI foram classificados como baleias."], ["Encontrar jogadores parecidos", "Foram escolhidos os 3 jogadores pagantes de posição mais próxima no mesmo estado."], ["Comparar as diferenças", "Isso reduz as diferenças que vêm de ser um jogador forte e mostra se há traços próprios das baleias."]],
+      "note": "As hipóteses 5 e 6 usam esse método. Nas hipóteses 7 e 8, o método está explicado em cada cartão."
+    },
+    {
+      "id": "churn", "name": "Abandono", "items": [14, 15, 16, 17, 18, 19],
+      "head": "Como foram identificados os jogadores que abandonaram o jogo",
+      "steps": [["Comparar a lista e o mapa", "Quando um jogador fica muito tempo sem entrar, a cidade dele some do mapa. Foram procurados os jogadores que estão na lista de uma aliança, mas não no mapa."], ["Conferir se funciona", "Nos estados acompanhados diariamente, {ck_off} desses jogadores estavam há mais de 7 dias sem entrar."], ["Comparar jogadores parecidos", "Quanto mais fraco o jogador, maior o abandono. Para tirar esse efeito, foram comparados jogadores de poder parecido."]],
+      "note": "As hipóteses 14, 15 e 19 usam diretamente o horário do último acesso."
+    },
+    {
+      "id": "kingdom", "name": "Estados", "items": [9, 10, 11, 12, 20, 21, 22],
+      "head": "Como os estados foram comparados",
+      "steps": [["Agrupar estados parecidos", "A população de um estado muda muito conforme a idade dele. Por isso, foram agrupados estados de idade parecida."], ["Comparar a população", "Entre estados da mesma idade, foi analisado se a população muda conforme o número de baleias ou a diferença entre alianças."], ["Estimar o estado de origem", "Os IDs do chefe aumentam na ordem em que as contas são criadas. Com esse número, foi estimado em que estado cada jogador começou."]]
+    }
+  ],
+  "items": [
+    {
+      "title": "O visual da cidade dá uma ideia do nível de gasto", "verdict": "yes", "sql": ["01_skin_level"],
+      "chart": "Nível médio do equipamento exclusivo por visual, posições 11–30 de cada estado",
+      "key": "O nível médio do equipamento exclusivo é {e_planet} entre os jogadores com Esfera de Gelo e {e_snow} entre os que usam o boneco de neve.",
+      "why": "Os registros de pagamento não são públicos. Jogadores que gastam dinheiro costumam usar visuais de cidade especiais, então o visual foi escolhido como pista.",
+      "how": "Foram reunidos jogadores de posição parecida, da 11 à 30 do estado, para ver se o nível do equipamento muda conforme o visual.",
+      "base": "{e_n} jogadores das primeiras posições",
+      "insight": "Só de olhar o visual já dá para separar o nível de gasto de forma aproximada. As outras hipóteses usam essa mesma classificação.",
+      "result": "Mesmo entre jogadores de posição parecida, o equipamento muda conforme o visual. O nível médio do equipamento exclusivo é {e_planet} com Esfera de Gelo, {e_other} com outros visuais, {e_mush} com o cogumelo e {e_snow} com o boneco de neve. O navio e o vulcão foram classificados no início como visuais pagos, mas tinham níveis baixos ({e_ship} e {e_volc}) e passaram para o grupo de pouco ou nenhum gasto.",
+      "caution": "Quanto mais tempo se joga, mais fácil é juntar visuais, e há jogadores que gastam dinheiro e não usam nenhum. Os jogadores com a cidade padrão têm nível médio de {e_default}. Parece haver jogadores pagantes entre eles, por isso ficaram em um grupo à parte."
+    },
+    {
+      "title": "Quanto mais alto o nível da Esfera de Gelo, menos jogadores restam", "verdict": "yes", "sql": ["02_planet_steps"],
+      "chart": "Jogadores em cada nível da Esfera de Gelo ou acima",
+      "key": "Dos {whales} jogadores com Esfera de Gelo, só {t6} chegaram ao último nível, o VI.",
+      "why": "A Esfera de Gelo é o visual de quem gasta muito. Saber em que nível eles param de subir mostra que parte da oferta vale melhorar.",
+      "how": "Os jogadores com Esfera de Gelo foram procurados em todos os estados e contados por nível.",
+      "base": "{servers} estados",
+      "insight": "Só {r2} passaram do nível I para o II. Vale a pena começar facilitando esse primeiro passo.",
+      "result": "Dos {whales} jogadores com Esfera de Gelo, {t2} têm o nível II ou acima, {t3} o III ou acima e {t6} o último nível, o VI. O poder mediano sobe de {p1} no nível I para {p3} no III.",
+      "caution": "Só dá para ver o visual em uso agora, então o cálculo supõe que os níveis são subidos um a um. No nível IV ou acima há só {t4} jogadores, e por isso uma mudança pequena altera muito as porcentagens."
+    },
+    {
+      "title": "As baleias têm a maior parte do poder do estado", "verdict": "no", "sql": ["03_power_share"],
+      "chart": "Porcentagem de jogadores e de poder por grupo",
+      "key": "As baleias têm {w_power} do poder total do estado, e os jogadores com pouco ou nenhum gasto têm {l_power}.",
+      "why": "Neste jogo, quem gasta mais fica mais forte. Por isso, o esperado era que as baleias tivessem a maior parte do poder do estado.",
+      "how": "Os jogadores foram divididos em quatro grupos, e o poder somado de cada grupo foi comparado.",
+      "base": "{full_servers} estados, {full_people} jogadores",
+      "insight": "A força de um estado vem dos jogadores constantes. É preciso acompanhar quantos deles ficam, junto com a receita.",
+      "result": "As baleias são {w_people} dos jogadores e têm {w_power} do poder. Cada uma tem cerca de {w_times} vezes o poder médio, mas a fatia delas no total do estado é pequena. O grupo que reúne mais poder é o de pouco ou nenhum gasto: {l_people} dos jogadores têm {l_power} do poder.",
+      "caution": "São resultados de {full_servers} estados com muito poder e mais de um ano de idade. O grupo “Não definidos” inclui jogadores pagantes que não usam nenhum visual."
+    },
+    {
+      "title": "A maioria dos jogadores fortes é pagante", "verdict": "part", "sql": ["04_power_position", "04_top10", "04_gear_gap"],
+      "chart": "Composição dos jogadores por posição de poder no estado",
+      "key": "No top 1%, {paid1} são baleias ou jogadores pagantes, mas no top 10% esse valor cai para {paid10}.",
+      "why": "A ideia era ver quantos jogadores ficaram fortes quase sem gastar dinheiro.",
+      "how": "Em cada estado, os jogadores foram ordenados por poder, e a porcentagem dos quatro grupos foi calculada em cada posição.",
+      "base": "{full_servers} estados, {full_people} jogadores",
+      "insight": "No top 10% de cada estado há cerca de {light_per} jogadores com pouco ou nenhum gasto. São bons candidatos para uma oferta de primeira compra.",
+      "result": "No top 1% do estado, as baleias e os jogadores pagantes somam {paid1}. Ao ampliar para o top 10%, caem para {paid10}, e os jogadores com pouco ou nenhum gasto ocupam {light10}.",
+      "caution": "Se o grupo “Não definidos” também for contado como pagante, a porcentagem de jogadores pagantes sobe ainda mais."
+    },
+    {
+      "title": "As baleias lutam mais do que os jogadores pagantes de posição parecida", "verdict": "yes", "sql": ["05_fights"],
+      "chart": "Abates a cada 100 de poder (mediana)",
+      "key": "A atividade de combate das baleias é {f_x} vezes a dos jogadores pagantes de posição parecida.",
+      "why": "Saber do que os jogadores que gastam muito gostam no jogo ajuda a encontrar formas de mantê-los.",
+      "how": "Para cada baleia, foram escolhidos os 3 jogadores pagantes de posição mais próxima no mesmo estado, e foi comparado o quanto lutaram em relação ao próprio poder.",
+      "base": "{f_pairs} baleias",
+      "insight": "Conteúdos que dão motivo para lutar, como temporadas de batalha ou recompensas de honra, podem ajudar a manter as baleias.",
+      "result": "Cada baleia foi comparada com os 3 jogadores pagantes de posição mais próxima no mesmo estado. Em relação ao poder, os abates das baleias são {f_x} vezes os desses jogadores (intervalo de confiança de 95%: de {f_lo} a {f_hi} vezes). As baleias ficaram à frente em {f_win} das {f_pairs} comparações.",
+      "caution": "Os abates são acumulados, então quem joga há mais tempo tem mais. Para saber o quanto se lutou recentemente, é preciso juntar registros diários."
+    },
+    {
+      "title": "As baleias ocupam cargos de comando nas alianças", "verdict": "yes", "sql": ["06_officers"],
+      "chart": "Porcentagem de oficiais da aliança (líder e R4)",
+      "key": "{o_w} das baleias eram oficiais da aliança, contra {o_p} dos jogadores pagantes de posição parecida.",
+      "why": "Se as baleias comandam as alianças, a saída de uma só pode abalar a aliança inteira.",
+      "how": "Para cada baleia, foram escolhidos os 3 jogadores pagantes de posição mais próxima, e os cargos na aliança foram comparados.",
+      "base": "{o_pairs} baleias",
+      "insight": "Quando uma baleia dá sinais de que vai sair, é preciso cuidar também da aliança dela.",
+      "result": "{o_w} das baleias eram oficiais da aliança, contra {o_p} dos jogadores pagantes de posição parecida no mesmo estado. O intervalo de confiança de 95% da diferença vai de {o_lo} a {o_hi} pontos percentuais.",
+      "caution": "São resultados de {o_pairs} baleias cujo cargo pôde ser verificado. Não dá para distinguir se viraram oficiais por serem baleias ou se gastaram mais por serem oficiais."
+    },
+    {
+      "title": "As baleias estão distribuídas por igual entre os estados", "verdict": "no", "sql": ["07_cluster"],
+      "chart": "Número de estados por quantidade de baleias",
+      "key": "Há {c10} estados com 10 ou mais baleias. Se elas estivessem distribuídas ao acaso, haveria {c10r}.",
+      "why": "Se as baleias se concentram de um lado, o SvS, em que os estados se enfrentam, pode acabar muito desigual.",
+      "how": "Uma distribuição das baleias ao acaso foi simulada 300 vezes e comparada com a distribuição real.",
+      "base": "{servers} estados, {whales} baleias",
+      "insight": "Ao escolher os rivais do SvS, considerar o número de baleias além do poder pode reduzir os confrontos desiguais.",
+      "result": "Se as baleias estivessem distribuídas ao acaso, em proporção ao poder de cada estado, haveria {c0r} estados sem baleias, mas na realidade há {c0}. Com 10 ou mais baleias haveria {c10r}, e na realidade há {c10}.",
+      "caution": "Ainda não dá para saber se as baleias mudaram de estado juntas ou se aumentaram juntas ao competir dentro do mesmo estado."
+    },
+    {
+      "title": "As baleias ativam mais o escudo e se reúnem no centro do mapa", "verdict": "no", "sql": ["08_shield_place"],
+      "chart": "Uso do escudo, posições 11–100 de cada estado",
+      "key": "O uso do escudo foi parecido: {sh_w} das baleias e {sh_p} dos jogadores pagantes.",
+      "why": "As baleias têm muito a perder, então o esperado era que protegessem mais a cidade e ocupassem bons lugares.",
+      "how": "O uso do escudo e a distância até o centro do mapa foram comparados por grupo, entre os jogadores das posições 11–100 de cada estado.",
+      "base": "{sh_n} jogadores",
+      "insight": "É difícil identificar as baleias pelo escudo ou pelo local da cidade. O quanto lutam e o cargo na aliança são traços mais claros.",
+      "result": "O uso do escudo foi baixo e parecido em todos: {sh_w} das baleias, {sh_p} dos jogadores pagantes e {sh_l} dos jogadores com pouco ou nenhum gasto. A distância até o centro do mapa também não mudou muito: {d_w} quadrados para as baleias e {d_p} para os jogadores pagantes.",
+      "caution": "São valores de um único momento do dia. Podem ser diferentes nos horários de combate."
+    },
+    {
+      "title": "Estados com baleias têm mais jogadores", "verdict": "yes", "sql": ["09_crowded"],
+      "chart": "População do estado por idade e número de baleias (mediana)",
+      "key": "Estados de 2–2.5 anos têm {s0} jogadores quando não há baleias e {s2} quando há 2 ou mais.",
+      "why": "A ideia era ver se as baleias dão vida ao estado ou fazem outros jogadores saírem.",
+      "how": "Foram reunidos estados de idade parecida, para ver se a população muda conforme o número de baleias.",
+      "base": "{cr_n} estados",
+      "insight": "Para saber se as baleias seguraram as pessoas ou se foram para estados já movimentados, são necessários registros de antes e depois da chegada ou da saída de uma baleia.",
+      "result": "Na comparação entre estados de idade parecida, nas 6 faixas de idade a população era maior onde havia mais baleias. Estados de 2–2.5 anos têm {s0} jogadores quando não há baleias e {s2} quando há 2 ou mais.",
+      "caution": "Em um estado com mais jogadores, também é mais provável haver uma baleia por acaso. Só com esse resultado não dá para apontar a causa."
+    },
+    {
+      "title": "Estados com o poder concentrado em poucos têm menos jogadores", "verdict": "no", "sql": ["10_concentration"],
+      "chart": "População do estado por concentração de poder (mediana)",
+      "key": "Em {q_more} das 6 faixas de idade, os estados com maior concentração tinham mais jogadores, e não menos.",
+      "why": "O esperado era que, com poucos jogadores fortes demais, os outros desanimassem e abandonassem o jogo.",
+      "how": "Foi calculada a fatia do top 5 no poder do top 50, e a população foi comparada entre estados de idade parecida.",
+      "base": "{cc_n} estados",
+      "insight": "O domínio de poucos jogadores fortes não parece levar diretamente à perda de jogadores. A diferença entre alianças é analisada na hipótese 22.",
+      "result": "A concentração foi medida pela fatia do top 5 no poder do top 50. Em {q_more} das 6 faixas de idade, os estados com maior concentração tinham mais jogadores, e não menos.",
+      "caution": "Só foi medida a concentração dentro do top 50. A diferença entre esses jogadores e os demais não entrou na conta."
+    },
+    {
+      "title": "Quanto mais antigo o estado, mais jogadores vindos de outros ele tem", "verdict": "part", "sql": ["11_moved"],
+      "chart": "Porcentagem do top 50 em poder que veio de outro estado (mediana)",
+      "key": "A porcentagem de jogadores vindos de outros estados chega ao máximo, {m_peak}, por volta do {m_year} do estado e é menor nos estados mais antigos.",
+      "why": "Neste jogo é possível mudar de estado, então a dúvida era o quanto as primeiras posições mudam com o tempo.",
+      "how": "Os IDs do chefe aumentam na ordem em que as contas são criadas. Com isso, foi estimado em que estado cada jogador do top 50 começou.",
+      "base": "O top 50 de {mv_sn} estados",
+      "insight": "As primeiras posições mudam rápido por volta do primeiro ano. Vale a pena testar nessa fase conteúdos de aliança que reúnam os jogadores novos e os que já estavam no estado.",
+      "result": "Foi de 0% nos primeiros nove meses e subiu até {m_peak} por volta do {m_year}. Depois voltou a cair. O estado em que cada conta foi criada foi estimado pelo ID do chefe, que aumenta na ordem em que as contas são criadas.",
+      "caution": "Nos estados mais antigos, o valor sai baixo porque há poucos estados anteriores a eles. Não foi possível separar os jogadores transferidos pela fusão de estados."
+    },
+    {
+      "title": "Os jogadores pagantes mudam mais de estado", "verdict": "hold", "sql": ["12_moved_by_group"],
+      "chart": "Porcentagem estimada que mudou de estado, top 10% de cada estado",
+      "key": "O resultado muda conforme o método de cálculo, por isso não foi tirada nenhuma conclusão.",
+      "why": "A ideia era ver se os jogadores que gastam dinheiro vão de um estado a outro em busca de um melhor.",
+      "how": "Foi estimado o estado de origem do top 10% de cada estado, e a porcentagem que mudou de estado foi comparada entre os jogadores pagantes e os jogadores com pouco ou nenhum gasto.",
+      "base": "{mg_n} jogadores",
+      "insight": "A hipótese será testada de novo quando os registros diários mostrarem quem realmente mudou de estado.",
+      "result": "Contando só quem veio de estados mais antigos, há diferença: {mp1} dos jogadores pagantes e {ml1} dos jogadores com pouco ou nenhum gasto. Contando também quem veio de estados mais novos, os valores são quase iguais: {mp2} e {ml2}.",
+      "caution": "A mudança de estado é uma estimativa feita com o ID do chefe. A hipótese será testada de novo quando os registros diários confirmarem as mudanças reais."
+    },
+    {
+      "title": "A forma de gastar muda conforme o idioma", "verdict": "yes", "sql": ["13_language"],
+      "chart": "Composição do top 50 de cada estado por idioma",
+      "key": "Os jogadores que falam árabe têm a maior porcentagem de baleias ({ar_w}), e os que falam japonês, a maior porcentagem de jogadores pagantes ({ja_p}).",
+      "why": "Se a forma de gastar muda conforme o idioma, as ofertas também precisam ser diferentes.",
+      "how": "O top 50 de cada estado foi dividido por idioma, e a porcentagem dos quatro grupos foi comparada.",
+      "base": "{la_n} jogadores das primeiras posições",
+      "insight": "Vale a pena testar mostrar primeiro ofertas de preço médio para os jogadores que falam japonês e ofertas de preço alto para os que falam árabe.",
+      "result": "Os jogadores que falam árabe têm a maior porcentagem de baleias: {ar_w}. Entre os que falam japonês há poucas baleias ({ja_w}), mas a porcentagem de jogadores pagantes é a maior ({ja_p}). Entre os que falam coreano, {ko_w} são baleias e {ko_p} são jogadores pagantes.",
+      "caution": "Só foi comparado o top 50 de estados fortes. O grupo que fala árabe é relativamente pequeno, com {ar_n} jogadores."
+    },
+    {
+      "title": "Os jogadores abandonam o jogo principalmente no começo", "verdict": "yes", "sql": ["14_leave_when", "00_gone_check"],
+      "chart": "Porcentagem de membros que ainda jogavam, por dias desde a abertura do estado",
+      "key": "{s_early} dos jogadores que abandonaram o jogo saíram nos dois primeiros meses.",
+      "why": "É preciso saber quando os jogadores abandonam o jogo para decidir o momento de agir.",
+      "how": "Para cada jogador, foram contados os dias entre a abertura do estado e o último acesso.",
+      "base": "2 estados acompanhados diariamente, {v_n} membros de alianças",
+      "insight": "As ações para jogadores novos devem se concentrar nos dois primeiros meses, com acompanhamento da retenção em 30 e em 60 dias.",
+      "result": "Foi verificado o último acesso de {v_n} membros de alianças que começaram perto da abertura do estado. Após 7 dias, {s7} ainda jogavam, mas após 30 dias restavam só {s30} e, após 60 dias, {s60}. Depois a queda ficou mais lenta, e após 360 dias restavam {s360}.",
+      "caution": "Só foram contados jogadores que entraram em uma aliança. Incluindo quem abandonou antes de entrar, os valores seriam mais baixos. São resultados dos 2 estados acompanhados diariamente. Os dois ocupam posições relativamente baixas em poder e podem ter mais abandono do que outros. O horário do último acesso parece ter um erro de até cerca de 2 semanas."
+    },
+    {
+      "title": "Há faixas da fornalha em que muitos jogadores param", "verdict": "yes", "sql": ["15_leave_level"],
+      "chart": "Porcentagem de jogadores que chegaram a uma faixa da fornalha e abandonaram o jogo nela",
+      "key": "{q10} dos jogadores que chegaram ao nível 10 abandonaram sem passar do 14.",
+      "why": "O esperado era que os jogadores se cansassem e abandonassem o jogo nas faixas em que o progresso fica lento.",
+      "how": "Foi verificado o último nível da fornalha de quem abandonou. Em cada faixa, foi calculada a porcentagem dos jogadores que chegaram a ela e abandonaram ali.",
+      "base": "2 estados acompanhados diariamente, {v_n} membros de alianças",
+      "insight": "É preciso ajudar primeiro os jogadores dos níveis 10–19 que estão há vários dias sem subir de nível.",
+      "result": "{q10} dos jogadores que chegaram ao nível 10 da fornalha abandonaram sem passar do 14. Nos níveis 15–19, {q15} abandonaram, e nos níveis 20–24, {q20}. Depois de chegar ao nível 30, a porcentagem cai muito, para {q30}.",
+      "caution": "Jogadores de nível baixo também são jogadores que começaram há pouco tempo. Para saber se abandonaram por causa da dificuldade, é preciso o tempo que passaram em cada nível. São resultados dos mesmos 2 estados da hipótese 14."
+    },
+    {
+      "title": "Jogadores de alianças fracas abandonam mais", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
+      "chart": "Porcentagem de abandono entre jogadores de poder parecido",
+      "key": "Com poder parecido, {a_low} abandonaram nas alianças da posição 10 ou abaixo e {a_lt} nas do top 3. Parte da diferença pode vir de as melhores alianças expulsarem membros inativos.",
+      "why": "Boa parte do conteúdo do jogo é feita em aliança, então o esperado era que uma aliança fraca deixasse o jogo menos divertido e levasse ao abandono.",
+      "how": "Alianças fracas têm muitos jogadores fracos. Para tirar esse efeito, foram formados pares de jogadores de poder parecido no mesmo estado.",
+      "base": "{ro_s} estados, {a_n} jogadores comparados",
+      "insight": "Vale a pena testar a recomendação de alianças ativas para jogadores cuja aliança perdeu membros.",
+      "result": "Foram formados pares de jogadores de poder parecido no mesmo estado. {a_low} dos jogadores de alianças da posição 10 ou abaixo abandonaram, contra {a_lt} dos jogadores do top 3 com quem formaram par. Nas alianças da posição 4 à 9 a porcentagem também foi maior: {a_mid}, contra {a_mt} dos jogadores do top 3 que formaram par com eles.",
+      "caution": "Se as melhores alianças expulsaram os membros que estavam inativos havia muito tempo, a diferença aparece maior do que é. Também pode haver influência de jogadores mais dedicados que passaram para as melhores alianças. Por isso, o veredito é “Confirmada em parte”."
+    },
+    {
+      "title": "Os oficiais da aliança abandonam menos", "verdict": "no", "sql": ["17_officer_leave"],
+      "chart": "Porcentagem de abandono entre jogadores de poder parecido",
+      "key": "{r_o} dos oficiais abandonaram, contra {r_m} dos membros comuns de poder parecido.",
+      "why": "O esperado era que quem tem um cargo continuasse jogando por responsabilidade.",
+      "how": "Cada oficial (R4) foi comparado com 3 membros comuns (R3) de poder parecido no mesmo estado.",
+      "base": "{ro_s} estados, {r_n} oficiais",
+      "insight": "Vale a pena testar uma função que sugira passar para um membro ativo o cargo de um oficial que está há muito tempo sem entrar.",
+      "result": "{r_o} dos oficiais (R4) abandonaram, contra {r_m} dos membros comuns (R3) de poder parecido no mesmo estado. Os oficiais abandonaram até um pouco mais (intervalo de confiança de 95% da diferença: de {r_lo} a {r_hi} pontos percentuais).",
+      "caution": "Se muitas alianças expulsam os membros inativos, mas mantêm os oficiais, a porcentagem de abandono dos oficiais aparece mais alta do que é. Os líderes ficaram fora da comparação porque quase nenhum deles tinha abandonado."
+    },
+    {
+      "title": "Jogadores que enviam a própria foto de perfil abandonam menos", "verdict": "part", "sql": ["18_photo_all", "18_photo_pair"],
+      "chart": "Porcentagem de abandono por tipo de foto",
+      "key": "{ph_p} dos que usam uma imagem do jogo abandonaram, contra {ph_c} dos que enviaram a própria foto. A diferença é grande, mas entre jogadores de poder parecido os valores são {pp_p} e {pp_c}.",
+      "why": "O esperado era que quem personaliza o perfil tivesse apego ao jogo e abandonasse menos.",
+      "how": "Primeiro foram comparados todos os jogadores. Depois foram comparados jogadores de poder parecido, para ver se a diferença se mantinha.",
+      "base": "{ro_s} estados, {ro_p} membros de alianças",
+      "insight": "Parece pesar muito o fato de os jogadores mais dedicados serem também os que enviam uma foto. É difícil reduzir o abandono só com um evento de envio de fotos.",
+      "result": "Na comparação direta entre todos os jogadores, {ph_p} dos que usam uma imagem do jogo abandonaram, contra {ph_c} dos que enviaram a própria foto, uma diferença grande. Entre jogadores de poder parecido, a diferença diminui muito: {pp_p} e {pp_c}.",
+      "caution": "Não se sabe quando cada foto foi enviada. O intervalo de confiança de 95% da diferença que resta depois de igualar o poder vai de {pp_lo} a {pp_hi} pontos percentuais."
+    },
+    {
+      "title": "A porcentagem de abandono muda conforme o idioma", "verdict": "yes", "sql": ["19_leave_language"],
+      "chart": "Porcentagem de abandono por idioma (mais de 7 dias sem entrar)",
+      "key": "{l_es} dos jogadores que falam espanhol, {l_en} dos que falam inglês e {l_ru} dos que falam russo abandonaram o jogo.",
+      "why": "O esperado era que o abandono dependesse também da facilidade de encontrar jogadores que falam o mesmo idioma.",
+      "how": "Os membros de alianças que começaram perto da abertura do estado foram divididos por idioma, e foi comparada a porcentagem dos que estavam há mais de 7 dias sem entrar.",
+      "base": "2 estados acompanhados diariamente, {lg_n} membros de alianças",
+      "insight": "Vale a pena testar recomendar primeiro alianças do mesmo idioma aos jogadores novos dos idiomas com mais abandono.",
+      "result": "Entre os membros de alianças que começaram perto da abertura do estado, {l_es} dos que falam espanhol e {l_en} dos que falam inglês abandonaram. Os que falam russo tiveram a porcentagem mais baixa, {l_ru}, e ela também foi a mais baixa em cada um dos 2 estados separadamente. Entre os que falam coreano, foi de {l_ko}.",
+      "caution": "O país de origem dos jogadores e a publicidade que os trouxe podem variar conforme o idioma. O grupo que fala coreano é pequeno, com {l_kn} jogadores, por isso a porcentagem dele pode variar muito."
+    },
+    {
+      "title": "Jogadores vindos de outros estados ficam mais", "verdict": "yes", "sql": ["20_moved_leave"],
+      "chart": "Porcentagem de abandono entre jogadores de poder parecido",
+      "key": "{mv_m} dos jogadores vindos de outros estados abandonaram, contra {mv_n} dos jogadores originais de poder parecido.",
+      "why": "A ideia era ver se a função de mudar de estado ajuda a manter os jogadores.",
+      "how": "O estado de origem foi estimado pelo ID do chefe, e foram comparados jogadores de poder parecido no mesmo estado.",
+      "base": "{ro_s} estados, {mv_p} jogadores vindos de outros estados",
+      "insight": "Dar vantagens a quem se muda para um estado com poucos jogadores pode ajudar a aumentar os jogadores ativos.",
+      "result": "{mv_m} dos jogadores vindos de outros estados abandonaram, contra {mv_n} dos jogadores originais de poder parecido no mesmo estado. O intervalo de confiança de 95% da diferença vai de {mv_lo} a {mv_hi} pontos percentuais.",
+      "caution": "É bem possível que só os jogadores mais dedicados tenham mudado de estado. É difícil afirmar que a transferência reduziu o abandono. O estado de origem foi estimado pelo ID do chefe."
+    },
+    {
+      "title": "Quem sai de um estado são os jogadores que ficaram para trás", "verdict": "no", "sql": ["21_transfer"],
+      "chart": "Porcentagem de jogadores que foram para outro estado em um dia",
+      "key": "O número de jogadores que mudaram de estado em um dia foi {tr_n}, com {tr_top} na metade de cima em poder.",
+      "why": "O esperado era que os jogadores superados na competição fossem para outro estado.",
+      "how": "As listas das alianças de ontem e de hoje foram comparadas para encontrar os jogadores que sumiram, e foi verificado em que estado eles estão agora.",
+      "base": "2 estados acompanhados diariamente, {tr_act} jogadores ativos",
+      "insight": "Em um dia, saiu {tr_pw} do poder dos jogadores ativos. Parece necessário ajudar quem ficou a reorganizar as alianças.",
+      "result": "Nos 2 estados acompanhados, o número de jogadores que foram para outro estado em um dia foi {tr_n}, com {tr_top} na metade de cima em poder entre os jogadores ativos. Mudaram de estado {tr_q1} do top 25% e {tr_q4} dos 25% de baixo. O número dos que foram para um estado aberto mais recentemente foi {tr_new}.",
+      "caution": "São registros de um único dia em 2 estados. Pode ser um movimento concentrado no período de transferência, então é preciso verificar de novo com registros de vários meses."
+    },
+    {
+      "title": "Estados dominados pela aliança número 1 têm menos jogadores", "verdict": "hold", "sql": ["22_alliance_gap"],
+      "chart": "População do estado por domínio da aliança número 1 (mediana)",
+      "key": "Numa nova comparação só entre estados com muita população, a diferença quase sumiu, por isso não foi tirada nenhuma conclusão.",
+      "why": "O esperado era que, com uma aliança forte demais, os jogadores das outras desanimassem e abandonassem o jogo.",
+      "how": "Foi calculado quantas vezes a aliança número 1 é mais forte do que a número 2, e a população dos estados foi comparada. Depois, a comparação foi repetida só com os estados em que as duas têm 90 membros ou mais.",
+      "base": "{gap_n} estados",
+      "insight": "Primeiro é preciso verificar se o domínio surgiu porque a população caiu ou se a população caiu por causa do domínio.",
+      "result": "O domínio foi medido como o poder da aliança número 1 dividido pelo da número 2. No total de estados de 2–2.5 anos, há {g_lo} jogadores onde o domínio é fraco e {g_hi} onde é forte. Comparando só os estados em que as duas primeiras alianças têm 90 membros ou mais, os valores são {gf_lo} e {gf_hi}, quase sem diferença.",
+      "caution": "A segunda comparação usa só {gf_n} estados fortes em que se sabe o número de membros das duas alianças. Neles a diferença entre alianças também tende a ser pequena, por isso não foi tirada nenhuma conclusão."
+    }
+  ],
+  "ideasNote": "Estas propostas partem de dados públicos. O efeito real precisa ser testado com os registros de pagamento e de acesso do próprio jogo.",
+  "ideas": [
+    {
+      "title": "Uma primeira compra pensada para jogadores fortes com pouco ou nenhum gasto", "from": [4],
+      "what": "Mostrar uma oferta de baixo preço com materiais de equipamento exclusivo só aos jogadores com pouco ou nenhum gasto do top 10% de cada estado.",
+      "why": "{light10} do top 10% de cada estado são jogadores com pouco ou nenhum gasto, e o nível do equipamento exclusivo deles é mais baixo que o dos jogadores pagantes de posição parecida.",
+      "check": "Fazer um teste A/B: dividir ao acaso os jogadores escolhidos em dois grupos e mostrar a oferta só a um deles. Comparar principalmente a taxa de primeira compra e verificar também se a taxa de abandono em 7 dias não piora."
+    },
+    {
+      "title": "Alerta antecipado de abandono de baleias", "from": [5, 6],
+      "what": "Avisar a equipe de operação se o poder ou os abates de uma baleia não aumentarem por vários dias e responder com recompensas para a aliança toda.",
+      "why": "{o_w} das baleias são oficiais da aliança, então o abandono de uma só pode afetar a aliança inteira.",
+      "check": "Comparar o número de membros após 30 dias entre alianças que perderam uma baleia e alianças em condições parecidas que mantiveram a sua."
+    },
+    {
+      "title": "Escolha de rivais do SvS que leve em conta as baleias", "from": [7],
+      "what": "Incluir o número de baleias na pontuação que define os rivais do SvS.",
+      "why": "Há {c10} estados com 10 ou mais baleias, então o resultado pode pender para um lado mesmo quando o poder total é parecido.",
+      "check": "Primeiro, ver nos registros de temporadas passadas se a diferença de baleias tem relação com a diferença de pontos. Se houver relação, aplicar o novo método só em alguns estados e comparar a diferença de pontos e a participação."
+    },
+    {
+      "title": "Ofertas diferentes por idioma", "from": [13],
+      "what": "Mostrar primeiro ofertas de preço médio aos jogadores que falam japonês e ofertas de preço alto aos que falam árabe.",
+      "why": "Entre os jogadores que falam japonês há muitos jogadores pagantes ({ja_p}) e poucas baleias ({ja_w}). Entre os que falam árabe, {ar_w} são baleias.",
+      "check": "Fazer testes A/B dentro de cada idioma e comparar a taxa de compra e o gasto por jogador."
+    },
+    {
+      "title": "Ajuda para jogadores parados nos níveis 10–19 da fornalha", "from": [14, 15],
+      "what": "Dar materiais de construção e aceleradores aos jogadores dos níveis 10–19 da fornalha que estão há mais de 3 dias sem subir de nível.",
+      "why": "{q10} dos jogadores que chegaram ao nível 10 abandonaram sem passar do 14, e {q15} dos que chegaram ao nível 15 abandonaram sem passar do 19.",
+      "check": "Dividir ao acaso os jogadores escolhidos em dois grupos e comparar, após 14 dias, a taxa de acesso e a taxa de chegada ao nível 20. Verificar também se as compras não diminuem por causa dos itens dados."
+    },
+    {
+      "title": "Recomendar alianças ativas a jogadores cuja aliança perdeu membros", "from": [16, 19],
+      "what": "Se metade ou mais dos membros de uma aliança estiver há mais de 7 dias sem entrar, recomendar aos que ficaram alianças ativas do mesmo idioma.",
+      "why": "Com poder parecido, {a_low} dos jogadores de alianças da posição 10 ou abaixo abandonaram, contra {a_lt} dos jogadores de alianças do top 3.",
+      "check": "Mostrar a recomendação só a uma metade escolhida ao acaso e comparar a taxa de acesso após 30 dias. Com a divisão ao acaso, as duas metades partem das mesmas condições, e dá para ver o efeito da recomendação."
+    }
+  ],
+  "method": [
+    "Dados: este site coleta tudo automaticamente da API do whiteoutstats.com e dos dados do mapa. Os dados são de {date}.",
+    "Alcance: para o número e a distribuição das baleias, foram usados todos os {servers} estados. Para comparar o poder, foram usados os {full_servers} estados em que se conhece o poder de todos os jogadores. O equipamento e o idioma foram comparados entre as primeiras posições, até 50 jogadores por estado, nos estados com informações detalhadas.",
+    "Critério de abandono: foi contado como abandono o jogador que está na lista de uma aliança, mas cuja cidade sumiu do mapa. Nos estados acompanhados, {ck_off} dos que sumiram estavam há mais de 7 dias sem entrar, contra só {ck_on} dos que continuavam no mapa. Nas primeiras posições de outros estados, foi o caso de {ck_oth} dos {ck_on_n} que sumiram.",
+    "Alcance da comparação de abandono: as hipóteses 16, 17, 18 e 20 usam {ro_p} membros dos {ro_s} estados com listas de 10 alianças ou mais. As hipóteses 14, 15, 19 e 21 usam o último acesso e os registros de transferência dos 2 estados acompanhados diariamente.",
+    "Método de comparação: para que as diferenças de poder não escondam o resultado, a comparação foi feita dentro do mesmo estado, entre posições parecidas ou entre estados de idade parecida.",
+    "Intervalos de confiança: como os jogadores de um mesmo estado são parecidos entre si, o cálculo repetiu 1,000 vezes a amostragem por estado.",
+    "Limites: não há registros de pagamento, então o nível de gasto foi estimado pelos visuais. Além disso, os dados são de um único momento e não permitem separar causa e efeito.",
+    "Ferramentas: os cálculos foram feitos com SQL (SQLite) e a biblioteca padrão do Python, e os gráficos, com HTML, CSS e SVG."
+  ],
+  "next": [
+    "Serão reunidos registros diários para ver como a população de um estado muda depois que uma baleia abandona o jogo ou muda de estado.",
+    "A constância será medida pelos dias seguidos em que o poder sobe, e serão buscados os sinais que aparecem antes do abandono."
+  ]
+}
