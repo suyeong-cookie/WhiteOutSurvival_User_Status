@@ -37,7 +37,8 @@ SKIN_RUN, SKIN_GAP = 500, 2  # 다른 왕국 도시 스킨: 1시간에 최대 50
 FRONT = 24                 # 첫 화면 왕국 수. 전체 명단은 매일, 상위 50명 영웅은 3일마다 받는다
 DAILY = 100                # 순위를 매일 새로 받을 상위 왕국 수
 FRONT_TAGS, OTHER_TAGS = 20, 5  # 왕국마다 명단을 받을 연맹 수 (1개 = 호출 1회, 최대 100명)
-MAX_MB = 750               # 데이터가 이보다 커지면 왕국을 더 늘리지 않는다 (Pages 한도 1GB)
+MAX_MB = 750               # 데이터가 이보다 커지면 지도도 첫 화면 왕국만 받는다 (Pages 한도 1GB)
+DETAIL_MB = 600            # 계속 늘어나는 영웅·장비와 명단은 여기서 먼저 멈춰, 매일 하는 지도와 변화 기록의 자리를 남긴다
 RUN_CALLS = 900            # 한 번 실행에서 대량 수집에 쓸 최대 호출 수 (분당 60회라 약 15분)
 COMFORT = 300              # 하루 호출이 이보다 적게 남으면 큰 작업은 건너뛴다
 
@@ -703,7 +704,7 @@ def fetch_bulk(tracked):
             heroes(kid, 70, budget)
         size = sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6
         print(f"  데이터 {size:.0f}MB")
-        if size < MAX_MB:
+        if size < DETAIL_MB:
             # 아직 순위가 없는 왕국이 남았으면 반만 쓰고, 나머지는 그 왕국들에 쓴다
             share = used + int((budget - used) * (0.8 if len(kt) >= len(order) * 0.98 else 0.5))
             for kid in order[FRONT:]:
