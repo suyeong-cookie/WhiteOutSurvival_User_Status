@@ -686,6 +686,7 @@ const RIVER = [[[0, 180], [160, 150], [250, 220], [390, 170], [470, 250], [620, 
 const fcOf = f => f >= 35 ? Math.floor((f - 30) / 5) : 0;
 const shieldOf = m => m.sh * 1000 > Date.now();
 const left = s => { const m = Math.max(1, Math.round((s * 1000 - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return U.dur(d, h, m % 60); };
+const houses = {};
 const DOME = '<g class="dome"><path d="M-1.4 .1A1.4 1.45 0 0 1 1.4 .1A1.4 .85 0 0 1-1.4 .1Z" fill="url(#dome)" stroke="#8fe6ff" stroke-width=".05"/><path d="M-1.1-.3A1.15 1.15 0 0 1-.35-1.05" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".08" stroke-linecap="round"/></g>';
 const pen = document.createElement('canvas').getContext('2d');
 const cityPic = m => `data/img/skin_icon_${m.sk || 6000010 + Math.min(8, fcOf(m.f))}.png`;
@@ -743,17 +744,17 @@ function kMap(W, head, focus = '') {
   const at = (x, y) => { const [X, Y] = proj(x, y); return `data-x="${X.toFixed(1)}" data-y="${Y.toFixed(1)}"`; };
   const plate = (text, aid, y, cls) => { const w = [...text].reduce((s, ch) => s + (ch.charCodeAt(0) > 255 ? 12 : 8), 0) + 26; return `<g class="${cls}" transform="translate(${-w / 2} ${y})"><rect width="${w}" height="18" rx="4" fill="#1b2238" fill-opacity=".86"/><path d="M2-2h16v21l-8-4-8 4z" fill="${color(aid)}"/>${W.al[aid]?.flag ? `<image href="${esc(pic(W.al[aid].flag))}" x="-1" y="-5" width="22" height="22"/>` : ''}<text x="22" y="13.5">${esc(text)}</text></g>`; };
   const artOf = f => f.art || `facility_${Math.min(4, Math.max(1, +f.level || 1))}`;
-  const house = c => `<ellipse cx="2" cy="4" rx="8" ry="3" fill="#5d6390" opacity=".4"/><path d="M-6 3v-6l6-5 6 5v6z" fill="${c}"/><path d="M-8-2 0-9l8 7-2 1-6-5-6 5z" fill="#fff"/><path d="M-1.5 3v-4h3v4z" fill="#ffd257"/>`;
-  const mark = (o, i) => o.f
-    ? `<g class="mk" data-i="${i}" ${at(o.X, o.Y)}>${bld(artOf(o.f))}<g class="low" data-f="${artFoot(artOf(o.f))}" data-u="${UNITS[artOf(o.f)] || 4.2}" data-px="${ART[artOf(o.f)][4]}">${plate(o.f.landmark ? o.f.name : o.f.owner?.abbr || '빈 시설', o.a, -8, 'fp')}</g></g>`
-    : `<g class="mk" data-i="${i}" ${at(o.X, o.Y)}><g class="dot">${house(color(o.a))}</g><g class="ava"><g class="cty"><path d="M-1 0 0-.7 1 0 0 .7z" fill="${color(o.a)}" fill-opacity=".4" stroke="${color(o.a)}" stroke-width=".06"/><image data-h="${cityPic(o.m)}" x="-1.25" y="-1.1" width="2.5" height="1.86"/>${shieldOf(o.m) ? DOME : ''}</g></g></g>`;
+  // 멀리서 보이는 집. 조각 4개를 그림 한 장으로 묶어 빨리 그린다
+  const house = c => houses[c] ??= URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -10 20 18" width="80" height="72"><ellipse cx="2" cy="4" rx="8" ry="3" fill="#5d6390" opacity=".4"/><path d="M-6 3v-6l6-5 6 5v6z" fill="${c}"/><path d="M-8-2 0-9l8 7-2 1-6-5-6 5z" fill="#fff"/><path d="M-1.5 3v-4h3v4z" fill="#ffd257"/></svg>`], { type: 'image/svg+xml' }));
+  const facTag = (o, i) => `<g class="mk" data-i="${i}">${bld(artOf(o.f))}<g class="low" data-f="${artFoot(artOf(o.f))}">${plate(o.f.landmark ? o.f.name : o.f.owner?.abbr || '빈 시설', o.a, -8, 'fp')}</g></g>`;
+  const dotTag = (o, i) => `<image class="dot" data-i="${i}" href="${house(color(o.a))}" x="-9" y="-10" width="20" height="18"/>`;
+  const cityTag = (o, i) => `<g class="mk" data-i="${i}"><g class="cty"><path d="M-1 0 0-.7 1 0 0 .7z" fill="${color(o.a)}" fill-opacity=".4" stroke="${color(o.a)}" stroke-width=".06"/><image href="${cityPic(o.m)}" x="-1.25" y="-1.1" width="2.5" height="1.86"/>${shieldOf(o.m) ? DOME : ''}</g></g>`;
   // 게임처럼 [동그란 용광로 숫자][연맹]이름. 성에 가리지 않게 맨 위에 그린다
   const nameTag = (o, i) => {
-    if (!o.m) return '';
     const ab = W.al[o.m.a]?.abbr, s = (ab ? `[${ab}]` : '') + [...String(o.m.n)].slice(0, 14).join(''), n = fcOf(o.m.f), f = isNum(o.m.f);
     pen.font = '700 11px Pretendard, system-ui, sans-serif';
     const tw = pen.measureText(s).width, w = tw + (f ? 22 : 12), x = -w / 2;
-    return `<g class="mk" data-i="${i}" ${at(o.X, o.Y)}><g class="nmp"><g class="np"><rect x="${x.toFixed(1)}" y="-8" width="${w.toFixed(1)}" height="16" rx="3"/><text x="${(x + (f ? 16 : 6)).toFixed(1)}" y="4">${esc(s)}</text></g>${!f ? '' : n ? `<use class="lv" style="--x:${(x + 1).toFixed(1)}px" href="#fc${n}" x="-11.5" y="-12" width="23" height="24"/>` : `<g class="lv" style="--x:${(x + 1).toFixed(1)}px"><circle r="9.5"/><text class="no2" y="4">${o.m.f}</text></g>`}</g></g>`;
+    return `<g class="mk"><g class="nmp"><g class="np"><rect x="${x.toFixed(1)}" y="-8" width="${w.toFixed(1)}" height="16" rx="3"/><text x="${(x + (f ? 16 : 6)).toFixed(1)}" y="4">${esc(s)}</text></g>${!f ? '' : n ? `<use class="lv" style="--x:${(x + 1).toFixed(1)}px" href="#fc${n}" x="-11.5" y="-12" width="23" height="24"/>` : `<g class="lv" style="--x:${(x + 1).toFixed(1)}px"><circle r="9.5"/><text class="no2" y="4">${o.m.f}</text></g>`}</g></g>`;
   };
   let grid = ''; for (let v = 100; v < 1200; v += 100) grid += `<path d="M${proj(v, 0)}L${proj(v, 1200)}M${proj(0, v)}L${proj(1200, v)}"/>`;
   let axis = ''; for (let v = 200; v < 1200; v += 200) axis += `<g ${at(v, 0)}><text x="-8" y="14" text-anchor="end">X ${v}</text></g><g ${at(0, v)}><text x="-8" y="-4" text-anchor="end">Y ${v}</text></g>`;
@@ -766,14 +767,17 @@ function kMap(W, head, focus = '') {
   <div class="mapbox" id="mb"><svg class="world" role="img" aria-label="왕국 지도"><defs><radialGradient id="dome" cx=".5" cy=".6" r=".6"><stop stop-color="#5fd0ff" stop-opacity=".12"/><stop offset=".65" stop-color="#4fc3ff" stop-opacity=".38"/><stop offset="1" stop-color="#2aa5ff" stop-opacity=".75"/></radialGradient>${[...new Set(placed.map(m => fcOf(m.f)))].filter(Boolean).map(n => fc(n).replace('<svg class="fcb"', `<symbol id="fc${n}"`).replace('</svg>', '</symbol>').replace('<text', '<text style="font-size:25px;font-weight:800;fill:#fff;stroke:#2a0b0b;stroke-width:5px;paint-order:stroke"')).join('')}<clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="dia"><path d="${dia}"/></clipPath><radialGradient id="glow"><stop stop-color="#35d4ff" stop-opacity=".9"/><stop offset=".6" stop-color="#35d4ff" stop-opacity=".55"/><stop offset="1" stop-color="#35d4ff" stop-opacity=".15"/></radialGradient></defs>
   <path d="${dia}" fill="#cdd1ec"/><g clip-path="url(#dia)"><g fill="#a9aed0">${LAND.map(p => `<path d="${poly(p)}" stroke="#a9aed0" stroke-width="14" stroke-linejoin="round"/>`).join('')}</g><g fill="none" stroke="#6f90b8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${RIVER.map(p => `<path d="${poly(p).slice(0, -1)}"/>`).join('')}</g><g class="gl2">${grid}</g><g id="ter"></g></g><path d="${dia}" fill="none" stroke="#8d95c0" stroke-width="2" vector-effect="non-scaling-stroke"/>
   <g class="ax">${axis}</g><g ${at(600, 600)}>${bld('castle')}</g>
-  <g id="wob"></g>${pts.map(mark).join('')}${pts.map(nameTag).join('')}<g id="wol"></g>${hives.map(h => `<g class="hv" ${at(h.x, h.y)}>${plate(U.hive(h.a.abbr, h.n), h.a.aid, -32, '')}</g>`).join('')}<g id="sel" data-x="0" data-y="0" style="display:none"><g><path d="M-1 0 0-.7 1 0 0 .7z" fill="url(#glow)" stroke="#b9f3ff" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path class="pl" d="M-1 0 0-.7 1 0 0 .7z" fill="none" stroke="#35d4ff" stroke-width="3" vector-effect="non-scaling-stroke"/></g></g><g id="arw" data-x="0" data-y="0" style="display:none"><g><path class="ar" d="M0 0-10-12H-4V-24H4V-12H10Z" fill="#12b5f0" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g></g></svg>
+  <g id="wob"></g><g id="mks"></g><g id="tgs"></g><g id="wol"></g>${hives.map(h => `<g class="hv" ${at(h.x, h.y)}>${plate(U.hive(h.a.abbr, h.n), h.a.aid, -32, '')}</g>`).join('')}<g id="sel" data-x="0" data-y="0" style="display:none"><g><path d="M-1 0 0-.7 1 0 0 .7z" fill="url(#glow)" stroke="#b9f3ff" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path class="pl" d="M-1 0 0-.7 1 0 0 .7z" fill="none" stroke="#35d4ff" stroke-width="3" vector-effect="non-scaling-stroke"/></g></g><g id="top"></g><g id="arw" data-x="0" data-y="0" style="display:none"><g><path class="ar" d="M0 0-10-12H-4V-24H4V-12H10Z" fill="#12b5f0" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g></g></svg>
   <div class="hud"><b>#${W.kid}</b><label><input type="checkbox" id="sf" checked>시설</label><label><input type="checkbox" id="sp" checked>플레이어</label><label id="stl" hidden><input type="checkbox" id="st" checked>연맹 영토</label></div>
   <svg class="mini" viewBox="0 0 ${MW} ${MH}" aria-hidden="true"><path d="${dia}" fill="#8f96bd"/>${hives.map(h => { const [X, Y] = proj(h.x, h.y); return `<circle cx="${X}" cy="${Y}" r="26" fill="${color(h.a.aid)}" stroke="#fff" stroke-width="6"/>`; }).join('')}<rect id="vr2" fill="none" stroke="#fff" stroke-width="16" rx="20"/></svg>
   <div class="zoom"><button data-z="0.6" aria-label="확대">+</button><button data-z="1.667" aria-label="축소">−</button><button data-z="0" aria-label="전체 보기">⟲</button></div><div class="pop" id="pop" hidden aria-live="polite"></div></div></div>
   <p class="sub">${U.mapNote(placed.length.toLocaleString(), !W.tracked)} ${W.fAt ? U.facAt(when(W.fAt)) + ' ' : ''}${out('map?kid=' + W.kid, '최신 지도')}</p>`;
 
-  const box = $('#mb'), svg = $('.world'), sel = $('#sel'), arw = $('#arw'); let cx = 600, cy = MH / 2, vw = 0, lastK = 0, near = false, cur = null;
-  const marks = [...svg.querySelectorAll('[data-x]')];
+  const box = $('#mb'), svg = $('.world'), sel = $('#sel'), arw = $('#arw'); let cx = 600, cy = MH / 2, vw = 0, lastK = 0, near = false, cur = null, picked = null, fixed = true;
+  // 큰 왕국은 표시가 수천 개라, 화면에 들어온 것만 만들어 넣고 나가면 뺀다 (숨기기만 하면 브라우저가 계속 계산해 느리다)
+  const marks = pts.map((o, i) => { const [X, Y] = proj(o.X, o.Y); return { o, i, X, Y, off: false, at: null, tagAt: null }; });
+  const still = [...svg.querySelectorAll('[data-x]')].filter(g => !g.id && !g.classList.contains('hv')), hvs = [...svg.querySelectorAll('.hv')];
+  const mks = $('#mks'), tgs = $('#tgs'), nest = document.createElementNS('http://www.w3.org/2000/svg', 'g'), make = h => { nest.innerHTML = h; return nest.firstChild; };
   // 연맹 영토·본부·깃발·함정. 깃발이 수천 개라 화면에 보이는 것만 그린다
   let objs = [], seen = null;
   const tcolor = aid => col[aid] || `hsl(${Math.round(aid * 137.508 % 360)} 60% 46%)`;
@@ -798,43 +802,61 @@ function kMap(W, head, focus = '') {
     $('#ter').innerHTML = territory(T, tcolor); $('#stl').hidden = false;
     find(); draw();
   }).catch(() => { });
-  const ratio = () => svg.clientHeight / (svg.clientWidth || 1) || .8, fit = () => Math.max(MW, MH / ratio()) * 1.04;
+  let bw = 0, bh = 0; const size = () => { bw = svg.clientWidth; bh = svg.clientHeight; }; size();
+  const ratio = () => bh / (bw || 1) || .8, fit = () => Math.max(MW, MH / ratio()) * 1.04;
+  const cull = () => {
+    const k = vw / bw, vh = vw * ratio(), pad = 100 * k + 12, x0 = cx - vw / 2 - pad, x1 = cx + vw / 2 + pad, y0 = cy - vh / 2 - pad, y1 = cy + vh / 2 + pad;
+    const small = k * Math.min(1, Math.max(.35, .95 / k)), grow = g => Math.max(1, near ? g.dataset.u / k / g.dataset.px : 1); // 가까이서는 지도 칸에 맞춰 커진다
+    const fitTo = (g, X, Y) => {
+      if (g.k === k) return; g.k = k; g.setAttribute('transform', `translate(${X} ${Y}) scale(${small})`);
+      const b = g.querySelector('.bld'), low = b && g.querySelector('.low'); if (b) b.setAttribute('transform', `scale(${grow(b)})`);
+      if (low) low.setAttribute('transform', `translate(0 ${Math.max(16, low.dataset.f * grow(b))})`);
+    };
+    for (const g of still) fitTo(g, g.dataset.x, g.dataset.y);
+    let next = null, nextTag = null; // 앞뒤 순서가 유지되게 뒤에서부터 끼워 넣는다
+    for (let i = marks.length - 1; i >= 0; i--) {
+      const r = marks[i], on = !r.off && r.X > x0 && r.X < x1 && r.Y > y0 && r.Y < y1, me = r === picked;
+      if (!on && !r.at && !r.tagAt) continue;
+      const g = !on ? null : r.o.f ? r.fac ??= make(facTag(r.o, i)) : near ? r.city ??= make(cityTag(r.o, i)) : r.dot ??= make(dotTag(r.o, i));
+      if (g !== r.at) { r.at?.remove(); if (g) mks.insertBefore(g, next); r.at = g; if (me) fixed = false; }
+      if (g) { if (g === r.city) { if (!g.k) { g.k = 1; g.setAttribute('transform', `translate(${r.X} ${r.Y})`); } g.classList.toggle('picked', me); } else fitTo(g, r.X, r.Y); next = me && sel.nextSibling === g ? sel : g; }
+      const t = on && r.o.m && (k < .042 || near && me) ? r.tag ??= make(nameTag(r.o, i)) : null, box = me ? $('#top') : tgs;
+      if (t !== r.tagAt || t && t.parentNode !== box) { r.tagAt?.remove(); if (t) box.insertBefore(t, me ? null : nextTag); r.tagAt = t; }
+      if (t) { if (t.k !== k) t.firstChild.setAttribute('transform', `translate(0 ${.62 / k + 4})`); fitTo(t, r.X, r.Y); t.classList.toggle('picked', me); if (!me) nextTag = t; }
+    }
+  };
+  let wait = 0; const later = () => { wait ||= requestAnimationFrame(() => { wait = 0; draw(); }); }; // 휠이나 손가락이 빨라도 한 화면에 한 번만 그린다
   const draw = () => {
-    if (!svg.isConnected || !svg.clientWidth) return;
-    vw = Math.min(fit(), Math.max(svg.clientWidth * .012, vw || (ratio() > 1.1 ? 720 : fit()))); cx = Math.min(MW, Math.max(0, cx)); cy = Math.min(MH, Math.max(0, cy));
-    const vh = vw * ratio(), x = cx - vw / 2, y = cy - vh / 2, k = vw / svg.clientWidth;
+    if (!svg.isConnected || !bw) return;
+    vw = Math.min(fit(), Math.max(bw * .012, vw || (ratio() > 1.1 ? 720 : fit()))); cx = Math.min(MW, Math.max(0, cx)); cy = Math.min(MH, Math.max(0, cy));
+    const vh = vw * ratio(), x = cx - vw / 2, y = cy - vh / 2, k = vw / bw;
     svg.setAttribute('viewBox', `${x} ${y} ${vw} ${vh}`);
     const r = $('#vr2'); r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', vw); r.setAttribute('height', vh);
     const zoomed = k !== lastK;
     if (zoomed) { lastK = k; near = k < .09; svg.classList.toggle('near', near); svg.classList.toggle('badge', k < .042); svg.classList.toggle('close', k < .021); svg.classList.toggle('mid', k < .75);
-      const small = k * Math.min(1, Math.max(.35, .95 / k)), put = [];
-      for (const g of marks) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${g.classList.contains('hv') || g.id ? k : small})`);
-      const grow = g => Math.max(1, near ? g.dataset.u / k / g.dataset.px : 1); // 가까이서는 지도 칸에 맞춰 커진다
-      for (const g of svg.querySelectorAll('.bld')) g.setAttribute('transform', `scale(${grow(g)})`);
-      for (const g of svg.querySelectorAll('.low')) g.setAttribute('transform', `translate(0 ${Math.max(16, g.dataset.f * grow(g))})`);
-      if (near) { for (const g of svg.querySelectorAll('.cty')) g.setAttribute('transform', `scale(${1 / k})`); for (const g of svg.querySelectorAll('.nmp')) g.setAttribute('transform', `translate(0 ${.62 / k + 4})`); }
-      for (const g of svg.querySelectorAll('.hv')) { const X = g.dataset.x / k, Y = g.dataset.y / k, d = [0, 24, -24, 48, -48, 72, -72].find(d => !put.some(p => Math.abs(p[0] - X) < 100 && Math.abs(p[1] - Y - d) < 23)); g.style.display = d == null ? 'none' : ''; if (d != null) { put.push([X, Y + d]); g.setAttribute('transform', `translate(${g.dataset.x} ${+g.dataset.y + d * k}) scale(${k})`); } // 겹치면 숨기지 않고 위아래로 비킨다
-        } }
-    drawW(x, y, vw, vh, k); if (zoomed) mark1();
-    if (near) svg.querySelectorAll('image[data-h]').forEach(i => { const g = i.closest('.mk'), X = +g.dataset.x, Y = +g.dataset.y; if (X > x - 4 && X < x + vw + 4 && Y > y - 4 && Y < y + vh + 4) { i.setAttribute('href', i.dataset.h); i.removeAttribute('data-h'); } });
+      for (const g of [sel, arw]) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${k})`);
+      const put = [];
+      for (const g of hvs) { const X = g.dataset.x / k, Y = g.dataset.y / k, d = [0, 24, -24, 48, -48, 72, -72].find(d => !put.some(p => Math.abs(p[0] - X) < 100 && Math.abs(p[1] - Y - d) < 23)); g.style.display = d == null ? 'none' : ''; if (d != null) { put.push([X, Y + d]); g.setAttribute('transform', `translate(${g.dataset.x} ${+g.dataset.y + d * k}) scale(${k})`); } } // 겹치면 숨기지 않고 위아래로 비킨다
+    }
+    cull(); drawW(x, y, vw, vh, k); if (zoomed || !fixed) mark1();
   };
-  const zoom = (z, fx = .5, fy = .5) => { if (!z) { vw = 0; cx = 600; cy = MH / 2; return draw(); } const o = vw, vh = ratio(); vw = Math.min(fit(), Math.max(svg.clientWidth * .012, vw * z)); cx += (o - vw) * (fx - .5); cy += (o - vw) * vh * (fy - .5); draw(); };
+  const zoom = (z, fx = .5, fy = .5) => { if (!z) { vw = 0; cx = 600; cy = MH / 2; return later(); } const o = vw, vh = ratio(); vw = Math.min(fit(), Math.max(bw * .012, vw * z)); cx += (o - vw) * (fx - .5); cy += (o - vw) * vh * (fy - .5); later(); };
   // 고른 자리 표시. 도시를 가리지 않게 빛나는 바닥은 그림 뒤에, 화살표는 그림 위쪽에 둔다
   const mark1 = () => {
-    if (sel.style.display) return;
-    const el = !cur ? null : cur.k ? svg.querySelector(`#wob image[data-w="${objs.indexOf(cur)}"]`) : svg.querySelector(`.mk[data-i="${pts.indexOf(cur)}"] ${cur.f ? '.bld' : near ? '.cty image' : '.dot'}`);
-    if (el) (el.closest('.mk') || $('#wob')).before(sel); else arw.before(sel);
-    const r = el?.getBoundingClientRect(), half = !r ? 16 : cur.m && near ? 1.15 / lastK : Math.max(16, r.width * .42);
+    if (sel.style.display) { fixed = true; return; }
+    const el = !cur ? null : cur.k ? svg.querySelector(`#wob image[data-w="${objs.indexOf(cur)}"]`) : picked?.at && (picked.at.querySelector('.bld, .cty image') || picked.at);
+    if (picked && !el) { fixed = false; return; } // 화면 밖이면 다시 보일 때 맞춘다
+    (!el ? arw : cur.k ? $('#wob') : picked.at).before(sel); fixed = true;
+    const r = el?.getBoundingClientRect();
+    const half = !r ? 16 : cur.m && near ? 1.15 / lastK : Math.max(16, r.width * .42);
     sel.firstChild.setAttribute('transform', `scale(${half})`);
     arw.firstChild.setAttribute('transform', `translate(0 ${-(r ? Math.max(12, arw.getScreenCTM().f - r.top) : 12) - 4})`);
   };
-  const unpin = () => { sel.style.display = arw.style.display = 'none'; svg.querySelectorAll('.picked').forEach(g => g.classList.remove('picked')); };
+  const unpin = () => { sel.style.display = arw.style.display = 'none'; cur = picked = null; cull(); };
   const pin = (x, y) => { const [X, Y] = proj(x, y); for (const g of [sel, arw]) { g.dataset.x = X; g.dataset.y = Y; g.style.display = ''; g.setAttribute('transform', `translate(${X} ${Y}) scale(${lastK || 1})`); } };
-  const go = (x, y) => { [cx, cy] = proj(x, y); vw = svg.clientWidth * .0165; draw(); pin(x, y); };
+  const go = (x, y) => { [cx, cy] = proj(x, y); vw = bw * .0165; draw(); pin(x, y); };
   const pop = (o, x, y) => {
-    svg.querySelectorAll('.picked').forEach(g => g.classList.remove('picked'));
-    if (o) svg.querySelectorAll(`[data-i="${pts.indexOf(o)}"]`).forEach(g => { g.classList.add('picked'); if (g.querySelector('.nmp')) arw.before(g); }); // 고른 사람의 이름표를 맨 위로
-    cur = o; mark1();
+    cur = o; picked = marks[pts.indexOf(o)] || null; cull(); mark1();
     const p = $('#pop'); p.hidden = false; x ??= o.x; y ??= o.y;
     const body = !o ? `<div class="nm"><b>X ${x} · Y ${y}</b></div>` : o.k
       ? `<img class="fart" width="72" height="64" src="mapart/${o.k}.webp" alt="">${flag(o.al[3], 's')}<div class="nm"><b>[${esc(o.al[1])}] ${o.name}</b><small>${esc(o.al[2] || W.al[o.al[0]]?.name || '')}</small><small>X ${x} · Y ${y}${o.st === 2 ? ' · 건설 중' : ''}</small>${o.next * 1000 > Date.now() ? `<small class="shd">🐻 다음 곰 사냥 ${when(o.next * 1000)}</small>` : o.ms ? `<small>🐻 지난 곰 사냥 ${when(o.ms * 1000)}</small>` : ''}</div>` : o.f
@@ -851,11 +873,12 @@ function kMap(W, head, focus = '') {
     $('#fr').innerHTML = (c ? `<button class="fl" data-xy="${c[1]},${c[2]}"><span class="pinb">⌖</span><span class="nm"><b>X ${c[1]} · Y ${c[2]}</b><small>이 좌표로 이동</small></span></button>` : '') + list.slice(0, 60).map(m => `<button class="fl" data-c="${m.c}"${m.x ? '' : ' disabled'}>${face(m.v)}<span class="nm"><b>${esc(m.n)}</b><small>${tagOf(W, m)} ${fmt(m.p)}</small></span><span class="xy">${m.x ? `${m.x}:${m.y}` : '위치 확인 전'}</span></button>`).join('') || none('찾는 플레이어가 없습니다.');
     const n = aid || '';
     seen = null; $('#ter').style.display = $('#st').checked ? '' : 'none'; for (const g of $('#ter').children) g.style.display = !n || g.dataset.a === n ? '' : 'none';
-    for (const g of svg.querySelectorAll('.mk')) { const o = pts[g.dataset.i]; g.style.display = (!n || String(o.a) === n) && (o.f ? $('#sf').checked : $('#sp').checked) ? '' : 'none'; }
+    for (const r of marks) r.off = !((!n || String(r.o.a) === n) && (r.o.f ? $('#sf').checked : $('#sp').checked));
+    if (lastK) cull();
   };
   $('#fr').onclick = e => { const b = e.target.closest('.fl'); if (!b) return; if (b.dataset.xy) { const [x, y] = b.dataset.xy.split(',').map(Number); go(x, y); pop(null, x, y); if (innerWidth < 760) box.scrollIntoView({ block: 'center' }); } else pick(W.by[b.dataset.c]); };
   $('#mq').oninput = find; $('#mq').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); $('#fr .fl:not([disabled])')?.click(); } };
-  const toHive = () => { const h = hives.find(h => String(h.a.aid) === $('#fa').value.slice(1)); if (h) { [cx, cy] = proj(h.x, h.y); vw = svg.clientWidth * .12; draw(); } };
+  const toHive = () => { const h = hives.find(h => String(h.a.aid) === $('#fa').value.slice(1)); if (h) { [cx, cy] = proj(h.x, h.y); vw = bw * .12; draw(); } };
   $('#fa').onchange = () => { find(); toHive(); draw(); }; $('#sf').onchange = $('#sp').onchange = find; $('#st').onchange = () => { find(); draw(); };
   box.querySelectorAll('[data-z]').forEach(b => b.onclick = () => zoom(+b.dataset.z));
   svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? .8 : 1.25, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, { passive: false });
@@ -870,16 +893,16 @@ function kMap(W, head, focus = '') {
       cx -= (e.clientX - p[0]) * lastK; cy -= (e.clientY - p[1]) * lastK;
     }
     ptr.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptr.size === 2) { const g = spread(), r = svg.getBoundingClientRect(), [a, b] = [...ptr.values()]; if (gap && g) zoom(gap / g, ((a[0] + b[0]) / 2 - r.left) / r.width, ((a[1] + b[1]) / 2 - r.top) / r.height); gap = g; } else draw();
+    if (ptr.size === 2) { const g = spread(), r = svg.getBoundingClientRect(), [a, b] = [...ptr.values()]; if (gap && g) zoom(gap / g, ((a[0] + b[0]) / 2 - r.left) / r.width, ((a[1] + b[1]) / 2 - r.top) / r.height); gap = g; } else later();
   };
   svg.onpointerup = svg.onpointercancel = svg.onpointerleave = e => { ptr.delete(e.pointerId); };
   const exact = e => { // 확대했을 때는 그림의 실제 모양 안을 눌렀는지 본다 (겹치면 앞에 그려진 것)
     const q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; const p = q.matrixTransform(svg.getScreenCTM().inverse());
-    for (let i = pts.length - 1; i >= 0; i--) { const o = pts[i]; if (!o.m) continue; const [X, Y] = proj(o.X, o.Y), dx = (p.x - X) / 1.1, dy = (p.y - Y + .2) / .85; if (dx * dx + dy * dy <= 1 && svg.querySelector(`[data-i="${i}"]`)?.style.display !== 'none') return svg.querySelector(`[data-i="${i}"]`); }
+    for (let i = pts.length - 1; i >= 0; i--) { const o = pts[i]; if (!o.m) continue; const [X, Y] = proj(o.X, o.Y), dx = (p.x - X) / 1.1, dy = (p.y - Y + .2) / .85; if (dx * dx + dy * dy <= 1 && marks[i].at) return marks[i].at; }
     return null;
   };
-  svg.onclick = e => { const g = near && !e.target.closest('[data-w]') ? exact(e) : e.target.closest('[data-i]'); if (g && !moved) { const o = pts[g.dataset.i]; if (o.m && !near) { go(o.X, o.Y); } else pin(o.X, o.Y); pop(o); } const w = e.target.closest('[data-w]'); if (w && !moved) { const o = objs[w.dataset.w]; pin(mid2(o), mid3(o)); pop(o); } };
-  find(); draw(); new ResizeObserver(() => { lastK = 0; draw(); }).observe(svg);
+  svg.onclick = e => { const g = near && !e.target.closest('[data-w]') ? exact(e) || e.target.closest('.bld')?.closest('.mk') : e.target.closest('[data-i]'); if (g && !moved) { const o = pts[g.dataset.i]; if (o.m && !near) { go(o.X, o.Y); } else pin(o.X, o.Y); pop(o); } const w = e.target.closest('[data-w]'); if (w && !moved) { const o = objs[w.dataset.w]; pin(mid2(o), mid3(o)); pop(o); } };
+  find(); draw(); new ResizeObserver(() => { size(); lastK = 0; draw(); }).observe(svg);
   if (focus[0] === 'p' && W.by[focus.slice(1)]?.x) { const m = W.by[focus.slice(1)]; go(m.x + 1, m.y + 1); if (idx.has(m)) pop(pts[idx.get(m)]); }
   if (focus[0] === 'a') toHive();
 }
