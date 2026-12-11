@@ -142,7 +142,7 @@ async function loadWorld(kid) {
     Object.assign(W, { pAt: P?.fetched_at, rAt: R?.fetched_at, fAt: F?.fetched_at, cAt: C?.fetched_at });
   } else {
     const [k, M] = await Promise.all([get(`k/${kid}.json`), get(`skins/${kid}.json`)]);
-    W.map = !!(M?.rows || M?.c);
+    W.map = !!(M?.rows || M?.c); W.all = !!M?.rows;
     for (const [aid, abbr, name, fl] of M?.al || []) ally(aid, { abbr, name, flag: fl });
     for (const [c, u, n, p, f, al, x, y, sk, sh] of M?.rows || []) person(c, { u, n, p, f, a: al, x, y, t: M.at, sk, sh });
     W.full = !!k;
@@ -161,10 +161,29 @@ async function loadWorld(kid) {
     m.ranks[b] = [i + 1, v];
     if (b === 'personal_power') m.p ??= v; if (b === 'kills') m.k ??= v; if (b === 'furnace') m.f ??= v;
   });
-  W.members = Object.values(W.by).sort((a, b) => (b.p || 0) - (a.p || 0));
-  for (const a of W.alliances) a.members = W.members.filter(m => m.a === a.aid);
-  W.alliances.sort((a, b) => (b.power || 0) - (a.power || 0));
+  const group = () => {
+    W.members = Object.values(W.by).sort((a, b) => (b.p || 0) - (a.p || 0));
+    const by = Object.groupBy ? Object.groupBy(W.members, m => m.a) : null;
+    for (const a of W.alliances) a.members = by ? by[a.aid] || [] : W.members.filter(m => m.a === a.aid);
+    W.alliances.sort((a, b) => (b.power || 0) - (a.power || 0));
+  };
+  group();
+  // 지도에서 바로 받은 왕국 전원을 더한다
+  W.addAll = j => {
+    const t = j.stats?.location_updated_at ? new Date(j.stats.location_updated_at * 1000).toISOString() : new Date().toISOString(), cs = (j.cities || []).filter(c => c.fid && String(c.kid) === kid);
+    if (!cs.length) return;
+    for (const c of cs) person(c.fid, { u: c.uid, n: c.nick_name, p: c.power, f: c.stove_lv, r: W.by[c.fid]?.r || (c.alliance_rank ? 'R' + c.alliance_rank : null), x: c.x, y: c.y, t, sk: c.city_skin_id, sh: c.shield_endtime }).a = c.aid;
+    const n = {}; for (const c of cs) n[c.aid] = (n[c.aid] || 0) + 1;
+    for (const a of j.alliances || []) if (n[a.aid]) { const o = W.al[a.aid]; ally(a.aid, { abbr: a.abbr, name: a.name, flag: a.flag_url, power: o?.power ?? a.power_sum, count: o?.count ?? n[a.aid] }); }
+    W.all = W.map = true; group();
+  };
   return W;
+}
+// 작은 왕국은 순위에 든 사람만 저장해 두므로, 화면을 열 때 공개 지도에서 전원을 불러온다
+async function loadAll(W) {
+  if (W.tracked || W.all || !REFRESH) return;
+  W.x4 ??= fetch(`${REFRESH}/x/m/${W.kid}`).then(r => r.ok ? r.json() : null).then(j => j && W.addAll(j)).catch(() => { W.x4 = null; });
+  await Promise.race([W.x4, new Promise(r => setTimeout(r, 8000))]); // 늦으면 저장해 둔 것만 먼저 보여 준다
 }
 
 // ── 공용 조각 ────────────────────────────
@@ -382,6 +401,12 @@ async function movesExtra(W, box) {
 async function pageKingdom(kid, tab = '', sub) {
   const W = await world(kid);
   if (!W.s.power) { main.innerHTML = `<section class="hero"><h1>왕국 #${esc(kid)}</h1><p>이 왕국을 찾지 못했습니다.</p></section>`; return; }
+  if (['a', 'players', 'alliances', 'map'].includes(tab) && !W.tracked && !W.all && REFRESH) {
+    const my = seq;
+    main.innerHTML = kHead(W, tab === 'a' ? 'alliances' : tab) + none('왕국의 모든 유저를 불러오는 중…');
+    await loadAll(W);
+    if (my !== seq) return;
+  }
   if (tab === 'a') return pageAlliance(W, sub);
   const head = kHead(W, tab);
   if (tab === 'players') return kPlayers(W, head);
@@ -411,7 +436,7 @@ function kPlayers(W, head) {
   main.innerHTML = head + wait(W) + `<div class="bar-f"><input id="q" type="search" placeholder="닉네임, 연맹 태그, 영주 ID" aria-label="플레이어 검색"></div><div id="res"></div>`;
   const draw = () => {
     const s = q.toLowerCase(), rows = s ? W.members.filter(m => `${m.n} ${W.al[m.a]?.abbr || ''} ${m.c}`.toLowerCase().includes(s)) : W.members;
-    $('#res').innerHTML = `<p class="sub">${U.p(rows.length.toLocaleString())}${W.tracked ? ' (상위 연맹 40개 명단)' : ' (지금까지 모은 명단)'}</p><div class="pgrid">${rows.slice(0, n).map(m => `<a class="pc" href="#/p/${W.kid}/${m.c}">${face(m.v, 'm')}<span class="nm"><b>${esc(m.n)}</b><small>${tagOf(W, m)} 용광로 ${furnace(m.f)}</small><span>${fmt(m.p)}</span></span></a>`).join('')}</div>${rows.length > n ? '<div class="pager"><button class="btn" id="more">더 보기</button></div>' : ''}`;
+    $('#res').innerHTML = `<p class="sub">${U.p(rows.length.toLocaleString())}${W.tracked ? ' (상위 연맹 40개 명단)' : W.all ? ' (지도에 있는 전원)' : ' (지금까지 모은 명단)'}</p><div class="pgrid">${rows.slice(0, n).map(m => `<a class="pc" href="#/p/${W.kid}/${m.c}">${face(m.v, 'm')}<span class="nm"><b>${esc(m.n)}</b><small>${tagOf(W, m)} 용광로 ${furnace(m.f)}</small><span>${fmt(m.p)}</span></span></a>`).join('')}</div>${rows.length > n ? '<div class="pager"><button class="btn" id="more">더 보기</button></div>' : ''}`;
     if ($('#more')) $('#more').onclick = () => { n += 120; draw(); };
   };
   $('#q').oninput = e => { q = e.target.value.trim(); n = 60; draw(); }; draw();
@@ -487,7 +512,7 @@ function pageAlliance(W, aid) {
   const ms = a.members, fac = W.fs.filter(f => f.owner?.aid === a.aid).length, sel = W.alliances.filter(x => x !== a && x.members.length);
   main.innerHTML = `<section class="hero"><a class="back" href="#/k/${W.kid}/alliances">← 왕국 #${W.kid}</a><div class="who">${flag(a.flag, 'xl')}<div><h1>[${esc(a.abbr)}] ${esc(a.name)}</h1><p>${a.leader ? `맹주 ${esc(a.leader)}, ` : ''}왕국 #${W.kid}</p></div></div></section>
   <div class="acts">${ms.length ? '<button class="btn" id="csv">엑셀(CSV)로 저장</button>' : ''}${W.map ? `<a class="btn" href="#/k/${W.kid}/map/a${a.aid}">지도에서 보기</a>` : ''}${sel.length && ms.length ? `<select id="vs" aria-label="비교할 연맹"><option value="">다른 연맹과 비교</option>${sel.map(x => `<option value="${x.aid}">[${esc(x.abbr)}] ${esc(x.name)}</option>`).join('')}</select>` : ''}</div><div id="vr"></div>
-  <section class="card"><dl class="tiles">${tile('연맹 전투력', fmt(a.power))}${tile('멤버', a.count ? U.p(a.count) : '–')}${ms.length ? tile('평균 전투력', fmt(avg(ms, 'p'))) + tile('처치 합계', fmt(sum(ms, 'k'))) + tile('FC8 이상', U.p(ms.filter(m => m.f >= 70).length)) : ''}${W.fs.length ? tile('보유 시설', U.c(fac)) : ''}</dl></section>
+  <section class="card"><dl class="tiles">${tile('연맹 전투력', fmt(a.power))}${tile('멤버', a.count ? U.p(a.count) : '–')}${ms.length ? tile('평균 전투력', fmt(avg(ms, 'p'))) + tile('처치 합계', ms.some(m => m.k) ? fmt(sum(ms, 'k')) : '–') + tile('FC8 이상', U.p(ms.filter(m => m.f >= 70).length)) : ''}${W.fs.length ? tile('보유 시설', U.c(fac)) : ''}</dl></section>
   <section class="card"><h2>연맹원</h2>${ms.map((m, i) => `<a class="li" href="#/p/${W.kid}/${m.c}"><span class="no">${i + 1}</span>${face(m.v)}<span class="nm"><b>${esc(m.n)}</b><small>${esc(m.r || '')} 용광로 ${furnace(m.f)}, 처치 ${fmt(m.k)}</small></span><span class="val">${fmt(m.p)}</span></a>`).join('') || none('이 연맹의 명단은 수집하지 않았습니다.')}</section>`;
   if ($('#csv')) $('#csv').onclick = () => {
     const c = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -564,6 +589,7 @@ async function playerExtra(m) {
 
 async function pagePlayer(kid, c, tab = '') {
   const W = await world(kid), my = seq;
+  if (tab === 'alliance') { await loadAll(W); if (my !== seq) return; }
   const s = found[c]; // 모아 둔 데이터에 없는 사람은 검색 결과로 먼저 보여 주고 바로 새로고침
   if (!W.by[c] && REFRESH && (s || /^\d{4,12}$/.test(c))) { W.by[c] = { c: +c, ranks: {}, n: s?.[2], p: s?.[4], v: s?.[5], u: s?.[6], f: s?.[7] }; setTimeout(() => refresh(kid, c)); }
   const m = W.by[c];

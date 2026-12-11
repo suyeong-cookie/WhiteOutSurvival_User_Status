@@ -1,6 +1,7 @@
 {
 "(상위 연맹 40개 명단)": "(rosters of the top 40 alliances)",
 "(지금까지 모은 명단)": "(everyone collected so far)",
+"(지도에 있는 전원)": "(everyone on the map)",
 ", 맹주": ", leader",
 ", 처치": ", kills",
 ". 실제 게임과 차이가 날 수 있습니다. 공식 사이트가 아닌 유저 사이트이며, 게임 이미지의 권리는 Century Games에 있습니다.": ". Numbers may differ from the game. This is a fan site, not an official one; game images belong to Century Games.",
@@ -229,6 +230,7 @@
 "왕국 지도": "Kingdom map",
 "왕국 처치 추이": "Kingdom kills over time",
 "왕국 현황": "Kingdom Stats",
+"왕국의 모든 유저를 불러오는 중…": "Loading every player in this kingdom…",
 "왕성 전투 기록": "Castle battle history",
 "왼쪽 왕국 번호": "Left kingdom #",
 "요청이 많습니다. 1분 뒤에 다시 눌러주세요.": "Too many requests. Please try again in a minute.",

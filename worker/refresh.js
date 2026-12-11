@@ -74,6 +74,15 @@ export default {
     if (req.method !== 'GET') return reply({ error: 'method' }, 405);
     const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pkt])\/(\d{1,12})$/);
     if (x) { const r = await site(x[1], x[2]); return reply(r.text, r.status); }
+    const map = path.match(/^\/x\/m\/(\d{1,6})$/); // 왕국 전원: 공개 지도를 그대로 넘긴다 (30분 보관)
+    if (map) {
+      const now = Date.now(), ip = 'm' + (req.headers.get('CF-Connecting-IP') || ''), recent = (visitors.get(ip) || []).filter(t => now - t < 60e3);
+      if (recent.length >= 20) return reply({ error: 'busy' }, 429);
+      if (visitors.size > 2000) visitors.clear();
+      visitors.set(ip, [...recent, now]);
+      const r = await fetch(`https://whiteoutstats.com/api/map?kid=${map[1]}&layers=cities&limit=50000`, { headers: { 'User-Agent': 'wos-server-compare/1.0', Accept: 'application/json' }, cf: { cacheTtl: 1800, cacheEverything: true } }).catch(() => null);
+      return r?.ok ? new Response(r.body, reply('')) : reply({ error: 'api' }, 502);
+    }
     if (path === '/x/s') {
       const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 40);
       if (q.length < 2) return reply('[]');

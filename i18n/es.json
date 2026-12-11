@@ -1,6 +1,7 @@
 {
 "(상위 연맹 40개 명단)": "(miembros de las 40 mejores alianzas)",
 "(지금까지 모은 명단)": "(todos los recopilados hasta ahora)",
+"(지도에 있는 전원)": "(todos los del mapa)",
 ", 맹주": ", líder",
 ", 처치": ", bajas",
 ". 실제 게임과 차이가 날 수 있습니다. 공식 사이트가 아닌 유저 사이트이며, 게임 이미지의 권리는 Century Games에 있습니다.": ". Los datos pueden diferir del juego. Es un sitio de fans, no oficial; las imágenes del juego pertenecen a Century Games.",
@@ -229,6 +230,7 @@
 "왕국 지도": "Mapa de la región",
 "왕국 처치 추이": "Bajas de la región en el tiempo",
 "왕국 현황": "Estadísticas",
+"왕국의 모든 유저를 불러오는 중…": "Cargando a todos los jugadores de la región…",
 "왕성 전투 기록": "Historial de batallas del castillo",
 "왼쪽 왕국 번호": "Región izquierda #",
 "요청이 많습니다. 1분 뒤에 다시 눌러주세요.": "Demasiadas solicitudes. Inténtalo en un minuto.",
