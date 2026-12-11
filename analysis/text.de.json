@@ -1,0 +1,372 @@
+{
+  "title": "Datenanalyse",
+  "lead": "Hypothesen, einzeln geprüft mit öffentlichen Daten aus {servers} Regionen und von {people} Spielern.",
+  "stats": [["Regionen", "{servers}"], ["Spieler", "{people}"], ["Geprüfte Hypothesen", "{hypos}"], ["Datenstand", "{date}"]],
+  "million": "{m} Mio.",
+  "years": "{y}-jährigen",
+  "n": "{n}",
+  "label": {
+    "top": "Wichtigste Ergebnisse", "hypo": "Hypothese", "why": "Warum diese Frage", "how": "Vorgehen", "base": "Datenbasis", "insight": "Erkenntnis", "more": "Ausführliches Ergebnis und Hinweise",
+    "table": "Zahlentabelle", "sql": "SQL zur Berechnung", "sqlFail": "SQL konnte nicht geladen werden.", "topics": "Thema wählen", "index": "Alle {hypos} Hypothesen auf einen Blick", "next": "Nächstes Thema", "ideas": "Vorschläge",
+    "idea": "Vorschlag", "reason": "Grundlage", "check": "So lässt es sich prüfen", "ideaMore": "Grundlage und Prüfung", "method": "Daten und Methode", "todo": "Was als Nächstes geprüft wird"
+  },
+  "verdict": { "yes": "Trifft zu", "no": "Trifft nicht zu", "part": "Trifft teils zu", "hold": "Offen" },
+  "top": [
+    ["{s_early}", "der Ausstiege fallen in die ersten zwei Monate", 14],
+    ["{q10}", "der Spieler, die Ofenstufe 10 erreichten, stiegen aus, bevor sie über Stufe 14 kamen", 15],
+    ["{l_power}", "der Macht in den Regionen halten Nicht- und Wenigzahler", 3],
+    ["{f_x}x", "so viel kämpfen Whales wie Zahler mit ähnlichem Rang", 5]
+  ],
+  "groups": {
+    "whale": { "name": "Whales", "desc": "Skins Frostkugel I–VI" },
+    "payer": { "name": "Zahler", "desc": "Andere Event- und Shop-Skins" },
+    "light": { "name": "Nicht- und Wenigzahler", "desc": "Skins Pilz, Schneemann, Schiff und Vulkan" },
+    "unknown": { "name": "Unklar", "desc": "Standardsiedlung und zwei dunkle Burgen" }
+  },
+  "chart": {
+    "people": "Spieler", "group": "Gruppe", "powerMid": "Macht (Median)", "posMid": "Rang in der Region (Median)", "known": "Spieler mit bekannter Macht",
+    "skinH": "Skin", "level": "Exklusive Ausrüstung, mittlere Stufe", "red": "Anteil roter Ausrüstung",
+    "skin": { "planet": "Frostkugel", "other": "Andere Skins", "default": "Standard", "dark": "Dunkle Burg", "mushroom": "Pilz", "ship": "Schiff", "volcano": "Vulkan", "snowman": "Schneemann" },
+    "tierH": "Stufe", "tier": "Stufe {t} oder höher", "tierOnly": "Stufe {t}", "atLeast": "Diese Stufe oder höher", "now": "Genau diese Stufe", "rank": "#{n}",
+    "sharePeople": "Spieleranteil", "sharePower": "Machtanteil",
+    "posH": "Machtposition in der Region", "pos": { "1": "Top 1%", "5": "Top 1–5%", "10": "Top 5–10%", "20": "Top 10–20%", "30": "Top 20–30%", "50": "Top 30–50%", "100": "Untere 50%" },
+    "nearPayer": "Zahler mit ähnlichem Rang", "kills": "Kills pro 100 Macht", "officer": "Anteil Allianz-Offiziere",
+    "whalesH": "Whales in der Region", "whalesIn": { "0": "0", "1": "1", "2-4": "2–4", "5-9": "5–9", "10+": "10+" }, "actual": "Regionen tatsächlich", "random": "Bei zufälliger Verteilung",
+    "ageH": "Alter der Region", "age": ["", "6–12 Monate", "1–1.5 Jahre", "1.5–2 Jahre", "2–2.5 Jahre", "2.5–3 Jahre", "3+ Jahre"], "whaleN": ["Keine Whales", "1 Whale", "2+ Whales"], "servers": "Regionen: {n}",
+    "conc": { "1": "25% mit geringster Konzentration", "4": "25% mit höchster Konzentration" }, "top5": "Top-5-Anteil",
+    "moved": "Anteil Zugezogener", "serversH": "Regionen", "yearTick": "{y} J.", "months": "{a}–{b} Monate", "monthsUp": "{a}+ Monate",
+    "count": { "older_only": "Nur aus älteren Regionen", "both_ways": "Aus älteren und neueren" },
+    "langH": "Sprache", "lang": { "arab": "Arabisch", "en": "Englisch", "ko": "Koreanisch", "fr": "Französisch", "tr": "Türkisch", "zh_tw": "Chinesisch (trad.)", "de": "Deutsch", "ja": "Japanisch", "pl": "Polnisch", "es": "Spanisch", "ru": "Russisch", "id": "Indonesisch", "pt": "Portugiesisch", "th": "Thai" },
+    "shield": "Schildnutzung", "dist": "Abstand zur Kartenmitte (Felder)",
+    "stayH": "Seit der Öffnung", "day": "Tag {d}", "stay": "Noch im Spiel", "kingdom": "Region {k}",
+    "furH": "Ofenbereich", "fur": { "1": "Unter Stufe 10", "10": "Stufe 10–14", "15": "Stufe 15–19", "20": "Stufe 20–24", "25": "Stufe 25–29", "30": "Stufe 30 bis FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6+" }, "reached": "Bereich erreicht", "stopped": "Dort ausgestiegen",
+    "left": "Ausstiegsquote",
+    "low": "Allianzen Rang 10 und tiefer", "mid": "Allianzen Rang 4–9", "top": "Top-3-Allianzen", "pairs": "Verglichene Spieler",
+    "matched": "Bei ähnlicher Macht", "all": "Alle Spieler", "officerR4": "Offiziere (R4)", "memberR3": "Einfache Mitglieder (R3)",
+    "plain": "Bild aus dem Spiel", "custom": "Eigenes Foto", "movedIn": "Zugezogene Spieler", "native": "Ursprüngliche Spieler",
+    "quartH": "Machtposition unter aktiven Spielern", "quart": ["", "Top 25%", "Top 25–50%", "Top 50–75%", "Untere 25%"],
+    "movedN": "Umgezogen", "movedShare": "Anteil Umgezogener", "newer": "In eine neuere Region",
+    "gapLow": "Drittel mit schwacher Dominanz", "gapHigh": "Drittel mit starker Dominanz", "gapAll": "{a}, alle", "gapFull": "{a}, 90+ Mitglieder", "gapH": "Alter der Region und Auswahl"
+  },
+  "topics": [
+    {
+      "id": "pay", "name": "Zahlende Spieler", "items": [1, 2, 3, 4, 13],
+      "head": "So wurden zahlende Spieler erkannt",
+      "note": "Zahlungsdaten sind nicht öffentlich. Die Ausgaben wurden deshalb anhand von Siedlungs-Skins und Ausrüstung geschätzt. Die Anteile beziehen sich auf {full_people} Spieler in {full_servers} Regionen."
+    },
+    {
+      "id": "whale", "name": "Whales", "items": [5, 6, 7, 8],
+      "head": "So wurden Whales untersucht",
+      "steps": [["Whales finden", "{whales} Spieler mit einem Skin Frostkugel I–VI wurden als Whales eingestuft."], ["Ähnliche Spieler finden", "In derselben Region wurden die drei Zahler mit dem nächstgelegenen Rang gesucht."], ["Unterschiede vergleichen", "Das verringert Unterschiede, die nur von der Stärke kommen. So zeigt sich, ob Whales eigene Merkmale haben."]],
+      "note": "Die Hypothesen 5 und 6 nutzen diese Methode. Bei 7 und 8 steht das Vorgehen auf der jeweiligen Karte."
+    },
+    {
+      "id": "churn", "name": "Ausstieg", "items": [14, 15, 16, 17, 18, 19],
+      "head": "So wurden ausgestiegene Spieler gefunden",
+      "steps": [["Listen und Karte abgleichen", "Nach langer Abwesenheit verschwindet eine Siedlung von der Karte. Gesucht wurden Spieler, die in einer Allianzliste stehen, aber nicht auf der Karte."], ["Methode prüfen", "In den täglich verfolgten Regionen waren {ck_off} dieser Spieler seit mehr als 7 Tagen nicht eingeloggt."], ["Ähnliche Spieler vergleichen", "Schwächere Spieler steigen öfter aus. Um diesen Einfluss auszuschließen, wurden Spieler mit ähnlicher Macht verglichen."]],
+      "note": "Die Hypothesen 14, 15 und 19 nutzen direkt den Zeitpunkt des letzten Logins."
+    },
+    {
+      "id": "kingdom", "name": "Regionen", "items": [9, 10, 11, 12, 20, 21, 22],
+      "head": "So wurden Regionen verglichen",
+      "steps": [["Ähnliche Regionen gruppieren", "Die Spielerzahl hängt stark vom Alter der Region ab. Deshalb wurden Regionen ähnlichen Alters zusammengefasst."], ["Spielerzahlen vergleichen", "Bei gleichem Alter wurde geprüft, ob sich die Spielerzahl je nach Zahl der Whales oder Abstand der Allianzen unterscheidet."], ["Startregion schätzen", "Häuptlings-IDs steigen in der Reihenfolge, in der Konten erstellt werden. Daraus wurde geschätzt, in welcher Region ein Spieler begonnen hat."]]
+    }
+  ],
+  "items": [
+    {
+      "title": "Siedlungs-Skins geben einen Hinweis auf die Ausgaben", "verdict": "yes", "sql": ["01_skin_level"],
+      "chart": "Mittlere Stufe exklusiver Ausrüstung nach Skin, Spieler auf Rang 11–30",
+      "key": "Exklusive Ausrüstung lag bei Spielern mit Frostkugel-Skin im Schnitt auf Stufe {e_planet}, bei Spielern mit Schneemann-Skin auf Stufe {e_snow}.",
+      "why": "Zahlungsdaten sind nicht öffentlich. Wer Geld ausgibt, trägt eher einen besonderen Siedlungs-Skin. Deshalb dienten Skins als Hinweis.",
+      "how": "Verglichen wurden Spieler mit ähnlichem Rang (11–30 in ihrer Region). Geprüft wurde, ob sich ihre Ausrüstungsstufe je nach Skin unterscheidet.",
+      "base": "{e_n} Spieler auf oberen Rängen",
+      "insight": "Schon der Skin erlaubt eine grobe Einteilung nach Ausgaben. Auch die anderen Hypothesen nutzen diese Einteilung.",
+      "result": "Auch bei ähnlichem Rang unterschied sich die Ausrüstung je nach Skin. Die mittlere Stufe exklusiver Ausrüstung beträgt {e_planet} bei Frostkugel, {e_other} bei anderen Skins, {e_mush} bei Pilz und {e_snow} bei Schneemann. Schiff und Vulkan galten zuerst als Skins von Zahlern. Wegen ihrer niedrigen Stufen ({e_ship} und {e_volc}) kamen sie zu den Nicht- und Wenigzahlern.",
+      "caution": "Wer länger spielt, sammelt leichter Skins, und manche Zahler tragen keinen. Spieler mit Standardsiedlung kommen auf Stufe {e_default}. Vermutlich sind auch Zahler darunter, deshalb bilden sie eine eigene Gruppe."
+    },
+    {
+      "title": "Nur wenige Spieler erreichen hohe Frostkugel-Stufen", "verdict": "yes", "sql": ["02_planet_steps"],
+      "chart": "Spieler je Frostkugel-Stufe (diese Stufe oder höher)",
+      "key": "Von {whales} Spielern mit Frostkugel-Skin haben {t6} die letzte Stufe VI erreicht.",
+      "why": "Frostkugel-Skins tragen Spieler, die viel Geld ausgeben. Wer weiß, auf welcher Stufe sie stehen bleiben, erkennt, welches Angebot verbessert werden sollte.",
+      "how": "In allen Regionen wurden Spieler mit Frostkugel-Skin gesucht und nach Stufe gezählt.",
+      "base": "{servers} Regionen",
+      "insight": "Nur {r2} kamen von Stufe I auf Stufe II. Man könnte zuerst versuchen, die Hürde nach der ersten Stufe zu senken.",
+      "result": "Von {whales} Spielern mit Frostkugel-Skin haben {t2} Stufe II oder höher, {t3} Stufe III oder höher und {t6} die letzte Stufe VI. Der Median der Macht steigt von {p1} auf Stufe I bis {p3} auf Stufe III.",
+      "caution": "Sichtbar ist nur der aktuell getragene Skin. Die Werte setzen voraus, dass die Stufen der Reihe nach erreicht wurden. Nur {t4} Spieler haben Stufe IV oder höher, deshalb können diese Anteile stark schwanken."
+    },
+    {
+      "title": "Der größte Teil der Macht einer Region liegt bei Whales", "verdict": "no", "sql": ["03_power_share"],
+      "chart": "Anteil an Spielern und an Macht nach Gruppe",
+      "key": "Whales halten {w_power} der Macht in den Regionen, Nicht- und Wenigzahler {l_power}.",
+      "why": "Wer mehr zahlt, wird stärker. Deshalb wurde erwartet, dass Whales den größten Teil der Macht einer Region besitzen.",
+      "how": "Die Spieler wurden in vier Gruppen geteilt. Für jede Gruppe wurde die gesamte Macht zusammengezählt und verglichen.",
+      "base": "{full_servers} Regionen, {full_people} Spieler",
+      "insight": "Die Stärke einer Region kommt von Spielern, die beständig spielen. Neben dem Umsatz sollte man auch verfolgen, wie viele von ihnen bleiben.",
+      "result": "Whales stellen {w_people} der Spieler und halten {w_power} der Macht. Pro Kopf ist das etwa das {w_times}-Fache des Durchschnitts, doch ihr Anteil an der ganzen Region ist klein. Die meiste Macht liegt bei Nicht- und Wenigzahlern: {l_people} der Spieler halten {l_power} der Macht.",
+      "caution": "Das Ergebnis stammt aus {full_servers} Regionen mit hoher Macht, die seit über einem Jahr geöffnet sind. In der Gruppe „Unklar“ sind auch Zahler ohne Skin."
+    },
+    {
+      "title": "Starke Spieler sind meistens zahlende Spieler", "verdict": "part", "sql": ["04_power_position", "04_top10", "04_gear_gap"],
+      "chart": "Zusammensetzung der Spieler nach Machtposition in der Region",
+      "key": "Im obersten 1% sind {paid1} Whales oder Zahler, in den oberen 10% sind es nur noch {paid10}.",
+      "why": "Es ging darum, wie viele Spieler fast ohne Ausgaben stark geworden sind.",
+      "how": "In jeder Region wurden die Spieler nach Macht geordnet. Für jede Position wurde der Anteil der vier Gruppen berechnet.",
+      "base": "{full_servers} Regionen, {full_people} Spieler",
+      "insight": "In den oberen 10% jeder Region sind etwa {light_per} Nicht- und Wenigzahler. Sie eignen sich gut für ein Angebot zum ersten Kauf.",
+      "result": "Im obersten 1% einer Region machen Whales und Zahler zusammen {paid1} aus. In den oberen 10% sind es nur noch {paid10}. Nicht- und Wenigzahler stellen dort {light10}.",
+      "caution": "Zählt man die Gruppe „Unklar“ zu den Zahlern, steigt deren Anteil."
+    },
+    {
+      "title": "Whales kämpfen mehr als Zahler mit ähnlichem Rang", "verdict": "yes", "sql": ["05_fights"],
+      "chart": "Kills pro 100 Macht (Median)",
+      "key": "Whales kämpften {f_x}-mal so viel wie Zahler mit ähnlichem Rang.",
+      "why": "Wer weiß, was Spielern mit hohen Ausgaben Spaß macht, findet Wege, sie länger zu halten.",
+      "how": "Zu jedem Whale wurden in derselben Region die drei Zahler mit dem nächstgelegenen Rang gesucht. Verglichen wurde, wie viel sie im Verhältnis zu ihrer Macht kämpften.",
+      "base": "{f_pairs} Whales",
+      "insight": "Inhalte, die einen Grund zum Kämpfen geben, etwa Kampfsaisons oder Ehrenbelohnungen, können helfen, Whales zu halten.",
+      "result": "Jeder Whale wurde mit den drei Zahlern verglichen, die ihm in derselben Region im Rang am nächsten sind. Im Verhältnis zur Macht hatten Whales {f_x}-mal so viele Kills (95%-Konfidenzintervall: das {f_lo}- bis {f_hi}-Fache). In {f_win} der {f_pairs} Vergleiche lagen Whales vorn.",
+      "caution": "Kills werden über die ganze Spielzeit gezählt. Wer länger spielt, hat also mehr. Wie viel zuletzt gekämpft wurde, zeigen erst tägliche Aufzeichnungen."
+    },
+    {
+      "title": "Whales haben Führungsrollen in Allianzen", "verdict": "yes", "sql": ["06_officers"],
+      "chart": "Anteil der Allianz-Offiziere (Anführer, R4)",
+      "key": "{o_w} der Whales waren Allianz-Offiziere. Bei Zahlern mit ähnlichem Rang waren es {o_p}.",
+      "why": "Wenn Whales Allianzen führen, kann schon der Ausstieg eines Einzelnen die ganze Allianz ins Wanken bringen.",
+      "how": "Zu jedem Whale wurden die drei Zahler mit dem nächstgelegenen Rang gesucht. Verglichen wurden ihre Rollen in der Allianz.",
+      "base": "{o_pairs} Whales",
+      "insight": "Deutet sich der Ausstieg eines Whales an, sollte man sich auch um seine Allianz kümmern.",
+      "result": "{o_w} der Whales waren Allianz-Offiziere. Bei Zahlern mit ähnlichem Rang in derselben Region waren es {o_p}. Das 95%-Konfidenzintervall der Differenz beträgt {o_lo}–{o_hi} Prozentpunkte.",
+      "caution": "Das Ergebnis gilt für {o_pairs} Whales, deren Rolle bekannt ist. Ob sie Offizier wurden, weil sie Whales sind, oder mehr zahlten, weil sie Offizier waren, lässt sich nicht unterscheiden."
+    },
+    {
+      "title": "Whales sind gleichmäßig auf die Regionen verteilt", "verdict": "no", "sql": ["07_cluster"],
+      "chart": "Zahl der Regionen nach Whales pro Region",
+      "key": "In {c10} Regionen gibt es 10 oder mehr Whales. Bei zufälliger Verteilung müssten es {c10r} sein.",
+      "why": "Sammeln sich Whales auf einer Seite, kann ein SvS zwischen zwei Regionen einseitig enden.",
+      "how": "Am Computer wurden die Whales 300-mal zufällig verteilt. Das Ergebnis wurde mit der echten Verteilung verglichen.",
+      "base": "{servers} Regionen, {whales} Whales",
+      "insight": "Zählt bei der Auswahl der SvS-Gegner neben der Macht auch die Zahl der Whales, kann es weniger einseitige Kämpfe geben.",
+      "result": "Wären Whales zufällig und im Verhältnis zur Macht der Regionen verteilt, müssten {c0r} Regionen ohne Whales sein. Tatsächlich sind es {c0}. Regionen mit 10 oder mehr Whales gäbe es bei zufälliger Verteilung {c10r}, tatsächlich sind es {c10}.",
+      "caution": "Noch ist nicht bekannt, ob Whales gemeinsam umgezogen sind oder ob sie im Wettbewerb innerhalb einer Region gemeinsam mehr geworden sind."
+    },
+    {
+      "title": "Whales nutzen öfter Schilde und sammeln sich in der Kartenmitte", "verdict": "no", "sql": ["08_shield_place"],
+      "chart": "Schildnutzung der Spieler auf Rang 11–100",
+      "key": "Die Schildnutzung war ähnlich: {sh_w} bei Whales und {sh_p} bei Zahlern.",
+      "why": "Whales haben viel zu verlieren. Deshalb wurde erwartet, dass sie ihre Siedlung öfter schützen und gute Plätze besetzen.",
+      "how": "Für Spieler auf Rang 11–100 wurden Schildnutzung und Abstand zur Kartenmitte nach Gruppen verglichen.",
+      "base": "{sh_n} Spieler",
+      "insight": "An Schild oder Standort lassen sich Whales kaum erkennen. Deutlicher zeigt sich, wie viel sie kämpfen und welche Rolle sie in der Allianz haben.",
+      "result": "Die Schildnutzung war überall niedrig und ähnlich: {sh_w} bei Whales, {sh_p} bei Zahlern und {sh_l} bei Nicht- und Wenigzahlern. Auch der Abstand zur Kartenmitte unterschied sich kaum: {d_w} Felder bei Whales und {d_p} Felder bei Zahlern.",
+      "caution": "Die Werte stammen von einem einzigen Zeitpunkt am Tag. Während laufender Kämpfe können sie anders sein."
+    },
+    {
+      "title": "Regionen mit Whales haben mehr Spieler", "verdict": "yes", "sql": ["09_crowded"],
+      "chart": "Spielerzahl nach Alter der Region und Zahl der Whales (Median)",
+      "key": "Regionen im Alter von 2–2.5 Jahren haben ohne Whales {s0} Spieler, mit zwei oder mehr Whales {s2}.",
+      "why": "Es ging darum, ob Whales eine Region beleben oder andere Spieler vertreiben.",
+      "how": "Regionen ähnlichen Alters wurden zusammengefasst. Dann wurde geprüft, ob sich die Spielerzahl je nach Zahl der Whales unterscheidet.",
+      "base": "{cr_n} Regionen",
+      "insight": "Ob Whales andere Spieler halten oder selbst in volle Regionen ziehen, lässt sich nur mit Daten aus der Zeit vor und nach ihrem Umzug klären.",
+      "result": "Bei Regionen ähnlichen Alters galt in allen sechs Altersgruppen: je mehr Whales, desto mehr Spieler. Regionen im Alter von 2–2.5 Jahren haben ohne Whales {s0} Spieler, mit zwei oder mehr Whales {s2}.",
+      "caution": "Je mehr Spieler eine Region hat, desto wahrscheinlicher ist auch zufällig ein Whale dabei. Dieses Ergebnis allein sagt nichts über die Ursache."
+    },
+    {
+      "title": "Wo sich die Macht auf wenige konzentriert, gibt es weniger Spieler", "verdict": "no", "sql": ["10_concentration"],
+      "chart": "Spielerzahl nach Konzentration der Macht (Median)",
+      "key": "In {q_more} von 6 Altersgruppen hatten Regionen mit hoher Konzentration sogar mehr Spieler.",
+      "why": "Erwartet wurde, dass andere Spieler die Lust verlieren und aussteigen, wenn einige wenige viel zu stark sind.",
+      "how": "Berechnet wurde, welchen Anteil die Top 5 an der Macht der Top 50 haben. Dann wurden die Spielerzahlen von Regionen ähnlichen Alters verglichen.",
+      "base": "{cc_n} Regionen",
+      "insight": "Die Dominanz einiger starker Spieler scheint nicht direkt zu weniger Spielern zu führen. Den Abstand zwischen Allianzen untersucht Hypothese 22.",
+      "result": "Als Maß für die Konzentration diente der Anteil der Top 5 an der Macht der Top 50. In {q_more} von 6 Altersgruppen hatten die Regionen mit der höchsten Konzentration sogar mehr Spieler.",
+      "caution": "Gemessen wurde nur die Konzentration innerhalb der Top 50. Der Abstand zwischen der Spitze und den übrigen Spielern ist nicht berücksichtigt."
+    },
+    {
+      "title": "Je älter eine Region, desto mehr Zugezogene gibt es", "verdict": "part", "sql": ["11_moved"],
+      "chart": "Anteil der 50 stärksten Spieler, die aus einer anderen Region kamen (Median)",
+      "key": "Der Anteil der Zugezogenen ist in rund {m_year} Regionen mit {m_peak} am höchsten. In älteren Regionen ist er niedriger.",
+      "why": "Spieler können die Region wechseln. Deshalb war die Frage, wie stark sich die Spitze mit der Zeit verändert.",
+      "how": "Häuptlings-IDs steigen in der Reihenfolge, in der Konten erstellt werden. Daraus wurde geschätzt, in welcher Region die Top 50 begonnen haben.",
+      "base": "Top 50 aus {mv_sn} Regionen",
+      "insight": "Um das erste Jahr herum ändert sich die Spitze schnell. Dann lohnt sich ein Test mit Allianz-Inhalten, die neue und ursprüngliche Spieler zusammenbringen.",
+      "result": "In den ersten neun Monaten nach der Öffnung lag der Anteil bei 0%. In rund {m_year} Regionen erreicht er {m_peak}, danach sinkt er wieder. Häuptlings-IDs steigen in der Reihenfolge, in der Konten erstellt werden. Daraus wurde geschätzt, in welcher Region ein Konto entstanden ist.",
+      "caution": "Bei den ältesten Regionen fällt der Wert niedrig aus, weil es nur wenige noch ältere gibt. Spieler, die durch die Zusammenlegung von Regionen mitkamen, ließen sich nicht getrennt erkennen."
+    },
+    {
+      "title": "Zahler ziehen öfter in andere Regionen um", "verdict": "hold", "sql": ["12_moved_by_group"],
+      "chart": "Geschätzter Anteil Umgezogener in den oberen 10% jeder Region",
+      "key": "Das Ergebnis hängt von der Zählweise ab. Deshalb wurde kein Schluss gezogen.",
+      "why": "Es ging darum, ob zahlende Spieler umziehen, um eine bessere Region zu finden.",
+      "how": "Für die oberen 10% jeder Region wurde die Startregion geschätzt. Dann wurde der Anteil der Umgezogenen bei Zahlern und bei Nicht- und Wenigzahlern verglichen.",
+      "base": "{mg_n} Spieler",
+      "insight": "Sobald tägliche Aufzeichnungen zeigen, wer wirklich umgezogen ist, wird die Hypothese erneut geprüft.",
+      "result": "Zählt man nur Spieler aus älteren Regionen, gibt es einen Unterschied: {mp1} bei Zahlern und {ml1} bei Nicht- und Wenigzahlern. Zählt man auch Spieler aus neueren Regionen, sind die Werte mit {mp2} und {ml2} fast gleich.",
+      "caution": "Ob jemand umgezogen ist, wurde anhand der Häuptlings-ID geschätzt. Sobald tägliche Aufzeichnungen die echten Umzüge zeigen, wird erneut geprüft."
+    },
+    {
+      "title": "Das Zahlverhalten unterscheidet sich je nach Sprache", "verdict": "yes", "sql": ["13_language"],
+      "chart": "Zusammensetzung nach Sprache, Top 50 jeder Region",
+      "key": "Arabischsprachige Spieler haben mit {ar_w} den höchsten Anteil an Whales, japanischsprachige mit {ja_p} den höchsten Anteil an Zahlern.",
+      "why": "Wenn Spieler je nach Sprache anders Geld ausgeben, sollten auch die Angebote verschieden sein.",
+      "how": "Die Top 50 jeder Region wurden nach Sprache aufgeteilt. Dann wurden die Anteile der vier Gruppen verglichen.",
+      "base": "{la_n} Spieler aus den Top 50",
+      "insight": "Ein Test lohnt sich: Japanischsprachige Spieler sehen zuerst Angebote im mittleren Preisbereich, arabischsprachige zuerst Angebote im hohen Preisbereich.",
+      "result": "Arabischsprachige Spieler haben mit {ar_w} den höchsten Anteil an Whales. Unter japanischsprachigen Spielern gibt es wenige Whales ({ja_w}), aber mit {ja_p} die meisten Zahler. Bei koreanischsprachigen Spielern sind es {ko_w} Whales und {ko_p} Zahler.",
+      "caution": "Verglichen wurden nur die Top 50 starker Regionen. Die arabischsprachige Gruppe ist mit {ar_n} Spielern eher klein."
+    },
+    {
+      "title": "Die meisten Spieler steigen am Anfang aus", "verdict": "yes", "sql": ["14_leave_when", "00_gone_check"],
+      "chart": "Anteil der Allianzmitglieder, die noch spielten, nach Tagen seit der Öffnung der Region",
+      "key": "{s_early} der Ausstiege fielen in die ersten zwei Monate.",
+      "why": "Erst wenn bekannt ist, wann Spieler aussteigen, lässt sich der richtige Zeitpunkt für Maßnahmen wählen.",
+      "how": "Für jeden Spieler wurde berechnet, wie viele Tage von der Öffnung der Region bis zum letzten Login vergingen.",
+      "base": "2 täglich verfolgte Regionen, {v_n} Allianzmitglieder",
+      "insight": "Maßnahmen für neue Spieler sollten sich auf die ersten zwei Monate konzentrieren. Dabei sollte man verfolgen, wie viele nach 30 und nach 60 Tagen noch spielen.",
+      "result": "Geprüft wurde der letzte Login von {v_n} Allianzmitgliedern, die etwa zur Öffnung der Region begonnen hatten. Nach 7 Tagen waren noch {s7} dabei, nach 30 Tagen {s30} und nach 60 Tagen {s60}. Danach sank der Anteil langsamer, nach 360 Tagen lag er bei {s360}.",
+      "caution": "Gezählt wurden nur Allianzmitglieder. Mit Spielern, die vor dem Beitritt ausstiegen, wären die Werte niedriger. Das Ergebnis stammt aus den 2 täglich verfolgten Regionen. Beide liegen bei der Macht eher weit hinten und verlieren vielleicht mehr Spieler als andere. Der Zeitpunkt des letzten Logins kann offenbar um bis zu etwa 2 Wochen abweichen."
+    },
+    {
+      "title": "Es gibt Ofenbereiche, in denen viele Spieler stehen bleiben", "verdict": "yes", "sql": ["15_leave_level"],
+      "chart": "Anteil der Spieler, die einen Ofenbereich erreichten und dort ausstiegen",
+      "key": "{q10} der Spieler, die Stufe 10 erreichten, stiegen aus, bevor sie über Stufe 14 kamen.",
+      "why": "Erwartet wurde, dass Spieler dort müde werden und aussteigen, wo das Wachstum langsamer wird.",
+      "how": "Geprüft wurde die letzte Ofenstufe der ausgestiegenen Spieler. Für jeden Bereich wurde berechnet, wie viel Prozent der Spieler, die ihn erreichten, dort ausstiegen.",
+      "base": "2 täglich verfolgte Regionen, {v_n} Allianzmitglieder",
+      "insight": "Zuerst sollte man Spielern auf Stufe 10–19 helfen, deren Stufe seit Tagen gleich ist.",
+      "result": "{q10} der Spieler, die Ofenstufe 10 erreichten, stiegen aus, bevor sie über Stufe 14 kamen. Auf Stufe 15–19 waren es {q15} und auf Stufe 20–24 dann {q20}. Ab Stufe 30 sinkt der Anteil deutlich auf {q30}.",
+      "caution": "Spieler mit niedriger Stufe haben auch erst vor Kurzem begonnen. Ob sie wegen der Schwierigkeit ausstiegen, lässt sich nur klären, wenn die Verweildauer auf jeder Stufe bekannt ist. Das Ergebnis stammt aus denselben 2 Regionen wie Hypothese 14."
+    },
+    {
+      "title": "Spieler in schwachen Allianzen steigen öfter aus", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
+      "chart": "Ausstiegsquote von Spielern mit ähnlicher Macht",
+      "key": "Bei ähnlicher Macht stiegen {a_low} der Spieler in Allianzen auf Rang 10 und tiefer aus, in den Top-3-Allianzen {a_lt}. Ein Teil des Unterschieds kann aber daher kommen, dass obere Allianzen inaktive Spieler entfernen.",
+      "why": "Vieles im Spiel macht man gemeinsam mit der Allianz. Erwartet wurde, dass eine schwache Allianz weniger Spaß macht und Spieler deshalb aussteigen.",
+      "how": "In schwachen Allianzen sind viele schwache Spieler. Um diesen Einfluss auszuschließen, wurden Spieler mit ähnlicher Macht aus derselben Region paarweise verglichen.",
+      "base": "{ro_s} Regionen, {a_n} verglichene Spieler",
+      "insight": "Ein Test lohnt sich: Spieler in geschrumpften Allianzen bekommen eine aktive Allianz empfohlen.",
+      "result": "Aus derselben Region wurden Spieler mit ähnlicher Macht zu Paaren zusammengestellt. In Allianzen auf Rang 10 und tiefer stiegen {a_low} aus, bei ihren Vergleichsspielern in den Top-3-Allianzen {a_lt}. Auch in Allianzen auf Rang 4–9 war die Quote mit {a_mid} höher als bei den Vergleichsspielern in den Top-3-Allianzen mit {a_mt}.",
+      "caution": "Haben obere Allianzen lange inaktive Spieler entfernt, erscheint der Unterschied größer, als er ist. Auch können engagierte Spieler in obere Allianzen gewechselt sein. Deshalb lautet das Urteil „Trifft teils zu“."
+    },
+    {
+      "title": "Allianz-Offiziere steigen seltener aus", "verdict": "no", "sql": ["17_officer_leave"],
+      "chart": "Ausstiegsquote von Spielern mit ähnlicher Macht",
+      "key": "{r_o} der Offiziere stiegen aus. Bei einfachen Mitgliedern mit ähnlicher Macht waren es {r_m}.",
+      "why": "Erwartet wurde, dass Spieler mit einer Aufgabe aus Verantwortung weiterspielen.",
+      "how": "Zu jedem Offizier (R4) wurden in derselben Region drei einfache Mitglieder (R3) mit ähnlicher Macht gesucht und verglichen.",
+      "base": "{ro_s} Regionen, {r_n} Offiziere",
+      "insight": "Ein Test lohnt sich: Ein Hinweis im Spiel schlägt vor, den Posten lange abwesender Offiziere an aktive Mitglieder zu übergeben.",
+      "result": "{r_o} der Offiziere (R4) stiegen aus. Bei einfachen Mitgliedern (R3) mit ähnlicher Macht in derselben Region waren es {r_m}. Die Ausstiegsquote der Offiziere war sogar etwas höher (95%-Konfidenzintervall der Differenz: {r_lo}–{r_hi} Prozentpunkte).",
+      "caution": "Wenn viele Allianzen inaktive Mitglieder entfernen, Offiziere aber behalten, erscheint die Ausstiegsquote der Offiziere höher, als sie ist. Anführer wurden nicht verglichen, weil von ihnen fast niemand ausstieg."
+    },
+    {
+      "title": "Spieler mit eigenem Profilfoto steigen seltener aus", "verdict": "part", "sql": ["18_photo_all", "18_photo_pair"],
+      "chart": "Ausstiegsquote nach Art des Bildes",
+      "key": "Mit einem Bild aus dem Spiel stiegen {ph_p} aus, mit eigenem Foto {ph_c}. Der Unterschied ist groß, bei ähnlicher Macht sind es aber {pp_p} und {pp_c}.",
+      "why": "Erwartet wurde, dass Spieler mit gestaltetem Profil am Spiel hängen und deshalb seltener aussteigen.",
+      "how": "Zuerst wurden alle Spieler verglichen, danach Spieler mit ähnlicher Macht. So zeigte sich, ob der Unterschied bestehen bleibt.",
+      "base": "{ro_s} Regionen, {ro_p} Allianzmitglieder",
+      "insight": "Vermutlich laden vor allem engagierte Spieler ein eigenes Foto hoch. Eine Foto-Aktion allein dürfte die Ausstiegsquote kaum senken.",
+      "result": "Vergleicht man alle Spieler, ist der Unterschied groß: Mit einem Bild aus dem Spiel stiegen {ph_p} aus, mit eigenem Foto {ph_c}. Bei Spielern mit ähnlicher Macht schrumpft der Unterschied deutlich: Es sind {pp_p} und {pp_c}.",
+      "caution": "Wann ein Foto hochgeladen wurde, ist nicht bekannt. Auch bei ähnlicher Macht bleibt eine Differenz. Ihr 95%-Konfidenzintervall beträgt {pp_lo}–{pp_hi} Prozentpunkte."
+    },
+    {
+      "title": "Die Ausstiegsquote unterscheidet sich je nach Sprache", "verdict": "yes", "sql": ["19_leave_language"],
+      "chart": "Ausstiegsquote nach Sprache (über 7 Tage nicht eingeloggt)",
+      "key": "{l_es} der spanischsprachigen, {l_en} der englischsprachigen und {l_ru} der russischsprachigen Spieler stiegen aus.",
+      "why": "Erwartet wurde, dass die Quote davon abhängt, wie leicht man Spieler trifft, mit denen man sich verständigen kann.",
+      "how": "Allianzmitglieder, die etwa zur Öffnung der Region begonnen hatten, wurden nach Sprache aufgeteilt. Verglichen wurde, wie viele über 7 Tage nicht eingeloggt waren.",
+      "base": "2 täglich verfolgte Regionen, {lg_n} Allianzmitglieder",
+      "insight": "Ein Test lohnt sich: Neue Spieler aus Sprachen mit hoher Ausstiegsquote bekommen zuerst Allianzen in ihrer Sprache empfohlen.",
+      "result": "Von den Allianzmitgliedern, die etwa zur Öffnung der Region begonnen hatten, stiegen {l_es} der spanischsprachigen und {l_en} der englischsprachigen aus. Am niedrigsten war die Quote mit {l_ru} bei russischsprachigen Spielern, auch in jeder der 2 Regionen für sich. Bei koreanischsprachigen Spielern waren es {l_ko}.",
+      "caution": "Je nach Sprache können Herkunftsland und Werbung verschieden sein. Die koreanischsprachige Gruppe ist mit {l_kn} Spielern klein, deshalb kann ihre Quote stark schwanken."
+    },
+    {
+      "title": "Aus anderen Regionen zugezogene Spieler bleiben eher dabei", "verdict": "yes", "sql": ["20_moved_leave"],
+      "chart": "Ausstiegsquote von Spielern mit ähnlicher Macht",
+      "key": "{mv_m} der zugezogenen Spieler stiegen aus. Bei ursprünglichen Spielern mit ähnlicher Macht waren es {mv_n}.",
+      "why": "Es ging darum, ob die Möglichkeit zum Umzug hilft, Spieler zu halten.",
+      "how": "Anhand der Häuptlings-ID wurde die Startregion geschätzt. Dann wurden Spieler mit ähnlicher Macht aus derselben Region verglichen.",
+      "base": "{ro_s} Regionen, {mv_p} zugezogene Spieler",
+      "insight": "Vorteile für Spieler, die in eine Region mit zu wenigen Spielern umziehen, können helfen, dort die Zahl der Aktiven zu erhöhen.",
+      "result": "{mv_m} der zugezogenen Spieler stiegen aus. Bei ursprünglichen Spielern mit ähnlicher Macht in derselben Region waren es {mv_n}. Das 95%-Konfidenzintervall der Differenz beträgt {mv_lo}–{mv_hi} Prozentpunkte.",
+      "caution": "Wahrscheinlich sind vor allem engagierte Spieler umgezogen. Dass die Umzugsfunktion die Ausstiegsquote gesenkt hat, lässt sich daraus kaum ableiten. Die Herkunftsregion wurde anhand der Häuptlings-ID geschätzt."
+    },
+    {
+      "title": "Spieler, die eine Region verlassen, sind im Rückstand", "verdict": "no", "sql": ["21_transfer"],
+      "chart": "Anteil der Spieler, die innerhalb eines Tages in eine andere Region umzogen",
+      "key": "Von {tr_n} Spielern, die innerhalb eines Tages umzogen, gehörten {tr_top} nach Macht zur oberen Hälfte.",
+      "why": "Erwartet wurde, dass Spieler, die im Wettbewerb zurückliegen, in andere Regionen gehen.",
+      "how": "Die Allianzlisten von gestern und heute wurden verglichen, um verschwundene Spieler zu finden. Dann wurde geprüft, in welcher Region sie jetzt sind.",
+      "base": "2 täglich verfolgte Regionen, {tr_act} aktive Spieler",
+      "insight": "Innerhalb eines Tages gingen {tr_pw} der Macht aller aktiven Spieler verloren. Die verbliebenen Spieler brauchen offenbar Hilfe, um ihre Allianzen neu aufzubauen.",
+      "result": "In den 2 verfolgten Regionen zogen innerhalb eines Tages {tr_n} Spieler in eine andere Region um. {tr_top} von ihnen gehörten nach Macht zur oberen Hälfte der aktiven Spieler. Umgezogen sind {tr_q1} der oberen 25% und {tr_q4} der unteren 25%. In eine Region, die später geöffnet wurde, gingen {tr_new} Spieler.",
+      "caution": "Das sind Daten von einem Tag aus 2 Regionen. Vielleicht häuften sich die Umzüge, weil gerade ein Umzugsfenster offen war. Das muss mit Daten aus mehreren Monaten erneut geprüft werden."
+    },
+    {
+      "title": "Regionen mit einer dominanten Allianz haben weniger Spieler", "verdict": "hold", "sql": ["22_alliance_gap"],
+      "chart": "Spielerzahl nach Dominanz der stärksten Allianz (Median)",
+      "key": "Vergleicht man nur Regionen mit vielen Spielern, verschwindet der Unterschied fast. Deshalb wurde kein Schluss gezogen.",
+      "why": "Erwartet wurde, dass Spieler anderer Allianzen die Lust verlieren und aussteigen, wenn eine Allianz viel zu stark ist.",
+      "how": "Berechnet wurde, wievielmal so stark die stärkste Allianz wie die zweitstärkste ist. Danach wurden die Spielerzahlen verglichen. Ein zweiter Vergleich nutzte nur Regionen, in denen beide Allianzen 90 oder mehr Mitglieder haben.",
+      "base": "{gap_n} Regionen",
+      "insight": "Zuerst muss geklärt werden, ob durch den Rückgang der Spieler die Dominanz entstand oder ob die Dominanz zum Rückgang führte.",
+      "result": "Das Maß für die Dominanz ist die Macht der stärksten Allianz geteilt durch die Macht der zweitstärksten. Unter allen Regionen im Alter von 2–2.5 Jahren sind es {g_lo} Spieler bei schwacher und {g_hi} bei starker Dominanz. Vergleicht man nur Regionen, in denen beide Allianzen 90 oder mehr Mitglieder haben, gibt es mit {gf_lo} und {gf_hi} Spielern kaum einen Unterschied.",
+      "caution": "Der zweite Vergleich umfasst nur {gf_n} starke Regionen, in denen die Mitgliederzahl beider Allianzen bekannt ist. Dort ist auch der Abstand zwischen den Allianzen eher klein. Deshalb wurde kein Schluss gezogen."
+    }
+  ],
+  "ideasNote": "Diese Vorschläge beruhen auf öffentlichen Daten. Ihre tatsächliche Wirkung muss mit Zahlungs- und Login-Daten aus dem Spiel geprüft werden.",
+  "ideas": [
+    {
+      "title": "Ein erstes Kaufangebot für starke Nicht- und Wenigzahler", "from": [4],
+      "what": "Nur Nicht- und Wenigzahler in den oberen 10% einer Region sehen ein günstiges Paket mit Material für exklusive Ausrüstung.",
+      "why": "In den oberen 10% einer Region sind {light10} Nicht- und Wenigzahler. Ihre exklusive Ausrüstung hat eine niedrigere Stufe als die von Zahlern mit ähnlichem Rang.",
+      "check": "Die Zielgruppe wird zufällig in zwei Hälften geteilt, und nur eine sieht das Paket (A/B-Test). Verglichen wird vor allem, wie viele zum ersten Mal kaufen. Außerdem wird geprüft, ob die Ausstiegsquote nach 7 Tagen steigt."
+    },
+    {
+      "title": "Frühwarnung vor dem Ausstieg von Whales", "from": [5, 6],
+      "what": "Wachsen Macht oder Kills eines Whales mehrere Tage lang nicht, bekommt das Betriebsteam eine Meldung. Es reagiert mit Belohnungen für die ganze Allianz.",
+      "why": "{o_w} der Whales sind Allianz-Offiziere. Der Ausstieg eines Einzelnen kann deshalb die ganze Allianz treffen.",
+      "check": "Verglichen werden Allianzen, aus denen ein Whale ausstieg, mit ähnlichen Allianzen, in denen der Whale blieb. Maßstab ist die Mitgliederzahl nach 30 Tagen."
+    },
+    {
+      "title": "SvS-Gegner auch nach der Zahl der Whales wählen", "from": [7],
+      "what": "Der Punktwert, nach dem SvS-Gegner bestimmt werden, berücksichtigt auch die Zahl der Whales.",
+      "why": "In {c10} Regionen gibt es 10 oder mehr Whales. Selbst bei ähnlicher Gesamtmacht kann ein Kampf deshalb einseitig ausgehen.",
+      "check": "Zuerst wird mit Daten vergangener Saisons geprüft, ob der Unterschied bei den Whales mit dem Punkteabstand zusammenhängt. Wenn ja, gilt die neue Auswahl zunächst nur für einige Regionen. Verglichen werden Punkteabstand und Teilnahmequote."
+    },
+    {
+      "title": "Angebote je nach Sprache", "from": [13],
+      "what": "Japanischsprachige Spieler sehen zuerst Angebote im mittleren Preisbereich, arabischsprachige zuerst Angebote im hohen Preisbereich.",
+      "why": "Unter japanischsprachigen Spielern gibt es viele Zahler ({ja_p}) und wenige Whales ({ja_w}). Unter arabischsprachigen Spielern beträgt der Anteil der Whales {ar_w}.",
+      "check": "Innerhalb jeder Sprache läuft ein A/B-Test. Verglichen werden die Kaufquote und die Ausgaben pro Spieler."
+    },
+    {
+      "title": "Hilfe für Spieler, die auf Ofenstufe 10–19 feststecken", "from": [14, 15],
+      "what": "Spieler auf Ofenstufe 10–19, deren Stufe seit mehr als 3 Tagen gleich ist, bekommen Baumaterial und Beschleuniger.",
+      "why": "{q10} der Spieler, die Stufe 10 erreichten, stiegen aus, bevor sie über Stufe 14 kamen. Von denen, die Stufe 15 erreichten, stiegen {q15} aus, bevor sie über Stufe 19 kamen.",
+      "check": "Die Zielgruppe wird zufällig in zwei Hälften geteilt. Verglichen wird, wie viele nach 14 Tagen noch einloggen und wie viele Stufe 20 erreichen. Außerdem wird geprüft, ob wegen der verschenkten Items weniger gekauft wird."
+    },
+    {
+      "title": "Aktive Allianzen für Spieler in geschrumpften Allianzen empfehlen", "from": [16, 19],
+      "what": "Ist mindestens die Hälfte einer Allianz über 7 Tage nicht eingeloggt, bekommen die übrigen Spieler aktive Allianzen mit derselben Sprache empfohlen.",
+      "why": "Auch bei ähnlicher Macht stiegen {a_low} der Spieler in Allianzen auf Rang 10 und tiefer aus, in den Top-3-Allianzen {a_lt}.",
+      "check": "Eine zufällig gewählte Hälfte der Zielgruppe sieht die Empfehlung. Verglichen wird, wie viele nach 30 Tagen noch einloggen. Durch die zufällige Aufteilung sind beide Hälften gleich zusammengesetzt, und die Wirkung der Empfehlung wird sichtbar."
+    }
+  ],
+  "method": [
+    "Daten: Diese Seite sammelt sie automatisch über die API und die Kartendaten von whiteoutstats.com. Stand: {date}.",
+    "Umfang: Zahl und Verteilung der Whales beruhen auf allen {servers} Regionen. Für Machtvergleiche dienten die {full_servers} Regionen, in denen die Macht aller Spieler bekannt ist. Ausrüstung und Sprache wurden in Regionen mit Detaildaten für höchstens die 50 stärksten Spieler verglichen.",
+    "Wer als ausgestiegen gilt: Spieler, die in einer Allianzliste stehen, deren Siedlung aber von der Karte verschwunden ist. In den verfolgten Regionen waren {ck_off} der verschwundenen Spieler seit mehr als 7 Tagen nicht eingeloggt, bei Spielern auf der Karte waren es {ck_on}. Bei starken Spielern anderer Regionen traf das auf {ck_oth} von {ck_on_n} verschwundenen Spielern zu.",
+    "Umfang beim Ausstieg: Die Hypothesen 16, 17, 18 und 20 nutzen {ro_p} Allianzmitglieder aus {ro_s} Regionen, für die Listen von 10 oder mehr Allianzen vorliegen. Die Hypothesen 14, 15, 19 und 21 nutzen den letzten Login und die Umzüge aus den 2 täglich verfolgten Regionen.",
+    "Vergleich: Damit Machtunterschiede das Ergebnis nicht verdecken, wurden Spieler derselben Region oder mit ähnlichem Rang und Regionen ähnlichen Alters verglichen.",
+    "Konfidenzintervalle: Spieler derselben Region ähneln sich. Deshalb wurden ganze Regionen 1,000-mal neu gezogen.",
+    "Grenzen: Ohne Zahlungsdaten wurden die Ausgaben anhand der Skins geschätzt. Die Daten zeigen einen einzigen Zeitpunkt, Ursache und Wirkung lassen sich damit nicht trennen.",
+    "Werkzeuge: Gerechnet wurde mit SQL (SQLite) und der Python-Standardbibliothek. Die Diagramme entstanden mit HTML, CSS und SVG."
+  ],
+  "next": [
+    "Mit täglichen Aufzeichnungen wird geprüft, wie sich die Spielerzahl einer Region ändert, nachdem ein Whale ausgestiegen oder umgezogen ist.",
+    "Beständigkeit wird daran gemessen, wie viele Tage in Folge die Macht steigt. Gesucht werden außerdem Signale, die vor einem Ausstieg auftreten."
+  ]
+}

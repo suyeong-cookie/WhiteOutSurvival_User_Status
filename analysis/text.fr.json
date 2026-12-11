@@ -1,0 +1,372 @@
+{
+  "title": "Analyse de données",
+  "lead": "Des hypothèses testées une par une avec les données publiques de {servers} régions et de {people} de joueurs.",
+  "stats": [["Régions", "{servers}"], ["Joueurs", "{people}"], ["Hypothèses testées", "{hypos}"], ["Date des données", "{date}"]],
+  "million": "{m} millions",
+  "years": "année {y}",
+  "n": "{n}",
+  "label": {
+    "top": "Résultats clés", "hypo": "Hypothèse", "why": "Pourquoi cette hypothèse", "how": "Méthode d’analyse", "base": "Données utilisées", "insight": "À retenir", "more": "Résultat détaillé et réserves",
+    "table": "Tableau de données", "sql": "SQL utilisé", "sqlFail": "Impossible de charger le SQL.", "topics": "Choisir un thème", "index": "Les {hypos} hypothèses en un coup d’œil", "next": "Thème suivant", "ideas": "Propositions",
+    "idea": "Proposition", "reason": "Justification", "check": "Comment la tester", "ideaMore": "Justification et test", "method": "Données et méthode", "todo": "Ce qui sera vérifié ensuite"
+  },
+  "verdict": { "yes": "Confirmée", "no": "Infirmée", "part": "Confirmée en partie", "hold": "Non tranchée" },
+  "top": [
+    ["{s_early}", "des joueurs partis ont quitté le jeu dans les deux premiers mois", 14],
+    ["{q10}", "des joueurs arrivés au niveau 10 de fournaise sont partis sans dépasser le niveau 14", 15],
+    ["{l_power}", "de la puissance de la région appartient aux joueurs peu ou pas payeurs", 3],
+    ["×{f_x}", "pour l’activité de combat des baleines par rapport aux joueurs payeurs de rang proche", 5]
+  ],
+  "groups": {
+    "whale": { "name": "Baleines", "desc": "Apparences Sphère de givre I–VI" },
+    "payer": { "name": "Payeurs", "desc": "Autres apparences d’événement et de boutique" },
+    "light": { "name": "Peu ou pas payeurs", "desc": "Apparences champignon, bonhomme de neige, bateau et volcan" },
+    "unknown": { "name": "Indéterminés", "desc": "Ville par défaut et deux châteaux sombres" }
+  },
+  "chart": {
+    "people": "Joueurs", "group": "Groupe", "powerMid": "Puissance médiane", "posMid": "Rang médian dans la région", "known": "Joueurs à puissance connue",
+    "skinH": "Apparence", "level": "Niveau moyen d’équipement exclusif", "red": "% d’équipement rouge",
+    "skin": { "planet": "Sphère de givre", "other": "Autres apparences", "default": "Ville par défaut", "dark": "Château sombre", "mushroom": "Champignon", "ship": "Bateau", "volcano": "Volcan", "snowman": "Bonhomme de neige" },
+    "tierH": "Niveau", "tier": "Niveau {t} ou plus", "tierOnly": "Niveau {t}", "atLeast": "À ce niveau ou plus", "now": "À ce niveau", "rank": "#{n}",
+    "sharePeople": "% des joueurs", "sharePower": "% de la puissance",
+    "posH": "Position par puissance dans la région", "pos": { "1": "Top 1%", "5": "Top 1–5%", "10": "Top 5–10%", "20": "Top 10–20%", "30": "Top 20–30%", "50": "Top 30–50%", "100": "Derniers 50%" },
+    "nearPayer": "Payeurs de rang proche", "kills": "Éliminations pour 100 de puissance", "officer": "% d’officiers d’alliance",
+    "whalesH": "Baleines dans la région", "whalesIn": { "0": "0", "1": "1", "2-4": "2–4", "5-9": "5–9", "10+": "10 ou plus" }, "actual": "Répartition réelle", "random": "Répartition au hasard",
+    "ageH": "Âge de la région", "age": ["", "6–12 mois", "1–1.5 an", "1.5–2 ans", "2–2.5 ans", "2.5–3 ans", "3 ans ou plus"], "whaleN": ["Sans baleine", "1 baleine", "2 baleines ou plus"], "servers": "{n} régions",
+    "conc": { "1": "25% les moins concentrées", "4": "25% les plus concentrées" }, "top5": "part du top 5 :",
+    "moved": "% venus d’une autre région", "serversH": "Régions", "yearTick": "année {y}", "months": "{a}–{b} mois", "monthsUp": "{a} mois ou plus",
+    "count": { "older_only": "De régions plus anciennes seulement", "both_ways": "De plus anciennes et plus récentes" },
+    "langH": "Langue", "lang": { "arab": "Arabe", "en": "Anglais", "ko": "Coréen", "fr": "Français", "tr": "Turc", "zh_tw": "Chinois (trad.)", "de": "Allemand", "ja": "Japonais", "pl": "Polonais", "es": "Espagnol", "ru": "Russe", "id": "Indonésien", "pt": "Portugais", "th": "Thaï" },
+    "shield": "Usage du bouclier", "dist": "Distance au centre de la carte (cases)",
+    "stayH": "Jours depuis l’ouverture", "day": "Jour {d}", "stay": "Encore présents", "kingdom": "Région {k}",
+    "furH": "Tranche de fournaise", "fur": { "1": "Avant le niveau 10", "10": "Niveaux 10–14", "15": "Niveaux 15–19", "20": "Niveaux 20–24", "25": "Niveaux 25–29", "30": "Niveau 30 à FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 ou plus" }, "reached": "Arrivés à cette tranche", "stopped": "Partis dans cette tranche",
+    "left": "Taux de départ",
+    "low": "Alliances du rang 10 ou au-delà", "mid": "Alliances 4–9", "top": "Alliances du top 3", "pairs": "Joueurs comparés",
+    "matched": "À puissance proche", "all": "Tous les joueurs", "officerR4": "Officiers (R4)", "memberR3": "Simples membres (R3)",
+    "plain": "Image du jeu", "custom": "Photo personnelle", "movedIn": "Venus d’une autre région", "native": "Joueurs d’origine",
+    "quartH": "Position par puissance parmi les actifs", "quart": ["", "Top 25%", "Top 25–50%", "Top 50–75%", "Derniers 25%"],
+    "movedN": "Ont changé de région", "movedShare": "% ayant changé de région", "newer": "Vers une région plus récente",
+    "gapLow": "Tiers le moins dominé", "gapHigh": "Tiers le plus dominé", "gapAll": "{a}, toutes", "gapFull": "{a}, 90+ membres", "gapH": "Âge et périmètre"
+  },
+  "topics": [
+    {
+      "id": "pay", "name": "Joueurs payeurs", "items": [1, 2, 3, 4, 13],
+      "head": "Comment les joueurs payeurs ont été distingués",
+      "note": "Les historiques de paiement ne sont pas publics. Le niveau de dépense a donc été estimé d’après l’apparence de ville et l’équipement. Les pourcentages portent sur {full_people} joueurs de {full_servers} régions."
+    },
+    {
+      "id": "whale", "name": "Baleines", "items": [5, 6, 7, 8],
+      "head": "Comment les baleines ont été analysées",
+      "steps": [["Repérer les baleines", "Les {whales} joueurs portant une apparence Sphère de givre I–VI ont été classés comme baleines."], ["Trouver des joueurs semblables", "Les 3 joueurs payeurs au rang le plus proche ont été cherchés dans la même région."], ["Comparer les écarts", "Cela réduit les écarts dus au simple fait d’être un joueur fort et montre s’il existe des traits propres aux baleines."]],
+      "note": "Les hypothèses 5 et 6 utilisent cette méthode. Pour les hypothèses 7 et 8, la méthode est indiquée sur chaque fiche."
+    },
+    {
+      "id": "churn", "name": "Départs", "items": [14, 15, 16, 17, 18, 19],
+      "head": "Comment les joueurs partis ont été repérés",
+      "steps": [["Comparer la liste et la carte", "Quand un joueur ne se connecte plus pendant longtemps, sa ville disparaît de la carte. Les joueurs présents dans la liste d’une alliance mais absents de la carte ont été relevés."], ["Vérifier que cela marche", "Dans les régions suivies chaque jour, {ck_off} de ces joueurs ne s’étaient pas connectés depuis plus de 7 jours."], ["Comparer des joueurs semblables", "Plus un joueur est faible, plus il part souvent. Pour écarter cet effet, la comparaison porte sur des joueurs de puissance proche."]],
+      "note": "Les hypothèses 14, 15 et 19 utilisent directement l’heure de la dernière connexion."
+    },
+    {
+      "id": "kingdom", "name": "Régions", "items": [9, 10, 11, 12, 20, 21, 22],
+      "head": "Comment les régions ont été comparées",
+      "steps": [["Regrouper les régions semblables", "La population d’une région change beaucoup avec son âge. Les régions d’âge proche ont donc été regroupées."], ["Comparer les populations", "Parmi les régions du même âge, on a regardé si la population varie selon le nombre de baleines ou l’écart entre alliances."], ["Estimer la région de départ", "Les ID de chef augmentent dans l’ordre de création des comptes. Ce numéro a servi à estimer la région où chaque joueur a commencé."]]
+    }
+  ],
+  "items": [
+    {
+      "title": "L’apparence de ville donne une idée du niveau de dépense", "verdict": "yes", "sql": ["01_skin_level"],
+      "chart": "Niveau moyen d’équipement exclusif par apparence, rangs 11–30 de chaque région",
+      "key": "Le niveau moyen d’équipement exclusif est de {e_planet} chez les joueurs avec la Sphère de givre et de {e_snow} chez ceux avec le bonhomme de neige.",
+      "why": "Les historiques de paiement ne sont pas publics. Les joueurs qui dépensent portent souvent des apparences de ville spéciales. L’apparence a donc été choisie comme indice.",
+      "how": "Des joueurs de rang proche, du 11e au 30e de leur région, ont été regroupés pour voir si le niveau d’équipement varie selon l’apparence.",
+      "base": "{e_n} joueurs bien classés",
+      "insight": "L’apparence suffit à distinguer en gros les niveaux de dépense. Les autres hypothèses utilisent les mêmes groupes.",
+      "result": "Même entre joueurs de rang proche, l’équipement varie selon l’apparence. Le niveau moyen d’équipement exclusif est de {e_planet} avec la Sphère de givre, {e_other} avec les autres apparences, {e_mush} avec le champignon et {e_snow} avec le bonhomme de neige. Le bateau et le volcan avaient d’abord été classés comme apparences payantes. Leurs niveaux étaient bas ({e_ship} et {e_volc}), et ils sont passés dans le groupe « Peu ou pas payeurs ».",
+      "caution": "Plus on joue longtemps, plus il est facile de réunir des apparences, et certains joueurs dépensent sans en porter. Les joueurs avec la ville par défaut ont un niveau moyen de {e_default}. Il semble que des joueurs payeurs se trouvent parmi eux, et ils ont donc été mis à part."
+    },
+    {
+      "title": "Plus le niveau de Sphère de givre monte, moins il reste de joueurs", "verdict": "yes", "sql": ["02_planet_steps"],
+      "chart": "Joueurs à chaque niveau de Sphère de givre ou plus",
+      "key": "Sur {whales} joueurs avec la Sphère de givre, seuls {t6} ont atteint le dernier niveau, le VI.",
+      "why": "La Sphère de givre est l’apparence des joueurs qui dépensent beaucoup. Savoir à quel niveau ils s’arrêtent montre quelle partie de l’offre améliorer.",
+      "how": "Les joueurs avec la Sphère de givre ont été cherchés dans toutes les régions et comptés par niveau.",
+      "base": "{servers} régions",
+      "insight": "Seuls {r2} sont passés du niveau I au niveau II. Il vaudrait la peine de commencer par faciliter cette première étape.",
+      "result": "Sur {whales} joueurs avec la Sphère de givre, {t2} sont au niveau II ou plus, {t3} au niveau III ou plus et {t6} au dernier niveau, le VI. La puissance médiane passe de {p1} au niveau I à {p3} au niveau III.",
+      "caution": "Seule l’apparence portée actuellement est visible. Le calcul suppose donc que les niveaux se montent un par un. Il n’y a que {t4} joueurs au niveau IV ou plus, et un petit changement suffit à faire beaucoup bouger les pourcentages."
+    },
+    {
+      "title": "Les baleines détiennent la plus grande part de la puissance de la région", "verdict": "no", "sql": ["03_power_share"],
+      "chart": "Part des joueurs et part de la puissance par groupe",
+      "key": "Les baleines détiennent {w_power} de la puissance totale de la région, et les joueurs peu ou pas payeurs {l_power}.",
+      "why": "Dans ce jeu, plus on dépense, plus on devient fort. On s’attendait donc à ce que les baleines détiennent la plus grande part de la puissance de la région.",
+      "how": "Les joueurs ont été répartis en quatre groupes, et la puissance totale de chaque groupe a été comparée.",
+      "base": "{full_servers} régions, {full_people} joueurs",
+      "insight": "La force d’une région vient des joueurs réguliers. Il faut suivre combien d’entre eux restent, en plus des revenus.",
+      "result": "Les baleines représentent {w_people} des joueurs et détiennent {w_power} de la puissance. Chacune a environ {w_times} fois la puissance moyenne, mais leur part dans le total de la région est faible. Le groupe qui réunit le plus de puissance est celui des joueurs peu ou pas payeurs : il compte {l_people} des joueurs et détient {l_power} de la puissance.",
+      "caution": "Ces résultats portent sur {full_servers} régions à forte puissance, ouvertes depuis plus d’un an. Le groupe « Indéterminés » comprend des joueurs payeurs qui ne portent pas d’apparence."
+    },
+    {
+      "title": "La plupart des joueurs forts sont des joueurs payeurs", "verdict": "part", "sql": ["04_power_position", "04_top10", "04_gear_gap"],
+      "chart": "Composition des joueurs selon leur position par puissance dans la région",
+      "key": "Dans le top 1%, {paid1} sont des baleines ou des joueurs payeurs, mais cette part tombe à {paid10} dans le top 10%.",
+      "why": "Le but était de voir combien de joueurs sont devenus forts presque sans dépenser.",
+      "how": "Dans chaque région, les joueurs ont été classés par puissance, et la part des quatre groupes a été calculée à chaque position.",
+      "base": "{full_servers} régions, {full_people} joueurs",
+      "insight": "Le top 10% de chaque région compte environ {light_per} joueurs peu ou pas payeurs. Ce sont de bons candidats pour une offre de premier achat.",
+      "result": "Dans le top 1% de la région, les baleines et les joueurs payeurs représentent ensemble {paid1}. Si l’on élargit au top 10%, leur part tombe à {paid10}, et les joueurs peu ou pas payeurs en occupent {light10}.",
+      "caution": "Si l’on compte aussi le groupe « Indéterminés » parmi les joueurs payeurs, la part de ces derniers augmente encore."
+    },
+    {
+      "title": "Les baleines se battent plus que les joueurs payeurs de rang proche", "verdict": "yes", "sql": ["05_fights"],
+      "chart": "Éliminations pour 100 de puissance (médiane)",
+      "key": "L’activité de combat des baleines est {f_x} fois celle des joueurs payeurs de rang proche.",
+      "why": "Savoir ce que les joueurs qui dépensent beaucoup aiment dans le jeu aide à trouver comment les garder.",
+      "how": "Pour chaque baleine, les 3 joueurs payeurs au rang le plus proche ont été cherchés dans la même région. On a ensuite comparé combien ils se sont battus par rapport à leur puissance.",
+      "base": "{f_pairs} baleines",
+      "insight": "Les contenus qui donnent une raison de se battre, comme les saisons de combat ou les récompenses d’honneur, pourraient aider à garder les baleines.",
+      "result": "Chaque baleine a été comparée aux 3 joueurs payeurs au rang le plus proche dans la même région. Par rapport à leur puissance, les baleines ont {f_x} fois les éliminations de ces joueurs (intervalle de confiance à 95% : de {f_lo} à {f_hi} fois). Elles arrivent devant dans {f_win} des {f_pairs} comparaisons.",
+      "caution": "Les éliminations se cumulent, donc les joueurs les plus anciens en ont plus. Pour savoir combien on s’est battu récemment, il faut réunir des relevés quotidiens."
+    },
+    {
+      "title": "Les baleines occupent des postes de direction dans les alliances", "verdict": "yes", "sql": ["06_officers"],
+      "chart": "Part d’officiers d’alliance (chef et R4)",
+      "key": "{o_w} des baleines étaient officiers d’alliance, contre {o_p} des joueurs payeurs de rang proche.",
+      "why": "Si les baleines dirigent les alliances, le départ d’une seule peut ébranler toute l’alliance.",
+      "how": "Pour chaque baleine, les 3 joueurs payeurs au rang le plus proche ont été cherchés, et leurs postes dans l’alliance ont été comparés.",
+      "base": "{o_pairs} baleines",
+      "insight": "Quand une baleine montre des signes de départ, il faut aussi s’occuper de son alliance.",
+      "result": "{o_w} des baleines étaient officiers d’alliance, contre {o_p} des joueurs payeurs de rang proche dans la même région. L’intervalle de confiance à 95% de l’écart va de {o_lo} à {o_hi} points de pourcentage.",
+      "caution": "Ces résultats portent sur {o_pairs} baleines dont le poste a pu être vérifié. On ne peut pas dire si elles sont devenues officiers parce qu’elles sont des baleines ou si elles ont dépensé plus parce qu’elles étaient officiers."
+    },
+    {
+      "title": "Les baleines sont réparties également entre les régions", "verdict": "no", "sql": ["07_cluster"],
+      "chart": "Nombre de régions selon le nombre de baleines",
+      "key": "On compte {c10} régions avec 10 baleines ou plus. Si les baleines étaient réparties au hasard, il y en aurait {c10r}.",
+      "why": "Si les baleines se concentrent d’un côté, le SvS, où les régions s’affrontent, peut devenir très déséquilibré.",
+      "how": "Une répartition au hasard des baleines a été simulée 300 fois, puis comparée à la répartition réelle.",
+      "base": "{servers} régions, {whales} baleines",
+      "insight": "Pour choisir les adversaires du SvS, tenir compte du nombre de baleines en plus de la puissance peut réduire les affrontements déséquilibrés.",
+      "result": "Si les baleines étaient réparties au hasard, en proportion de la puissance des régions, il y aurait {c0r} régions sans baleine, mais il y en a en réalité {c0}. Avec 10 baleines ou plus, il y en aurait {c10r}, et il y en a en réalité {c10}.",
+      "caution": "On ne sait pas encore si les baleines ont changé de région ensemble ou si leur nombre a augmenté par la concurrence au sein d’une même région."
+    },
+    {
+      "title": "Les baleines activent plus souvent leur bouclier et se rassemblent au centre de la carte", "verdict": "no", "sql": ["08_shield_place"],
+      "chart": "Usage du bouclier, rangs 11–100 de chaque région",
+      "key": "L’usage du bouclier était proche : {sh_w} des baleines et {sh_p} des joueurs payeurs.",
+      "why": "Les baleines ont beaucoup à perdre. On s’attendait donc à ce qu’elles protègent plus souvent leur ville et occupent de bons emplacements.",
+      "how": "L’usage du bouclier et la distance au centre de la carte ont été comparés par groupe, pour les joueurs des rangs 11–100 de chaque région.",
+      "base": "{sh_n} joueurs",
+      "insight": "Le bouclier et l’emplacement de la ville permettent mal de reconnaître les baleines. Leur activité de combat et leur poste dans l’alliance sont des traits plus nets.",
+      "result": "L’usage du bouclier était faible et proche dans tous les groupes : {sh_w} des baleines, {sh_p} des joueurs payeurs et {sh_l} des joueurs peu ou pas payeurs. La distance au centre de la carte changeait peu elle aussi : {d_w} cases pour les baleines et {d_p} pour les joueurs payeurs.",
+      "caution": "Ces valeurs ont été relevées à un seul moment de la journée. Elles peuvent être différentes aux heures de combat."
+    },
+    {
+      "title": "Les régions avec des baleines ont plus de joueurs", "verdict": "yes", "sql": ["09_crowded"],
+      "chart": "Population de la région selon son âge et ses baleines (médiane)",
+      "key": "Les régions de 2–2.5 ans comptent {s0} joueurs sans baleine et {s2} avec 2 baleines ou plus.",
+      "why": "Le but était de voir si les baleines animent la région ou font partir d’autres joueurs.",
+      "how": "Les régions d’âge proche ont été regroupées pour voir si leur population varie selon le nombre de baleines.",
+      "base": "{cr_n} régions",
+      "insight": "Pour savoir si les baleines ont retenu les joueurs ou si elles ont rejoint des régions déjà très peuplées, il faut des relevés d’avant et d’après l’arrivée ou le départ d’une baleine.",
+      "result": "Entre régions d’âge proche, la population était plus grande quand il y avait plus de baleines, et cela dans les 6 tranches d’âge. Les régions de 2–2.5 ans comptent {s0} joueurs sans baleine et {s2} avec 2 baleines ou plus.",
+      "caution": "Plus une région a de joueurs, plus il est probable qu’une baleine s’y trouve par hasard. Ce résultat ne suffit pas pour parler de cause."
+    },
+    {
+      "title": "Les régions où la puissance est concentrée chez quelques-uns ont moins de joueurs", "verdict": "no", "sql": ["10_concentration"],
+      "chart": "Population de la région selon la concentration de la puissance (médiane)",
+      "key": "Dans {q_more} des 6 tranches d’âge, les régions les plus concentrées avaient plus de joueurs, et non moins.",
+      "why": "On s’attendait à ce que, face à quelques joueurs trop forts, les autres se découragent et partent.",
+      "how": "La part du top 5 dans la puissance du top 50 a été calculée, et la population a été comparée entre régions d’âge proche.",
+      "base": "{cc_n} régions",
+      "insight": "La domination de quelques joueurs forts ne semble pas entraîner directement une baisse du nombre de joueurs. L’écart entre alliances est étudié dans l’hypothèse 22.",
+      "result": "La concentration a été mesurée par la part du top 5 dans la puissance du top 50. Dans {q_more} des 6 tranches d’âge, les régions les plus concentrées avaient plus de joueurs, et non moins.",
+      "caution": "Seule la concentration à l’intérieur du top 50 a été mesurée. L’écart entre ces joueurs et les autres n’a pas été pris en compte."
+    },
+    {
+      "title": "Plus une région est ancienne, plus elle a de joueurs venus d’ailleurs", "verdict": "part", "sql": ["11_moved"],
+      "chart": "Part du top 50 par puissance venue d’une autre région (médiane)",
+      "key": "La part de joueurs venus d’autres régions atteint son maximum, {m_peak}, autour de l’{m_year} de la région, et elle est plus faible dans les régions plus anciennes.",
+      "why": "Dans ce jeu, on peut changer de région. La question était de savoir à quel point le haut du classement change avec le temps.",
+      "how": "Les ID de chef augmentent dans l’ordre de création des comptes. Cela a permis d’estimer la région où chaque joueur du top 50 a commencé.",
+      "base": "Le top 50 de {mv_sn} régions",
+      "insight": "Le haut du classement change vite autour de la première année. Il vaudrait la peine de tester à ce moment des contenus d’alliance qui réunissent les nouveaux joueurs et ceux déjà en place.",
+      "result": "Cette part était de 0% pendant les neuf premiers mois, puis elle est montée à {m_peak} autour de l’{m_year}. Elle a baissé ensuite. La région où chaque compte a été créé a été estimée avec l’ID de chef, qui augmente dans l’ordre de création des comptes.",
+      "caution": "Dans les régions les plus anciennes, la valeur est basse parce que peu de régions ont été ouvertes avant elles. Les joueurs déplacés par une fusion de régions n’ont pas pu être distingués."
+    },
+    {
+      "title": "Les joueurs payeurs changent plus souvent de région", "verdict": "hold", "sql": ["12_moved_by_group"],
+      "chart": "Part estimée ayant changé de région, top 10% de chaque région",
+      "key": "Le résultat change selon la méthode de calcul. Aucune conclusion n’a donc été tirée.",
+      "why": "Le but était de voir si les joueurs qui dépensent passent d’une région à l’autre pour en trouver une meilleure.",
+      "how": "La région de départ a été estimée pour le top 10% de chaque région. On a ensuite comparé la part ayant changé de région chez les joueurs payeurs et chez les joueurs peu ou pas payeurs.",
+      "base": "{mg_n} joueurs",
+      "insight": "L’hypothèse sera testée à nouveau quand les relevés quotidiens montreront qui a réellement changé de région.",
+      "result": "Si l’on ne compte que les joueurs venus de régions plus anciennes, il y a un écart : {mp1} des joueurs payeurs et {ml1} des joueurs peu ou pas payeurs. Si l’on compte aussi ceux venus de régions plus récentes, les valeurs sont presque égales : {mp2} et {ml2}.",
+      "caution": "Le changement de région est estimé avec l’ID de chef. L’hypothèse sera testée à nouveau quand les relevés quotidiens confirmeront les changements réels."
+    },
+    {
+      "title": "La façon de dépenser varie selon la langue", "verdict": "yes", "sql": ["13_language"],
+      "chart": "Composition du top 50 de chaque région par langue",
+      "key": "Les joueurs de langue arabe ont la plus forte part de baleines ({ar_w}), et ceux de langue japonaise la plus forte part de joueurs payeurs ({ja_p}).",
+      "why": "Si la façon de dépenser varie selon la langue, les offres doivent varier aussi.",
+      "how": "Le top 50 de chaque région a été réparti par langue, et la part des quatre groupes a été comparée.",
+      "base": "{la_n} joueurs bien classés",
+      "insight": "Il vaudrait la peine de tester l’affichage en premier d’offres à prix moyen pour les joueurs de langue japonaise et d’offres à prix élevé pour ceux de langue arabe.",
+      "result": "Les joueurs de langue arabe ont la plus forte part de baleines : {ar_w}. Chez ceux de langue japonaise, les baleines sont peu nombreuses ({ja_w}), mais la part de joueurs payeurs est la plus forte ({ja_p}). Chez ceux de langue coréenne, {ko_w} sont des baleines et {ko_p} des joueurs payeurs.",
+      "caution": "Seul le top 50 de régions fortes a été comparé. Le groupe de langue arabe est plutôt petit, avec {ar_n} joueurs."
+    },
+    {
+      "title": "Les joueurs partent surtout au début", "verdict": "yes", "sql": ["14_leave_when", "00_gone_check"],
+      "chart": "Part des membres encore présents, par nombre de jours depuis l’ouverture de la région",
+      "key": "{s_early} des joueurs partis ont quitté le jeu dans les deux premiers mois.",
+      "why": "Il faut savoir quand les joueurs partent pour décider à quel moment agir.",
+      "how": "Pour chaque joueur, on a compté les jours entre l’ouverture de la région et sa dernière connexion.",
+      "base": "2 régions suivies chaque jour, {v_n} membres d’alliance",
+      "insight": "Les actions pour les nouveaux joueurs doivent se concentrer sur les deux premiers mois, avec un suivi de la rétention à 30 et à 60 jours.",
+      "result": "La dernière connexion a été vérifiée pour {v_n} membres d’alliance qui ont commencé vers l’ouverture de leur région. Après 7 jours, {s7} étaient encore là, mais il n’en restait que {s30} après 30 jours et {s60} après 60 jours. La baisse a ensuite ralenti, et il en restait {s360} après 360 jours.",
+      "caution": "Seuls les joueurs entrés dans une alliance ont été comptés. Avec ceux partis avant d’en rejoindre une, les valeurs seraient plus basses. Ces résultats portent sur les 2 régions suivies chaque jour. Toutes deux sont plutôt mal classées en puissance et peuvent connaître plus de départs que d’autres. L’heure de la dernière connexion semble avoir une marge d’erreur allant jusqu’à 2 semaines environ."
+    },
+    {
+      "title": "Il existe des tranches de fournaise où beaucoup de joueurs s’arrêtent", "verdict": "yes", "sql": ["15_leave_level"],
+      "chart": "Part des joueurs arrivés à une tranche de fournaise et partis dans celle-ci",
+      "key": "{q10} des joueurs arrivés au niveau 10 sont partis sans dépasser le niveau 14.",
+      "why": "On s’attendait à ce que les joueurs se lassent et partent aux tranches où la progression ralentit.",
+      "how": "Le dernier niveau de fournaise des joueurs partis a été relevé. Pour chaque tranche, on a calculé quel pourcentage des joueurs qui l’avaient atteinte sont partis à ce stade.",
+      "base": "2 régions suivies chaque jour, {v_n} membres d’alliance",
+      "insight": "Il faut aider en premier les joueurs des niveaux 10–19 dont le niveau n’a pas bougé depuis plusieurs jours.",
+      "result": "{q10} des joueurs arrivés au niveau 10 de fournaise sont partis sans dépasser le niveau 14. Aux niveaux 15–19, {q15} sont partis, et aux niveaux 20–24, {q20}. Une fois le niveau 30 atteint, la part baisse nettement, à {q30}.",
+      "caution": "Les joueurs de bas niveau sont aussi des joueurs qui ont commencé récemment. Pour savoir si la difficulté les a fait partir, il faut connaître le temps passé à chaque niveau. Ces résultats portent sur les 2 mêmes régions que l’hypothèse 14."
+    },
+    {
+      "title": "Les joueurs d’alliances faibles partent plus souvent", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
+      "chart": "Taux de départ entre joueurs de puissance proche",
+      "key": "À puissance proche, {a_low} sont partis dans les alliances du rang 10 ou au-delà, contre {a_lt} dans celles du top 3. Une partie de l’écart peut venir du fait que les meilleures alliances excluent les membres inactifs.",
+      "why": "Une grande partie du contenu se joue en alliance. On s’attendait donc à ce qu’une alliance faible rende le jeu moins amusant et pousse au départ.",
+      "how": "Les alliances faibles ont beaucoup de joueurs faibles. Pour écarter cet effet, des joueurs de puissance proche ont été associés au sein d’une même région.",
+      "base": "{ro_s} régions, {a_n} joueurs comparés",
+      "insight": "Il vaudrait la peine de tester la recommandation d’alliances actives aux joueurs dont l’alliance a perdu des membres.",
+      "result": "Des joueurs de puissance proche ont été associés au sein d’une même région. {a_low} des joueurs d’alliances du rang 10 ou au-delà sont partis, contre {a_lt} des joueurs du top 3 qui leur étaient associés. Pour les alliances du rang 4 à 9, le taux était aussi plus élevé : {a_mid}, contre {a_mt} des joueurs du top 3 associés.",
+      "caution": "Si les meilleures alliances ont exclu les membres inactifs depuis longtemps, l’écart paraît plus grand qu’il ne l’est. Il se peut aussi que des joueurs assidus soient passés dans les meilleures alliances. Le verdict est donc « Confirmée en partie »."
+    },
+    {
+      "title": "Les officiers d’alliance partent moins", "verdict": "no", "sql": ["17_officer_leave"],
+      "chart": "Taux de départ entre joueurs de puissance proche",
+      "key": "{r_o} des officiers sont partis, contre {r_m} des simples membres de puissance proche.",
+      "why": "On s’attendait à ce que les joueurs chargés d’un rôle continuent à jouer par sens des responsabilités.",
+      "how": "Chaque officier (R4) a été comparé à 3 simples membres (R3) de puissance proche dans la même région.",
+      "base": "{ro_s} régions, {r_n} officiers",
+      "insight": "Il vaudrait la peine de tester une fonction qui suggère de confier à un membre actif le poste d’un officier absent depuis longtemps.",
+      "result": "{r_o} des officiers (R4) sont partis, contre {r_m} des simples membres (R3) de puissance proche dans la même région. Les officiers sont même partis un peu plus souvent (intervalle de confiance à 95% de l’écart : de {r_lo} à {r_hi} points de pourcentage).",
+      "caution": "Si beaucoup d’alliances excluent les membres inactifs mais gardent leurs officiers, le taux de départ des officiers paraît plus élevé qu’il ne l’est. Les chefs d’alliance ont été écartés de la comparaison, car presque aucun n’était parti."
+    },
+    {
+      "title": "Les joueurs qui mettent leur propre photo de profil partent moins", "verdict": "part", "sql": ["18_photo_all", "18_photo_pair"],
+      "chart": "Taux de départ selon le type de photo",
+      "key": "{ph_p} des joueurs avec une image du jeu sont partis, contre {ph_c} de ceux qui ont mis leur propre photo. L’écart est grand, mais entre joueurs de puissance proche, les valeurs sont de {pp_p} et {pp_c}.",
+      "why": "On s’attendait à ce que les joueurs qui personnalisent leur profil soient attachés au jeu et partent moins.",
+      "how": "Tous les joueurs ont d’abord été comparés. On a ensuite comparé des joueurs de puissance proche pour voir si l’écart restait le même.",
+      "base": "{ro_s} régions, {ro_p} membres d’alliance",
+      "insight": "Il semble surtout que les joueurs assidus soient aussi ceux qui mettent une photo. Un événement d’ajout de photo peut difficilement réduire les départs à lui seul.",
+      "result": "En comparant tous les joueurs tels quels, {ph_p} de ceux avec une image du jeu sont partis, contre {ph_c} de ceux qui ont mis leur propre photo, soit un grand écart. Entre joueurs de puissance proche, l’écart se réduit beaucoup : {pp_p} et {pp_c}.",
+      "caution": "On ne sait pas quand chaque photo a été ajoutée. L’intervalle de confiance à 95% de l’écart qui reste à puissance égale va de {pp_lo} à {pp_hi} points de pourcentage."
+    },
+    {
+      "title": "Le taux de départ varie selon la langue", "verdict": "yes", "sql": ["19_leave_language"],
+      "chart": "Taux de départ par langue (plus de 7 jours sans connexion)",
+      "key": "{l_es} des joueurs de langue espagnole, {l_en} de ceux de langue anglaise et {l_ru} de ceux de langue russe sont partis.",
+      "why": "On s’attendait à ce que les départs dépendent aussi de la facilité à rencontrer des joueurs parlant la même langue.",
+      "how": "Les membres d’alliance qui ont commencé vers l’ouverture de leur région ont été répartis par langue. On a comparé la part de ceux qui ne s’étaient pas connectés depuis plus de 7 jours.",
+      "base": "2 régions suivies chaque jour, {lg_n} membres d’alliance",
+      "insight": "Il vaudrait la peine de tester la recommandation en priorité d’alliances de même langue aux nouveaux joueurs des langues où les départs sont nombreux.",
+      "result": "Parmi les membres d’alliance qui ont commencé vers l’ouverture de leur région, {l_es} de ceux de langue espagnole et {l_en} de ceux de langue anglaise sont partis. Ceux de langue russe ont le taux le plus bas, {l_ru}, et c’est aussi le plus bas dans chacune des 2 régions prises séparément. Pour la langue coréenne, il est de {l_ko}.",
+      "caution": "Le pays d’origine des joueurs et la publicité qui les a amenés peuvent varier selon la langue. Le groupe de langue coréenne est petit, avec {l_kn} joueurs, et son taux peut beaucoup varier."
+    },
+    {
+      "title": "Les joueurs venus d’autres régions restent davantage", "verdict": "yes", "sql": ["20_moved_leave"],
+      "chart": "Taux de départ entre joueurs de puissance proche",
+      "key": "{mv_m} des joueurs venus d’autres régions sont partis, contre {mv_n} des joueurs d’origine de puissance proche.",
+      "why": "Le but était de voir si la possibilité de changer de région aide à garder les joueurs.",
+      "how": "La région de départ a été estimée avec l’ID de chef, et des joueurs de puissance proche ont été comparés au sein d’une même région.",
+      "base": "{ro_s} régions, {mv_p} joueurs venus d’autres régions",
+      "insight": "Donner des avantages aux joueurs qui rejoignent une région peu peuplée pourrait aider à augmenter le nombre de joueurs actifs.",
+      "result": "{mv_m} des joueurs venus d’autres régions sont partis, contre {mv_n} des joueurs d’origine de puissance proche dans la même région. L’intervalle de confiance à 95% de l’écart va de {mv_lo} à {mv_hi} points de pourcentage.",
+      "caution": "Il est fort possible que seuls les joueurs assidus aient changé de région. Il est difficile de dire que le transfert a réduit les départs. La région de départ a été estimée avec l’ID de chef."
+    },
+    {
+      "title": "Les joueurs qui quittent une région sont ceux qui ont pris du retard", "verdict": "no", "sql": ["21_transfer"],
+      "chart": "Part des joueurs passés dans une autre région en un jour",
+      "key": "Le nombre de joueurs ayant changé de région en un jour est de {tr_n}, dont {tr_top} dans la moitié la plus puissante.",
+      "why": "On s’attendait à ce que les joueurs distancés par la concurrence partent vers une autre région.",
+      "how": "Les listes d’alliance de la veille et du jour ont été comparées pour trouver les joueurs disparus, puis on a vérifié dans quelle région ils se trouvent maintenant.",
+      "base": "2 régions suivies chaque jour, {tr_act} joueurs actifs",
+      "insight": "En un jour, {tr_pw} de la puissance des joueurs actifs a quitté ces régions. Il semble nécessaire d’aider ceux qui restent à réorganiser leurs alliances.",
+      "result": "Dans les 2 régions suivies, le nombre de joueurs passés dans une autre région en un jour est de {tr_n}, dont {tr_top} dans la moitié la plus puissante des joueurs actifs. {tr_q1} du top 25% ont changé de région, contre {tr_q4} des derniers 25%. Le nombre de ceux partis vers une région ouverte plus récemment est de {tr_new}.",
+      "caution": "Ce sont les relevés d’un seul jour dans 2 régions. Ces mouvements peuvent être concentrés sur la période de transfert. Il faut donc vérifier à nouveau avec plusieurs mois de relevés."
+    },
+    {
+      "title": "Les régions dominées par l’alliance numéro 1 ont moins de joueurs", "verdict": "hold", "sql": ["22_alliance_gap"],
+      "chart": "Population de la région selon la domination de l’alliance numéro 1 (médiane)",
+      "key": "Dans une nouvelle comparaison entre régions très peuplées, l’écart disparaît presque. Aucune conclusion n’a donc été tirée.",
+      "why": "On s’attendait à ce que, face à une alliance trop forte, les joueurs des autres alliances se découragent et partent.",
+      "how": "On a calculé combien de fois l’alliance numéro 1 est plus forte que la numéro 2, puis comparé la population des régions. La comparaison a été refaite avec les seules régions où les deux ont 90 membres ou plus.",
+      "base": "{gap_n} régions",
+      "insight": "Il faut d’abord vérifier si la domination est née d’une baisse de la population ou si la population a baissé à cause de la domination.",
+      "result": "La domination a été mesurée en divisant la puissance de l’alliance numéro 1 par celle de la numéro 2. Sur l’ensemble des régions de 2–2.5 ans, on compte {g_lo} joueurs là où la domination est faible et {g_hi} là où elle est forte. Si l’on ne compare que les régions où les deux premières alliances ont 90 membres ou plus, les valeurs sont de {gf_lo} et {gf_hi}, presque sans écart.",
+      "caution": "La deuxième comparaison n’utilise que {gf_n} régions fortes où le nombre de membres des deux alliances est connu. L’écart entre alliances y est aussi plutôt faible. Aucune conclusion n’a donc été tirée."
+    }
+  ],
+  "ideasNote": "Ces propositions s’appuient sur des données publiques. Leur effet réel doit être testé avec les données de paiement et de connexion du jeu.",
+  "ideas": [
+    {
+      "title": "Un premier achat pensé pour les joueurs forts peu ou pas payeurs", "from": [4],
+      "what": "Montrer une offre à petit prix avec des matériaux d’équipement exclusif, uniquement aux joueurs peu ou pas payeurs du top 10% de chaque région.",
+      "why": "{light10} du top 10% de chaque région sont des joueurs peu ou pas payeurs, et leur niveau d’équipement exclusif est plus bas que celui des joueurs payeurs de rang proche.",
+      "check": "Faire un test A/B : répartir au hasard les joueurs concernés en deux moitiés et ne montrer l’offre qu’à l’une d’elles. Comparer surtout le taux de premier achat, et vérifier aussi que le taux de départ à 7 jours n’empire pas."
+    },
+    {
+      "title": "Alerte précoce sur le départ des baleines", "from": [5, 6],
+      "what": "Prévenir l’équipe d’exploitation du jeu quand la puissance ou les éliminations d’une baleine n’augmentent plus pendant plusieurs jours, et répondre par des récompenses pour toute l’alliance.",
+      "why": "{o_w} des baleines sont officiers d’alliance, et un seul départ peut donc toucher toute l’alliance.",
+      "check": "Comparer le nombre de membres après 30 jours entre les alliances qui ont perdu une baleine et des alliances aux conditions proches qui ont gardé la leur."
+    },
+    {
+      "title": "Choix des adversaires du SvS tenant compte des baleines", "from": [7],
+      "what": "Ajouter le nombre de baleines au score qui sert à choisir les adversaires du SvS.",
+      "why": "On compte {c10} régions avec 10 baleines ou plus. Le résultat peut donc pencher d’un côté même si la puissance totale est proche.",
+      "check": "Vérifier d’abord, avec les données des saisons passées, si l’écart de baleines est lié à l’écart de points. Si c’est le cas, appliquer la nouvelle méthode à quelques régions seulement et comparer l’écart de points et la participation."
+    },
+    {
+      "title": "Des offres différentes selon la langue", "from": [13],
+      "what": "Montrer d’abord des offres à prix moyen aux joueurs de langue japonaise et des offres à prix élevé à ceux de langue arabe.",
+      "why": "Chez les joueurs de langue japonaise, les joueurs payeurs sont nombreux ({ja_p}) et les baleines rares ({ja_w}). Chez ceux de langue arabe, la part de baleines est de {ar_w}.",
+      "check": "Faire des tests A/B au sein de chaque langue et comparer le taux d’achat et la dépense par joueur."
+    },
+    {
+      "title": "Aide aux joueurs bloqués aux niveaux 10–19 de fournaise", "from": [14, 15],
+      "what": "Donner des matériaux de construction et des accélérateurs aux joueurs des niveaux 10–19 de fournaise dont le niveau n’a pas bougé depuis plus de 3 jours.",
+      "why": "{q10} des joueurs arrivés au niveau 10 sont partis sans dépasser le niveau 14, et {q15} de ceux arrivés au niveau 15 sont partis sans dépasser le niveau 19.",
+      "check": "Répartir au hasard les joueurs concernés en deux moitiés, puis comparer après 14 jours le taux de connexion et le taux d’arrivée au niveau 20. Vérifier aussi que les objets offerts ne font pas baisser les achats."
+    },
+    {
+      "title": "Recommander des alliances actives aux joueurs dont l’alliance a perdu des membres", "from": [16, 19],
+      "what": "Quand la moitié ou plus des membres d’une alliance ne se sont pas connectés depuis plus de 7 jours, recommander aux joueurs restants des alliances actives de même langue.",
+      "why": "À puissance proche, {a_low} des joueurs d’alliances du rang 10 ou au-delà sont partis, contre {a_lt} des joueurs d’alliances du top 3.",
+      "check": "Ne montrer la recommandation qu’à une moitié des joueurs, choisie au hasard, et comparer le taux de connexion après 30 jours. Avec une répartition au hasard, les deux moitiés partent des mêmes conditions, ce qui permet de voir l’effet de la recommandation."
+    }
+  ],
+  "method": [
+    "Données : elles sont collectées automatiquement par ce site depuis l’API de whiteoutstats.com et les données de la carte. Date des données : {date}.",
+    "Périmètre : le nombre et la répartition des baleines portent sur l’ensemble des {servers} régions. Les comparaisons de puissance portent sur les {full_servers} régions où la puissance de tous les joueurs est connue. L’équipement et la langue ont été comparés chez les joueurs les mieux classés, jusqu’à 50 par région, dans les régions dont les profils détaillés sont disponibles.",
+    "Critère de départ : un joueur est compté comme parti s’il figure dans la liste d’une alliance mais que sa ville a disparu de la carte. Dans les régions suivies, {ck_off} des joueurs disparus ne s’étaient pas connectés depuis plus de 7 jours, contre seulement {ck_on} de ceux restés sur la carte. Chez les joueurs bien classés des autres régions, c’était le cas de {ck_oth} des {ck_on_n} joueurs disparus.",
+    "Périmètre de la comparaison des départs : les hypothèses 16, 17, 18 et 20 utilisent {ro_p} membres des {ro_s} régions dont on a la liste de 10 alliances ou plus. Les hypothèses 14, 15, 19 et 21 utilisent la dernière connexion et les données de transfert des 2 régions suivies chaque jour.",
+    "Méthode de comparaison : pour que les écarts de puissance ne cachent pas le résultat, la comparaison a été faite au sein d’une même région, entre rangs proches ou entre régions d’âge proche.",
+    "Intervalles de confiance : les joueurs d’une même région se ressemblent. Le calcul a donc répété 1,000 fois un tirage par région.",
+    "Limites : faute d’historiques de paiement, le niveau de dépense a été estimé d’après les apparences. Les données viennent d’un seul moment et ne permettent pas de séparer la cause de l’effet.",
+    "Outils : les calculs ont été faits avec SQL (SQLite) et la bibliothèque standard de Python, et les graphiques avec HTML, CSS et SVG."
+  ],
+  "next": [
+    "Des relevés quotidiens seront réunis pour voir comment la population d’une région change après le départ d’une baleine ou son passage dans une autre région.",
+    "La régularité sera mesurée par le nombre de jours de suite où la puissance augmente, et les signes qui apparaissent avant un départ seront recherchés."
+  ]
+}
