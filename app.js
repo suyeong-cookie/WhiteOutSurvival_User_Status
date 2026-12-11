@@ -763,16 +763,16 @@ function kMap(W, head, focus = '') {
   const als = Object.fromEntries(W.alliances.filter(a => pts.some(p => p.a === a.aid)).map(a => ['a' + a.aid, `[${a.abbr}] ${a.name}`]));
   const dia = poly([[0, 0], [1200, 0], [1200, 1200], [0, 1200]]);
   main.innerHTML = head + `<div class="gmap"><aside class="finder"><div class="fq"><input id="mq" type="search" placeholder="닉네임, 영주 ID, 좌표(623:748)" aria-label="유저 찾기" autocomplete="off"><select id="fa" aria-label="연맹">${opts({ '': '모든 연맹', ...als }, focus)}</select></div><div id="fr"></div></aside>
-  <div class="mapbox" id="mb"><svg class="world" role="img" aria-label="왕국 지도"><defs><radialGradient id="dome" cx=".5" cy=".6" r=".6"><stop stop-color="#5fd0ff" stop-opacity=".12"/><stop offset=".65" stop-color="#4fc3ff" stop-opacity=".38"/><stop offset="1" stop-color="#2aa5ff" stop-opacity=".75"/></radialGradient>${[...new Set(placed.map(m => fcOf(m.f)))].filter(Boolean).map(n => fc(n).replace('<svg class="fcb"', `<symbol id="fc${n}"`).replace('</svg>', '</symbol>').replace('<text', '<text style="font-size:25px;font-weight:800;fill:#fff;stroke:#2a0b0b;stroke-width:5px;paint-order:stroke"')).join('')}<clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="dia"><path d="${dia}"/></clipPath><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#35d4ff" stop-opacity=".95"/><stop offset="1" stop-color="#35d4ff" stop-opacity="0"/></linearGradient></defs>
+  <div class="mapbox" id="mb"><svg class="world" role="img" aria-label="왕국 지도"><defs><radialGradient id="dome" cx=".5" cy=".6" r=".6"><stop stop-color="#5fd0ff" stop-opacity=".12"/><stop offset=".65" stop-color="#4fc3ff" stop-opacity=".38"/><stop offset="1" stop-color="#2aa5ff" stop-opacity=".75"/></radialGradient>${[...new Set(placed.map(m => fcOf(m.f)))].filter(Boolean).map(n => fc(n).replace('<svg class="fcb"', `<symbol id="fc${n}"`).replace('</svg>', '</symbol>').replace('<text', '<text style="font-size:25px;font-weight:800;fill:#fff;stroke:#2a0b0b;stroke-width:5px;paint-order:stroke"')).join('')}<clipPath id="rd" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><clipPath id="dia"><path d="${dia}"/></clipPath><radialGradient id="glow"><stop stop-color="#35d4ff" stop-opacity=".9"/><stop offset=".6" stop-color="#35d4ff" stop-opacity=".55"/><stop offset="1" stop-color="#35d4ff" stop-opacity=".15"/></radialGradient></defs>
   <path d="${dia}" fill="#cdd1ec"/><g clip-path="url(#dia)"><g fill="#a9aed0">${LAND.map(p => `<path d="${poly(p)}" stroke="#a9aed0" stroke-width="14" stroke-linejoin="round"/>`).join('')}</g><g fill="none" stroke="#6f90b8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${RIVER.map(p => `<path d="${poly(p).slice(0, -1)}"/>`).join('')}</g><g class="gl2">${grid}</g><g id="ter"></g></g><path d="${dia}" fill="none" stroke="#8d95c0" stroke-width="2" vector-effect="non-scaling-stroke"/>
   <g class="ax">${axis}</g><g ${at(600, 600)}>${bld('castle')}</g>
-  <g id="wob"></g>${pts.map(mark).join('')}${pts.map(nameTag).join('')}<g id="wol"></g>${hives.map(h => `<g class="hv" ${at(h.x, h.y)}>${plate(U.hive(h.a.abbr, h.n), h.a.aid, -32, '')}</g>`).join('')}<g id="sel" data-x="0" data-y="0" style="display:none"><path class="bm" d="M-13 0-6-120H6L13 0Z" fill="url(#beam)"/><ellipse class="pl" rx="16" ry="8" fill="none" stroke="#17c964" stroke-width="3"/></g></svg>
+  <g id="wob"></g>${pts.map(mark).join('')}${pts.map(nameTag).join('')}<g id="wol"></g>${hives.map(h => `<g class="hv" ${at(h.x, h.y)}>${plate(U.hive(h.a.abbr, h.n), h.a.aid, -32, '')}</g>`).join('')}<g id="sel" data-x="0" data-y="0" style="display:none"><g><path d="M-1 0 0-.7 1 0 0 .7z" fill="url(#glow)" stroke="#b9f3ff" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path class="pl" d="M-1 0 0-.7 1 0 0 .7z" fill="none" stroke="#35d4ff" stroke-width="3" vector-effect="non-scaling-stroke"/></g></g><g id="arw" data-x="0" data-y="0" style="display:none"><g><path class="ar" d="M0 0-10-12H-4V-24H4V-12H10Z" fill="#12b5f0" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g></g></svg>
   <div class="hud"><b>#${W.kid}</b><label><input type="checkbox" id="sf" checked>시설</label><label><input type="checkbox" id="sp" checked>플레이어</label><label id="stl" hidden><input type="checkbox" id="st" checked>연맹 영토</label></div>
   <svg class="mini" viewBox="0 0 ${MW} ${MH}" aria-hidden="true"><path d="${dia}" fill="#8f96bd"/>${hives.map(h => { const [X, Y] = proj(h.x, h.y); return `<circle cx="${X}" cy="${Y}" r="26" fill="${color(h.a.aid)}" stroke="#fff" stroke-width="6"/>`; }).join('')}<rect id="vr2" fill="none" stroke="#fff" stroke-width="16" rx="20"/></svg>
   <div class="zoom"><button data-z="0.6" aria-label="확대">+</button><button data-z="1.667" aria-label="축소">−</button><button data-z="0" aria-label="전체 보기">⟲</button></div><div class="pop" id="pop" hidden aria-live="polite"></div></div></div>
   <p class="sub">${U.mapNote(placed.length.toLocaleString(), !W.tracked)} ${W.fAt ? U.facAt(when(W.fAt)) + ' ' : ''}${out('map?kid=' + W.kid, '최신 지도')}</p>`;
 
-  const box = $('#mb'), svg = $('.world'), sel = $('#sel'); let cx = 600, cy = MH / 2, vw = 0, lastK = 0, near = false;
+  const box = $('#mb'), svg = $('.world'), sel = $('#sel'), arw = $('#arw'); let cx = 600, cy = MH / 2, vw = 0, lastK = 0, near = false, cur = null;
   const marks = [...svg.querySelectorAll('[data-x]')];
   // 연맹 영토·본부·깃발·함정. 깃발이 수천 개라 화면에 보이는 것만 그린다
   let objs = [], seen = null;
@@ -805,7 +805,8 @@ function kMap(W, head, focus = '') {
     const vh = vw * ratio(), x = cx - vw / 2, y = cy - vh / 2, k = vw / svg.clientWidth;
     svg.setAttribute('viewBox', `${x} ${y} ${vw} ${vh}`);
     const r = $('#vr2'); r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', vw); r.setAttribute('height', vh);
-    if (k !== lastK) { lastK = k; near = k < .09; svg.classList.toggle('near', near); svg.classList.toggle('badge', k < .042); svg.classList.toggle('close', k < .021); svg.classList.toggle('mid', k < .75);
+    const zoomed = k !== lastK;
+    if (zoomed) { lastK = k; near = k < .09; svg.classList.toggle('near', near); svg.classList.toggle('badge', k < .042); svg.classList.toggle('close', k < .021); svg.classList.toggle('mid', k < .75);
       const small = k * Math.min(1, Math.max(.35, .95 / k)), put = [];
       for (const g of marks) g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${g.classList.contains('hv') || g.id ? k : small})`);
       const grow = g => Math.max(1, near ? g.dataset.u / k / g.dataset.px : 1); // 가까이서는 지도 칸에 맞춰 커진다
@@ -814,22 +815,33 @@ function kMap(W, head, focus = '') {
       if (near) { for (const g of svg.querySelectorAll('.cty')) g.setAttribute('transform', `scale(${1 / k})`); for (const g of svg.querySelectorAll('.nmp')) g.setAttribute('transform', `translate(0 ${.62 / k + 4})`); }
       for (const g of svg.querySelectorAll('.hv')) { const X = g.dataset.x / k, Y = g.dataset.y / k, d = [0, 24, -24, 48, -48, 72, -72].find(d => !put.some(p => Math.abs(p[0] - X) < 100 && Math.abs(p[1] - Y - d) < 23)); g.style.display = d == null ? 'none' : ''; if (d != null) { put.push([X, Y + d]); g.setAttribute('transform', `translate(${g.dataset.x} ${+g.dataset.y + d * k}) scale(${k})`); } // 겹치면 숨기지 않고 위아래로 비킨다
         } }
-    drawW(x, y, vw, vh, k);
+    drawW(x, y, vw, vh, k); if (zoomed) mark1();
     if (near) svg.querySelectorAll('image[data-h]').forEach(i => { const g = i.closest('.mk'), X = +g.dataset.x, Y = +g.dataset.y; if (X > x - 4 && X < x + vw + 4 && Y > y - 4 && Y < y + vh + 4) { i.setAttribute('href', i.dataset.h); i.removeAttribute('data-h'); } });
   };
   const zoom = (z, fx = .5, fy = .5) => { if (!z) { vw = 0; cx = 600; cy = MH / 2; return draw(); } const o = vw, vh = ratio(); vw = Math.min(fit(), Math.max(svg.clientWidth * .012, vw * z)); cx += (o - vw) * (fx - .5); cy += (o - vw) * vh * (fy - .5); draw(); };
-  const pin = (x, y) => { const [X, Y] = proj(x, y); sel.dataset.x = X; sel.dataset.y = Y; sel.style.display = ''; sel.setAttribute('transform', `translate(${X} ${Y}) scale(${lastK || 1})`); };
+  // 고른 자리 표시. 도시를 가리지 않게 빛나는 바닥은 그림 뒤에, 화살표는 그림 위쪽에 둔다
+  const mark1 = () => {
+    if (sel.style.display) return;
+    const el = !cur ? null : cur.k ? svg.querySelector(`#wob image[data-w="${objs.indexOf(cur)}"]`) : svg.querySelector(`.mk[data-i="${pts.indexOf(cur)}"] ${cur.f ? '.bld' : near ? '.cty image' : '.dot'}`);
+    if (el) (el.closest('.mk') || $('#wob')).before(sel); else arw.before(sel);
+    const r = el?.getBoundingClientRect(), half = !r ? 16 : cur.m && near ? 1.15 / lastK : Math.max(16, r.width * .42);
+    sel.firstChild.setAttribute('transform', `scale(${half})`);
+    arw.firstChild.setAttribute('transform', `translate(0 ${-(r ? Math.max(12, arw.getScreenCTM().f - r.top) : 12) - 4})`);
+  };
+  const unpin = () => { sel.style.display = arw.style.display = 'none'; svg.querySelectorAll('.picked').forEach(g => g.classList.remove('picked')); };
+  const pin = (x, y) => { const [X, Y] = proj(x, y); for (const g of [sel, arw]) { g.dataset.x = X; g.dataset.y = Y; g.style.display = ''; g.setAttribute('transform', `translate(${X} ${Y}) scale(${lastK || 1})`); } };
   const go = (x, y) => { [cx, cy] = proj(x, y); vw = svg.clientWidth * .0165; draw(); pin(x, y); };
   const pop = (o, x, y) => {
     svg.querySelectorAll('.picked').forEach(g => g.classList.remove('picked'));
-    if (o) svg.querySelectorAll(`[data-i="${pts.indexOf(o)}"]`).forEach(g => { g.classList.add('picked'); if (g.querySelector('.nmp')) sel.before(g); }); // 고른 사람의 이름표를 맨 위로
+    if (o) svg.querySelectorAll(`[data-i="${pts.indexOf(o)}"]`).forEach(g => { g.classList.add('picked'); if (g.querySelector('.nmp')) arw.before(g); }); // 고른 사람의 이름표를 맨 위로
+    cur = o; mark1();
     const p = $('#pop'); p.hidden = false; x ??= o.x; y ??= o.y;
     const body = !o ? `<div class="nm"><b>X ${x} · Y ${y}</b></div>` : o.k
       ? `<img class="fart" width="72" height="64" src="mapart/${o.k}.webp" alt="">${flag(o.al[3], 's')}<div class="nm"><b>[${esc(o.al[1])}] ${o.name}</b><small>${esc(o.al[2] || W.al[o.al[0]]?.name || '')}</small><small>X ${x} · Y ${y}${o.st === 2 ? ' · 건설 중' : ''}</small>${o.next * 1000 > Date.now() ? `<small class="shd">🐻 다음 곰 사냥 ${when(o.next * 1000)}</small>` : o.ms ? `<small>🐻 지난 곰 사냥 ${when(o.ms * 1000)}</small>` : ''}</div>` : o.f
       ? `<img class="fart" width="72" height="64" src="mapart/${artOf(o.f)}.webp" alt="">${o.f.owner?.aid ? flag(o.f.owner.flag_url, 's') : ''}<div class="nm"><b>${esc(fName(o.f))}</b>${o.f.landmark ? `<small>X ${x} · Y ${y}</small>` : `<small>${o.f.owner?.aid ? `[${esc(o.f.owner.abbr)}] ${esc(o.f.owner.name)}` : '주인 없음'}, ${FSTATE[o.f.state] || '확인 중'}</small><small>X ${x} · Y ${y}${o.f.buff ? `, ${esc(FBUFF[o.f.buff.type] || o.f.buff.name)} +${esc(o.f.buff.pct)}%` : ''}</small>`}</div>`
       : `${face(o.m.v)}<div class="nm"><b>${tagOf(W, o.m)} ${esc(o.m.n)}</b><small>용광로 ${furnace(o.m.f)} · 전투력 ${fmt(o.m.p)}</small><small>X ${x} · Y ${y}${o.m.t ? ` · ${U.checked(ago(o.m.t))}` : ''}</small>${shieldOf(o.m) ? `<small class="shd">🛡️ ${U.left(left(o.m.sh))}</small>` : ''}</div>`;
     p.innerHTML = `${body}<div class="pb"><button class="btn" data-copy>좌표 복사</button>${o?.m ? `<a class="btn" href="#/p/${W.kid}/${o.m.c}">프로필</a>` : ''}</div><button class="px" aria-label="닫기">✕</button>`;
-    p.querySelector('.px').onclick = () => { p.hidden = true; sel.style.display = 'none'; };
+    p.querySelector('.px').onclick = () => { p.hidden = true; unpin(); };
     p.querySelector('[data-copy]').onclick = async e => { const b = e.target, s = `X:${x} Y:${y}`; try { await navigator.clipboard.writeText(s); b.textContent = '복사됨'; } catch { b.textContent = s; } };
   };
   const pick = m => { go(m.x + 1, m.y + 1); pop(pts[idx.get(m)]); if (innerWidth < 760) box.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
