@@ -137,6 +137,7 @@ async function loadWorld(kid) {
       const p = w.player || {}, a = p.alliance;
       person(p.chief_id ?? w.chief_id, { u: p.uid, n: p.nick_name, p: p.power, f: p.furnace_level, k: p.kills, v: p.avatar_url, x: p.x || null, y: p.y || null, a: a?.aid, r: a?.rank_label, w, sh: p.shield_endtime && (w.fetched_at || P.fetched_at) > (M?.at || '') ? p.shield_endtime : null });
     }
+    for (const c of C?.rows || []) if (!W.by[c.c]?.n) delete W.by[c.c]; // 예전 위치만 남고 이름을 모르는 사람은 떠난 유저라 지도에서 뺀다
     W.fs = F?.facilities || [];
     for (const f of W.fs) if (f.owner?.aid) ally(f.owner.aid, { abbr: f.owner.abbr, name: f.owner.name, flag: f.owner.flag_url });
     Object.assign(W, { pAt: P?.fetched_at, rAt: R?.fetched_at, fAt: F?.fetched_at, cAt: C?.fetched_at });
