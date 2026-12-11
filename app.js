@@ -210,14 +210,15 @@ function chart(el, series) {
   const raw = (hi - lo) / 4, p10 = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(x => x * p10).find(x => x >= raw);
   lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.ceil(hi / step) * step;
   const X = x => L + (x - days[0]) / (days.at(-1) - days[0]) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const [unit, mark] = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K'], [1, '']].find(([u]) => hi >= u) || [1, ''], digits = Math.max(0, Math.ceil(-Math.log10(step / unit) - 1e-9)), tick = v => (v / unit).toFixed(digits) + mark;
   const day = x => { const d = new Date(x); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; }, col = ['var(--a)', 'var(--b)'];
-  let g = ''; for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  let g = ''; for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${tick(v)}</text>`;
   el.innerHTML = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="추이 그래프">${g}<text x="${L}" y="${H - 4}">${day(days[0])}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${day(days.at(-1))}</text><line class="cr" y1="${T}" y2="${H - B}" stroke="var(--sub)" visibility="hidden"/>${series.map((s, i) => s.pts.length ? `<polyline fill="none" stroke="${col[i]}" stroke-width="2" stroke-linejoin="round" points="${s.pts.map(p => X(p.x) + ',' + Y(p.v)).join(' ')}"/><circle cx="${X(s.pts.at(-1).x)}" cy="${Y(s.pts.at(-1).v)}" r="5" fill="${col[i]}" stroke="var(--card)" stroke-width="2"/>` : '').join('')}</svg><div class="tip" hidden></div></div>`;
   const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cr = el.querySelector('.cr');
   svg.onpointermove = e => {
     const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * W / r.width, d = days.reduce((p, x) => Math.abs(X(x) - mx) < Math.abs(X(p) - mx) ? x : p);
     cr.setAttribute('x1', X(d)); cr.setAttribute('x2', X(d)); cr.setAttribute('visibility', 'visible');
-    tip.innerHTML = `${day(d)} ` + series.map(s => { const p = s.pts.find(p => p.x === d); return p ? `<b>${fmt(p.v)}</b>` : ''; }).join(' / ');
+    tip.innerHTML = `${day(d)} ` + series.map(s => { const p = s.pts.find(p => p.x === d); return p ? `<b>${p.v.toLocaleString()}</b>` : ''; }).join(' / ');
     tip.hidden = false; const px = X(d) * r.width / W; tip.style.left = Math.max(0, px > r.width / 2 ? px - tip.offsetWidth - 10 : px + 10) + 'px';
   };
   svg.onpointerleave = () => { tip.hidden = true; cr.setAttribute('visibility', 'hidden'); };
@@ -320,7 +321,7 @@ async function pageTop() {
 const KT = { '': '개요', players: '플레이어', alliances: '연맹', map: '지도', svs: 'SvS', moves: '이전 기록', changes: '변화' };
 function kHead(W, tab) {
   const s = W.s;
-  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>${U.kHead(fmt(s.age_days), s.rank ? U.r(s.rank.toLocaleString()) : '–', fmt(s.health), when(W.at))}</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || (k === 'map' ? W.map : k === 'svs' || k === 'moves' ? !!REFRESH : k !== 'changes')).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
+  return `<section class="hero"><a class="back" href="#/">← 전체 왕국</a><h1>왕국 #${W.kid}</h1><p>${U.kHead(fmt(s.age_days), s.rank ? U.r(s.rank.toLocaleString()) : '–', fmt(s.health), when(W.at))}</p>${tabs(Object.entries(KT).filter(([k]) => W.tracked || (k === 'map' ? W.map : k === 'svs' || k === 'moves' ? !!REFRESH : true)).map(([k, n]) => [`#/k/${W.kid}${k ? '/' + k : ''}`, n]), `#/k/${W.kid}${tab ? '/' + tab : ''}`)}</section>`;
 }
 const wait = W => W.tracked || W.full ? '' : `<section class="card"><p style="margin:0"><b>이 왕국의 순위는 아직 수집 전입니다.</b> 전투력이 높은 왕국부터 차례로 받고 있습니다.</p></section>`;
 let kBoard = 'personal_power';
@@ -361,11 +362,16 @@ async function svsExtra(W, box) {
     <h3 class="gl">용광로 분포</h3><div class="fcd">${pyr.map(p => `<div class="fr">${FCL(p.label)}<i><em style="width:${(p.count / top * 100).toFixed(1)}%"></em></i><b>${U.p(p.count.toLocaleString())}</b><small>${(p.count / tot * 100).toFixed(1)}%</small></div>`).join('')}</div></section>` : ''}`;
 }
 
+// 왕국을 옮긴 사람 한 줄. 상대 왕국을 모르면 새로 나타났거나 사라진 사람이다
+const mvRow = (W, { c, n, tag, p, f, v, kid, at }, inn) => {
+  const me = `<b>#${W.kid}</b>`, other = `<a href="#/k/${kid}">#${kid}</a>`, name = `${tag ? `<em>[${esc(tag)}]</em>` : ''}${esc(n || 'ID ' + c)}`;
+  return `<div class="mv"><span class="mva">${face(v)}</span><span class="mvn"><b>${c ? `<a href="#/p/${inn ? W.kid : kid || W.kid}/${c}">${name}</a>` : name}</b><small>${at}</small></span><span class="mvf">${f ? furnace(f) : ''}</span><span class="mvk">${!kid ? inn ? '새로 나타남' : '지도에서 사라짐' : inn ? `${other}<i>→</i>${me}` : `${me}<i>→</i>${other}`}</span><span class="mvp">${fmt(p)}</span></div>`;
+};
 async function movesExtra(W, box) {
   box.innerHTML = none('이전 기록을 불러오는 중…');
   const [x, T] = await Promise.all([XK(W), W.x3 ??= fetch(`${REFRESH}/x/t/${W.kid}`).then(r => r.ok ? r.json() : null).catch(() => null)]);
   if (!box.isConnected) return;
-  const row = (r, inn) => `<div class="mv"><span class="mva">${face(r[5])}</span><span class="mvn"><b>${r[2] ? `<em>[${esc(r[2])}]</em>` : ''}${esc(r[1])}</b><small>${r[7] ? when(r[7] * 1000) : ''}</small></span><span class="mvf">${r[4] ? furnace(r[4]) : ''}</span><span class="mvk">${inn ? `<a href="#/k/${r[6]}">#${r[6]}</a><i>→</i><b>#${W.kid}</b>` : `<b>#${W.kid}</b><i>→</i><a href="#/k/${r[6]}">#${r[6]}</a>`}</span><span class="mvp">${fmt(r[3])}</span></div>`;
+  const row = (r, inn) => mvRow(W, { n: r[1], tag: r[2], p: r[3], f: r[4], v: r[5], kid: r[6], at: r[7] ? when(r[7] * 1000) : '' }, inn);
   const S = T?.totals;
   box.innerHTML = (`${T && (T.in?.length || T.out?.length) ? `<section class="vsh mvh"><div class="vst"><span>왕국 이전</span><b>${esc(T.season || '')}</b><small>${T.live ? '지금 이전 기간입니다' : '지난 이전 기간'}</small></div>
     ${S ? `<div class="mvs"><div class="in"><small>들어온 영주</small><b>${U.p(S.in)}</b><span>전투력 +${fmt(S.power_in)}</span></div><div class="net"><small>순증가</small><b>${U.p((S.net > 0 ? '+' : '') + S.net)}</b><span>${S.power_in >= S.power_out ? '+' : '−'}${fmt(Math.abs(S.power_in - S.power_out))}</span></div><div class="out"><small>나간 영주</small><b>${U.p(S.out)}</b><span>전투력 −${fmt(S.power_out)}</span></div></div>` : ''}</section>
@@ -413,13 +419,45 @@ function kPlayers(W, head) {
 
 const EV = { out: '서버 이전', left: '연맹 탈퇴', new: '새로 등장', move: '연맹 이동', name: '닉네임 변경', fc: '용광로 상승' };
 const evText = e => ({ out: U.evOut(esc(e.from), esc(e.to)), left: U.evLeft(esc(e.from)), new: U.evNew(esc(e.to)), move: U.evMove(esc(e.from), esc(e.to)), name: U.evName(esc(e.from)), fc: `${fc(e.from)} → ${fc(e.to)}` })[e.t] || '';
+const md = d => d.slice(5).replace('-', '/');
 async function kChanges(W, head) {
+  const my = seq, T = await get(`track/${W.kid}.json`);
+  if (my !== seq) return;
+  main.innerHTML = head + '<div id="ev"></div><div id="tk"></div>';
+  trackCards(W, T, $('#tk'));
+  if (W.tracked) await rosterCards(W, $('#ev'));
+}
+
+// 모든 왕국: 지도를 하루에 한 번 비교한 기록 (scripts/track.py)
+function trackCards(W, T, box) {
+  if (!T?.days.length && !T?.out.length) { box.innerHTML = `<section class="card">${none('아직 기록이 없습니다. 하루에 한 번 지도를 비교해 기록합니다.')}</section>`; return; }
+  const last = T.days.length - 1, cnt = k => T[k].filter(e => e[4]).reduce((o, e) => { o[e[0]] = (o[e[0]] || 0) + 1; return o; }, {}), ins = cnt('in'), outs = cnt('out');
+  const top = Object.entries(T.p).filter(([, r]) => r[last]).sort((a, b) => b[1][last] - a[1][last]).slice(0, 30);
+  const rows = (k, inn) => T[k].slice().sort((a, b) => b[0].localeCompare(a[0]) || (b[3] || 0) - (a[3] || 0)).map(([d, c, n, p, kid]) => mvRow(W, { c, n, p, kid, v: W.by[c]?.v, at: md(d) }, inn));
+  const more = (id, list) => `${list.slice(0, 10).join('') || none('아직 없습니다.')}${list.length > 10 ? `<button class="btn" data-more="${id}">더 보기</button>` : ''}`;
+  const L = { in: rows('in', 1), out: rows('out', 0) }, num = v => v == null ? '–' : v.toLocaleString();
+  box.innerHTML = `<div class="two"><section class="card"><div class="row"><h2>상위 30명 전투력 변화</h2><select id="tp" aria-label="기간">${opts({ 1: '최근 1일', 7: '최근 7일', 30: '최근 30일' }, 1)}</select></div><div id="tl"></div></section>
+    <div><section class="card"><h2>날짜별 인원</h2><table><thead><tr><th class="t">날짜</th><th>들어옴</th><th>나감</th><th>새로 나타남</th><th>사라짐</th></tr></thead><tbody>${T.days.map((d, i) => T.new[i] == null ? '' : `<tr><td class="t">${md(d)}</td><td>${num(ins[d] || 0)}</td><td>${num(outs[d] || 0)}</td><td>${num(T.new[i])}</td><td>${num(T.gone[i])}</td></tr>`).reverse().join('') || `<tr><td colspan="5" class="t">${none('기록이 이틀치 이상 쌓이면 나옵니다.')}</td></tr>`}</tbody></table><p class="sub">들어옴과 나감은 다른 왕국에서 찾은 영주입니다. 찾지 못한 영주는 새로 나타남과 사라짐으로 세고, 전투력이 높은 영주만 아래 목록에 이름을 적습니다.</p></section>
+    ${[['in', '들어온 영주'], ['out', '나간 영주']].map(([k, n]) => `<section class="card"><h2><span class="tag ${k}">${k.toUpperCase()}</span>${n} ${U.p(L[k].length.toLocaleString())}</h2><div id="m${k}">${more(k, L[k])}</div></section>`).join('')}</div></div>`;
+  const draw = () => { const days = +$('#tp').value, from = Date.parse(T.days[last]) - days * 864e5;
+    $('#tl').innerHTML = top.map(([c, r], i) => {
+      let j = T.days.findIndex((d, x) => Date.parse(d) >= from && r[x]); if (days === 1 && j === last) j = r.findLastIndex((v, x) => x < last && v); // 하루 빠졌으면 바로 앞 기록과 비교
+      const g = j >= 0 && j < last ? (r[last] - r[j]) * 1e3 : null;
+      return li(W, { ...W.by[c], c, n: T.n[c][0] }, i + 1, `${fmt(r[last] * 1e3)}<small class="${g > 0 ? 'gu' : g < 0 ? 'gd' : ''}">${g == null ? '–' : (g > 0 ? '+' : g < 0 ? '−' : '') + fmt(Math.abs(g))}</small>`);
+    }).join('') || none('아직 기록이 없습니다. 하루에 한 번 지도를 비교해 기록합니다.'); };
+  $('#tp').onchange = draw; draw();
+  box.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { $('#m' + b.dataset.more).innerHTML = L[b.dataset.more].join(''); });
+}
+
+// 자세히 추적하는 왕국: 연맹 명단을 매일 비교한 기록
+async function rosterCards(W, box) {
   const [ev, h] = await Promise.all([get(`events/${W.kid}.json`), get(`phist/${W.kid}.json`)]);
+  if (!box.isConnected) return;
   let f = '';
   const gain = h?.days.length > 1 ? Object.entries(h.p).map(([u, r]) => { const v = r.slice(-8).filter(isNum); return [u, v.length > 1 ? v.at(-1) - v[0] : 0]; }).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 0).slice(0, 20) : [];
   const byU = Object.fromEntries(W.members.map(m => [m.u, m]));
-  main.innerHTML = head + `<div class="two"><section class="card"><div class="row"><h2>이전과 변화</h2><select id="ef" aria-label="종류">${opts({ '': '전체', ...EV }, '')}</select></div><div id="el"></div></section><section class="card"><div class="row"><h2>최근 7일 전투력 상승</h2></div>${gain.map(([u, g], i) => byU[u] ? li(W, byU[u], i + 1, '+' + fmt(g)) : '').join('') || none('기록이 이틀치 이상 쌓이면 나옵니다.')}</section></div>`;
-  const draw = () => $('#el').innerHTML = (ev || []).filter(e => !f || e.t === f).slice(0, 200).map(e => `<a class="li" href="#/p/${W.kid}/${e.c}"><span class="no">${esc(e.d.slice(5).replace('-', '/'))}</span>${face(W.by[e.c]?.v)}<span class="nm"><b>${esc(e.n)}</b><small>${evText(e)}</small></span><span class="val">${fmt(e.p)}</span></a>`).join('') || none('오늘부터 매일 명단을 비교해 기록합니다. 첫 기록은 내일 나옵니다.');
+  box.innerHTML = `<div class="two"><section class="card"><div class="row"><h2>이전과 변화</h2><select id="ef" aria-label="종류">${opts({ '': '전체', ...EV }, '')}</select></div><div id="el"></div></section><section class="card"><div class="row"><h2>최근 7일 전투력 상승</h2></div>${gain.map(([u, g], i) => byU[u] ? li(W, byU[u], i + 1, '+' + fmt(g)) : '').join('') || none('기록이 이틀치 이상 쌓이면 나옵니다.')}</section></div>`;
+  const draw = () => $('#el').innerHTML = (ev || []).filter(e => !f || e.t === f).slice(0, 200).map(e => `<a class="li" href="#/p/${W.kid}/${e.c}"><span class="no">${esc(md(e.d))}</span>${face(W.by[e.c]?.v)}<span class="nm"><b>${esc(e.n)}</b><small>${evText(e)}</small></span><span class="val">${fmt(e.p)}</span></a>`).join('') || none('오늘부터 매일 명단을 비교해 기록합니다. 첫 기록은 내일 나옵니다.');
   $('#ef').onchange = e => { f = e.target.value; draw(); }; draw();
 }
 
@@ -537,10 +575,11 @@ async function pagePlayer(kid, c, tab = '') {
   const act = (tag, icon, text) => `<${tag} class="act"><span>${icon}</span>${text}</a>`;
   const head = `<section class="hero center"><a class="back" href="#/k/${kid}" aria-label="${U.backTo(kid)}">←</a>${face(m.v, 'xl')}<h1>${esc(m.n)}</h1><p>ID ${m.c}</p><p><a class="klink" href="#/k/${kid}">왕국 #${kid}</a></p></section><section class="card prof"><div class="prow">${a ? `<a class="apill" href="#/k/${kid}/a/${a.aid}">${flag(a.flag)}<span class="nm"><b><em>[${esc(a.abbr)}]</em> ${esc(a.name)}</b><small>${m.r ? `<i>${esc(m.r)}</i> ` : ''}${a.count ? U.members(a.count) + ' ' : ''}왕국 ${kid}</small></span></a>` : '<span class="apill">연맹 없음</span>'}${act(`a href="#/vsp/${kid}-${c}"`, '⇄', '비교')}${REFRESH ? `<button class="act" data-fresh="${c}"${fresh[c] ? ' disabled' : ''}><span>⟳</span>${fresh[c] ? '불러오는 중' : '새로고침'}</button>` : ''}</div><div class="fmsg" id="fb" ${fresh[c] ? '' : 'hidden'} aria-live="polite">${fresh[c] || ''}</div>${tabs([[base, '프로필'], [base + '/history', '기록'], [base + '/alliance', '연맹']], base + (tab ? '/' + tab : ''))}</section>`;
   if (tab === 'history') {
-    const [h, ev] = W.tracked ? await Promise.all([get(`phist/${kid}.json`), get(`events/${kid}.json`)]) : [];
-    const pts = (h?.p[m.u] || []).map((v, i) => ({ x: Date.parse(h.days[i]), v })).filter(q => isNum(q.v)), mine = (ev || []).filter(e => e.u === m.u);
-    main.innerHTML = head + `<section class="card"><h2>전투력 기록</h2><div id="ch"></div></section><section class="card"><h2>변화</h2>${mine.map(e => `<p><b>${esc(e.d)}</b> ${EV[e.t]}: ${evText(e)}</p>`).join('') || none('아직 기록된 변화가 없습니다.')}</section>`;
-    if (W.tracked) chart($('#ch'), [{ pts }]); else $('#ch').innerHTML = none('기록은 추적 중인 왕국만 쌓습니다.');
+    const [T, h, ev] = await Promise.all([get(`track/${kid}.json`), ...(W.tracked ? [get(`phist/${kid}.json`), get(`events/${kid}.json`)] : [])]);
+    const own = h?.p[m.u], pts = (own || T?.p[c] || []).map((v, i) => ({ x: Date.parse((own ? h : T).days[i]), v: own ? v : v && v * 1e3 })).filter(q => isNum(q.v));
+    const mine = [...(ev || []).filter(e => e.u === m.u).map(e => [e.d, `${EV[e.t]}: ${evText(e)}`]), ...['in', 'out'].flatMap(k => (T?.[k] || []).filter(e => e[1] === m.c && e[4]).map(e => [e[0], '왕국 이전: ' + (k === 'in' ? `#${e[4]} → #${kid}` : `#${kid} → #${e[4]}`)]))].sort((x, y) => y[0].localeCompare(x[0]));
+    main.innerHTML = head + `<section class="card"><h2>전투력 기록</h2><div id="ch"></div></section><section class="card"><h2>변화</h2>${mine.map(([d, t]) => `<p><b>${esc(d)}</b> ${t}</p>`).join('') || none('아직 기록된 변화가 없습니다.')}</section>`;
+    if (pts.length || W.tracked) chart($('#ch'), [{ pts }]); else $('#ch').innerHTML = none('전투력이 왕국 30위 안에 든 영주만 기록합니다.');
     return;
   }
   if (tab === 'alliance') { main.innerHTML = head + `<section class="card"><h2>연맹원</h2>${(a?.members || []).map((x, i) => li(W, x, i + 1, fmt(x.p))).join('') || none('연맹 정보가 없습니다.')}</section>`; return; }
@@ -559,7 +598,7 @@ async function pagePlayer(kid, c, tab = '') {
 // ── 6. 비교 ─────────────────────────────
 async function pageVs(x, y) {
   const K = await kingdoms();
-  x ||= 3730; y ||= +x === 3713 ? 3730 : 3713;
+  x ||= 3741; y ||= +x === 3730 ? 3741 : 3730;
   const a = K.by[x], b = K.by[y], G = { power: '전투력', hero_total: '영웅과 장비', troop_power: '병력과 육성', player_count: '왕국 상태' };
   const form = `<form class="vs-f"><input id="x" inputmode="numeric" value="${esc(x)}" aria-label="왼쪽 왕국 번호"><button class="btn">대결!</button><input id="y" inputmode="numeric" value="${esc(y)}" aria-label="오른쪽 왕국 번호"></form>`;
   const s = (k, n) => side(CASTLE, '왕국', '#' + esc(n), k ? U.rankCastle(k.rank.toLocaleString()) : '없는 왕국', '#/k/' + esc(n));

@@ -17,6 +17,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from track import Tracker
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("WOS_DATA_DIR") or ROOT / "data")
 SEARCH = Path(os.environ.get("WOS_SEARCH_DIR") or ROOT / "search")  # 배포할 때만 쓰고 저장하지 않는다
@@ -257,6 +259,11 @@ def get_map(kid, path="?kid={}&layers=cities&limit=50000"):
 def save_skins(kid, j, full):
     """full 이면 이름까지(rows), 아니면 영주 ID·위치·스킨만(c) 저장한다."""
     cities = [c for c in j.get("cities") or [] if c.get("fid") and c.get("x") is not None and str(c.get("kid")) == kid]
+    path = DATA / "skins" / f"{kid}.json"
+    if cities and not track_changes(kid, read_json(path, {}), cities):
+        write_json(path, {**read_json(path, {}), "ts": int(time.time()), "short": 1})  # 다음에도 이만큼이면 그대로 받아들인다
+        print(f"  {kid} 도시 목록이 {len(cities)}곳으로 크게 줄어 한 번 건너뜀")
+        return len(cities)
     at = (j.get("stats") or {}).get("location_updated_at")
     out = {"v": 2, "ts": int(time.time()), "fetched_at": now_iso(),
            "at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if at else now_iso()}
@@ -267,8 +274,27 @@ def save_skins(kid, j, full):
     else:
         out["c"] = [[c["fid"], c["x"], c["y"], c.get("city_skin_id")] for c in cities]
     if cities:
-        write_json(DATA / "skins" / f"{kid}.json", out)
+        write_json(path, out)
     return len(cities)
+
+
+tracker = None
+
+
+def track_changes(kid, old, cities):
+    """지난번 지도와 비교해 전투력 변화와 왕국 이동을 기록한다. 기록이 실패해도 지도는 저장한다."""
+    global tracker
+    try:
+        tracker = tracker or Tracker(DATA, now_iso()[:10])
+        return tracker.compare(kid, old, cities)
+    except Exception as e:
+        print(f"::warning::{kid} 변화 기록 실패: {type(e).__name__} {e}")
+        return True
+
+
+def save_lost():
+    if tracker:
+        tracker.save()
 
 
 def save_terr(kid):
@@ -320,22 +346,31 @@ def fetch_all_skins(tracked):
         # 안 받은 왕국을 전투력 순서로 먼저, 다음은 오래된 순서
         todo += sorted((k for k in order if k not in front and due_now(k)), key=lambda k: ts.get(k, 0))
     st["next"] = int(now) + 3300  # 1시간에 1번만
-    got = people = 0
+    got = people = fails = 0
     try:
         for kid in todo[:SKIN_RUN]:
             if time.time() - STARTED > 2400:
                 break
-            ts[kid] = int(now)
+            before, ts[kid] = ts.get(kid, 0), int(now)
             try:
                 people += save_skins(kid, get_map(kid), kid in named)
                 got += 1
                 if kid in named:
                     time.sleep(SKIN_GAP)
                     save_terr(kid)
-            except urllib.error.HTTPError as e:
-                if e.code not in (404, 409):  # 404, 409 는 지도가 없는 왕국
+                fails = 0
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                code = getattr(e, "code", 500)
+                if code >= 500:  # 사이트의 일시 오류. 이 왕국은 다음 시간에 다시 받고, 이어서 3번이면 이번에는 그만한다
+                    ts[kid] = before
+                    fails += 1
+                    print(f"  {kid} 지도 건너뜀: {e}")
+                    if fails >= 3:
+                        raise
+                    time.sleep(20)
+                elif code not in (404, 409):  # 404, 409 는 지도가 없는 왕국. 나머지는 거절이라 하루 쉰다
                     st["next"] = int(now) + 86400
-                    ts.pop(kid)
+                    ts[kid] = before
                     raise
             time.sleep(SKIN_GAP)
     finally:
@@ -992,10 +1027,10 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_all_skins, tracked), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (fetch_all_skins, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (fetch_skins, fetch_all_skins, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
+            if stop and fn not in (fetch_skins, fetch_all_skins, save_lost, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)
