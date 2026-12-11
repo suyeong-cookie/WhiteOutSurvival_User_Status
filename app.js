@@ -540,7 +540,7 @@ async function refresh(kid, c) {
   const say = s => { fresh[c] = s; const b = here() && $('#fb'); if (b) { b.hidden = false; b.innerHTML = s; } };
   const tick = () => say(`<i></i><b>프로필 갱신 중</b> ${U.loading(Math.round((Date.now() - t0) / 1000))}`);
   tick(); const timer = setInterval(tick, 1000);
-  if (here()) { const b = $('[data-fresh]'); b.disabled = true; b.lastChild.textContent = '불러오는 중'; }
+  const btn = here() && $('[data-fresh]'); if (btn) { btn.disabled = true; btn.lastChild.textContent = '불러오는 중'; }
   let msg;
   try {
     const r = await fetch(`${REFRESH}/${c}`, { signal: AbortSignal.timeout(7e4) }), w = await r.json();
@@ -577,6 +577,22 @@ function charms(g, i) {
 // whiteoutstats 공개 페이지에만 있는 정보: 장착한 스킨, 관직
 const SKT = { 1: '도시', 2: '행군', 3: '명패', 4: '아바타 프레임', 5: '칭호', 6: '행군', 7: '말풍선' };
 const sicon = u => u ? `${REFRESH}/i/${u.split('/').pop()}` : '';
+// 도시 아래 이름에 장착한 명패를 씌운다. 명패 그림은 모두 288x214 이고 판은 (28,84)~(260,126), 장식은 그 위 가운데에 있다.
+// 이름이 길면 장식 양옆의 판만 늘려 한 장으로 그린다
+function namePlate(box, url) {
+  if (!box) return;
+  const im = new Image(); im.referrerPolicy = 'no-referrer';
+  im.onload = () => {
+    if (!box.isConnected || im.naturalWidth !== 288 || im.naturalHeight !== 214) return;
+    const t = box.querySelector('span'), cv = document.createElement('canvas'), g = cv.getContext('2d');
+    box.classList.add('np'); t.title = t.textContent; t.innerHTML = `<em>${esc(t.title)}</em>`;
+    const w = cv.width = Math.max(232, Math.ceil((t.firstChild.scrollWidth + 48) / 2) * 2), side = (w - 212) / 2;
+    cv.height = 78; t.style.width = w + 'px'; t.prepend(cv);
+    for (const [sx, sw, x, dw] of [[28, 14, 0, 14], [42, 10, 14, side], [52, 184, 14 + side, 184], [236, 10, 198 + side, side], [246, 14, w - 14, 14]]) g.drawImage(im, sx, 50, sw, 78, x, 0, dw, 78);
+  };
+  im.src = url;
+}
+
 async function playerExtra(m) {
   if (!REFRESH || !m.u) return;
   const x = m.x2 ??= await fetch(`${REFRESH}/x/p/${m.u}`).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -585,6 +601,7 @@ async function playerExtra(m) {
   if (el && sk.length) el.innerHTML = `<h3 class="gl">장착한 스킨</h3><div class="skins">${sk.map(s => `<div class="sk"><img src="${esc(sicon(s.i))}" alt="" loading="lazy" referrerpolicy="no-referrer"><small>${SKT[s.t]}</small><b>${esc(tr(s.n))}</b>${s.e > 0 ? `<small>${U.until(when(s.e * 1000))}</small>` : ''}</div>`).join('')}</div>`;
   const city = sk.find(s => s.t === 1), pic = $('.cpic img');
   if (city && pic && !m.sk) pic.src = sicon(city.i); // 지도에 없던 사람도 실제 도시 스킨으로
+  const plate = sk.find(s => s.t === 3); if (plate) namePlate($('.cname'), sicon(plate.i));
   const os = x.offices || [], box = $('#xo');
   if (box && os.length) { box.hidden = false; box.innerHTML = `<h2>관직과 칭호</h2>${os.map(o => `<div class="office"><img src="${esc(sicon(o.i))}" alt="" referrerpolicy="no-referrer"><div><small>${esc(tr(o.k || ''))}</small><b>${esc(tr(o.n))}</b><small>${esc(tr(o.r || ''))}${o.at ? ` · ${U.appointed(ago(new Date(o.at * 1000).toISOString()))}` : ''}</small><ul>${o.b.map(([l, v]) => `<li>${esc(tr(l))} <b>${esc(v)}</b></li>`).join('')}</ul></div></div>`).join('')}`; }
 }
@@ -593,7 +610,7 @@ async function pagePlayer(kid, c, tab = '') {
   const W = await world(kid), my = seq;
   if (tab === 'alliance') { await loadAll(W); if (my !== seq) return; }
   const s = found[c]; // 모아 둔 데이터에 없는 사람은 검색 결과로 먼저 보여 주고 바로 새로고침
-  if (!W.by[c] && REFRESH && (s || /^\d{4,12}$/.test(c))) { W.by[c] = { c: +c, ranks: {}, n: s?.[2], p: s?.[4], v: s?.[5], u: s?.[6], f: s?.[7] }; setTimeout(() => refresh(kid, c)); }
+  if (!W.by[c] && REFRESH && (s || /^\d{4,12}$/.test(c))) { W.by[c] = { c: +c, ranks: {}, tried: 1, n: s?.[2], p: s?.[4], v: s?.[5], u: s?.[6], f: s?.[7] }; setTimeout(() => refresh(kid, c)); }
   const m = W.by[c];
   if (!m) { main.innerHTML = `<section class="hero"><a class="back" href="#/k/${esc(kid)}">← 왕국 #${esc(kid)}</a><h1>플레이어를 찾지 못했습니다</h1></section>`; return; }
   if (!m.w) {
@@ -601,6 +618,8 @@ async function pagePlayer(kid, c, tab = '') {
     if (my !== seq) return;
     if (d) { const q = d.player || {}; m.w = d; if (!m.x) { m.x = q.x; m.y = q.y; } m.v ||= q.avatar_url; m.f ??= q.furnace_level; m.k ??= q.kills; m.r ||= q.alliance?.rank_label; }
   }
+  // 전체 순위 100명인데 영웅·장비를 아직 못 받았으면 열 때 바로 불러온다
+  if (!m.w && REFRESH && !fresh[c] && !m.tried && (await get('top.json'))?.players.some(p => String(p[0]) === kid && String(p[1]) === c)) { if (my !== seq) return; m.tried = 1; setTimeout(() => refresh(kid, c)); }
   for (const r of m.w?.ranks?.leaderboards || []) { const b = LB[r.name]; if (b && r.state_rank && !m.ranks[b]) m.ranks[b] = [r.state_rank, r.value]; }
   const a = W.al[m.a], base = `#/p/${kid}/${c}`, w = m.w, p = w?.player || {};
   const act = (tag, icon, text) => `<${tag} class="act"><span>${icon}</span>${text}</a>`;

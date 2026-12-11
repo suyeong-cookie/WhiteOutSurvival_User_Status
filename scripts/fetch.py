@@ -640,7 +640,7 @@ def bulk_reserve():
 
 def fetch_bulk(tracked):
     """하루 한도를 중요한 순서로 쓴다.
-    1) 상위 왕국 순위  2) 첫 화면 왕국 명단  3) 전체 순위 100명 영웅  4) 추적 왕국 전원
+    1) 전체 순위 100명 영웅  2) 상위 왕국 순위  3) 첫 화면 왕국 명단  4) 추적 왕국 전원
     5) 첫 화면 왕국 영웅  6) 나머지 왕국을 전투력 순서대로"""
     budget = min(RUN_CALLS, max(0, (quota["day"] or 0) - bulk_reserve()))
     print(f"  대량 수집에 {budget}회 사용")
@@ -682,6 +682,12 @@ def fetch_bulk(tracked):
             pass
 
     try:
+        # 전체 순위 페이지의 100명은 오늘 몫이 모자라도 먼저 받는다
+        best100 = [(str(p[0]), str(p[1])) for p in read_json(DATA / "top.json", {}).get("players", [])]
+        todo = [(k, c) for k, c in best100 if k not in tracked and due(ts, c, 70)]
+        if (quota["day"] or 0) >= COMFORT + len(todo):
+            for _ in details(todo, max(budget, len(todo))):
+                pass
         for kid in order[:DAILY]:
             if time.time() - kt.get(kid, 0) > 22 * 3600 and room(1, budget):
                 used += 1
@@ -692,9 +698,6 @@ def fetch_bulk(tracked):
                     print(f"  왕국 {kid} 건너뜀: {e}")
         for kid in front:
             members(kid, FRONT_TAGS, 22, budget)
-        best100 = [(str(p[0]), str(p[1])) for p in read_json(DATA / "top.json", {}).get("players", [])]
-        for _ in details([(k, c) for k, c in best100 if k not in tracked and due(ts, c, 70)], budget):
-            pass
         for kid in tracked:
             roster = read_json(DATA / "roster" / f"{kid}.json", {}).get("members") or []
             path = DATA / "cities" / f"{kid}.json"
