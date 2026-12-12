@@ -1,0 +1,51 @@
+name: 데이터 분석 (매주)
+
+# 매주 월요일 01:00 UTC(한국 시간 오전 10시)에 '데이터 분석' 탭의 숫자를 새 데이터로 다시 계산한다.
+# 결과는 analysis/report.json 과 analysis/history/<날짜>.json 에 저장하고 main 에 커밋한다.
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: analysis
+  cancel-in-progress: false
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 수집한 데이터 불러오기
+        run: |
+          mkdir -p data
+          git fetch --depth 1 origin data
+          git archive FETCH_HEAD | tar -x -C data
+
+      - name: 분석 다시 계산
+        run: python3 analysis/build.py
+
+      - name: 결과 저장
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/report.json analysis/history
+          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q -m "데이터 분석 주간 갱신 ($(date -u +%F))"
+          ok=0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && { ok=1; break; }; sleep 10; done
+          [ "$ok" = 1 ]
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+
+      # 이 작업의 커밋으로는 사이트 갱신이 저절로 시작되지 않아 직접 시작한다
+      - if: steps.save.outputs.changed == '1'
+        run: gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

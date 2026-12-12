@@ -8,7 +8,7 @@
   "label": {
     "top": "Öne çıkan sonuçlar", "hypo": "Hipotez", "why": "Neden bu soru", "how": "Nasıl incelendi", "base": "Kullanılan veri", "insight": "Çıkarım", "more": "Ayrıntılı sonuç ve uyarılar",
     "table": "Sayı tablosu", "sql": "Hesaplamada kullanılan SQL", "sqlFail": "SQL yüklenemedi.", "topics": "Konu seçimi", "index": "{hypos} hipotez tek bakışta", "next": "Sonraki konu", "ideas": "Öneriler",
-    "idea": "Öneri", "reason": "Dayanak", "check": "Nasıl sınanır", "ideaMore": "Dayanak ve sınama yöntemi", "method": "Veri ve yöntem", "todo": "Sırada ne var"
+    "idea": "Öneri", "reason": "Dayanak", "check": "Nasıl sınanır", "ideaMore": "Dayanak ve sınama yöntemi", "method": "Veri ve yöntem", "todo": "Sırada ne var", "weekly": "Her pazartesi yeni verilerle otomatik güncellenir.", "past": "Geçmiş sonuçlar", "pastNote": "Her haftanın analizi burada saklanır. Her hipotezin yalnızca ana sonucu gösterilir.", "pastFail": "Geçmiş sonuçlar yüklenemedi."
   },
   "verdict": { "yes": "Doğru", "no": "Yanlış", "part": "Kısmen doğru", "hold": "Karar verilmedi" },
   "top": [

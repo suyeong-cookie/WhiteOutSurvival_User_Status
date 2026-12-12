@@ -8,7 +8,7 @@
   "label": {
     "top": "Key results", "hypo": "Hypothesis", "why": "Why this question", "how": "How it was tested", "base": "Data used", "insight": "Insight", "more": "Full result and caveats",
     "table": "Data table", "sql": "SQL used", "sqlFail": "Could not load the SQL.", "topics": "Choose a topic", "index": "All {hypos} hypotheses at a glance", "next": "Next topic", "ideas": "Proposals",
-    "idea": "Proposal", "reason": "Evidence", "check": "How to test", "ideaMore": "Evidence and how to test", "method": "Data and method", "todo": "What comes next"
+    "idea": "Proposal", "reason": "Evidence", "check": "How to test", "ideaMore": "Evidence and how to test", "method": "Data and method", "todo": "What comes next", "weekly": "Updated automatically every Monday with new data.", "past": "Past results", "pastNote": "Each week’s analysis is kept here. Only the key result of each hypothesis is shown.", "pastFail": "Couldn’t load past results."
   },
   "verdict": { "yes": "Supported", "no": "Not supported", "part": "Partly supported", "hold": "Undecided" },
   "top": [

@@ -46,3 +46,9 @@
 @media(max-width:480px){.an-st .an-w{padding-left:3px;font-size:11px}.an-r{grid-template-columns:88px minmax(0,1fr);gap:8px}.an-l{font-size:12px}.an-gc{padding:12px}.an-h header h3{font-size:17px}.an-top a{padding:12px}.an-top b{font-size:25px}.an-dl>div{grid-template-columns:minmax(0,1fr);gap:0}}
 /* 사이트는 한국어에 맞춰 낱말 안에서 줄을 바꾸지 않는다. 띄어쓰기가 없는 일본어와 중국어는 보통 방식으로 바꾼다 */
 #main:is(:lang(ja),:lang(zh)):has(.an-tabs){word-break:normal}
+/* 매주 갱신 안내와 지난 기록 */
+.hero .an-wk{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff2a;font-size:13px;color:#e4eeff}
+.an-past details{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--tile)}
+.an-past summary{cursor:pointer;padding:12px 16px;font-weight:800}
+.an-pl{margin:0;padding:0 16px 14px;list-style:none;display:grid;gap:10px}
+.an-pl li>b{display:block;font-size:14px}.an-pl li>span{font-size:13px;color:var(--sub)}.an-pl li>span b{color:var(--ink)}

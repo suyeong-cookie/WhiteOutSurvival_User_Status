@@ -2,7 +2,10 @@
 // 글 속의 {이름} 자리는 아래 facts() 가 계산 결과로 채우므로 글과 그래프의 숫자가 어긋나지 않는다.
 const HERE = new URL('.', import.meta.url).href;
 const get = f => fetch(HERE + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return f.endsWith('.json') ? r.json() : r.text(); });
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const esc = v => String(v ?? '').replace(/NaN/g, '–').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// 주마다 데이터가 달라 어떤 줄(예: 어느 언어)이 빠질 수 있다. 빠진 값은 오류 대신 '–' 로 보이게 감싼다
+const NONE = new Proxy(function () { }, { get: (o, k) => k === Symbol.toPrimitive ? () => NaN : NONE, apply: () => NONE });
+const safe = v => v == null ? NONE : typeof v !== 'object' ? v : new Proxy(v, { get(o, k) { const x = o[k]; return typeof x === 'function' ? (...a) => safe(x.apply(o, a)) : safe(x); } });
 const G = ['whale', 'payer', 'light', 'unknown'];
 const SKINS = { whale: [6000220, 6000470, 6000500], payer: [6000570, 6000590, 6000310], light: [6000200, 6000390, 6000120, 6000420], unknown: [6000010, 6000017, 6000030] };
 
@@ -14,10 +17,15 @@ const load = lang => ready ??= Promise.all([get('report.json'), get(`text.${lang
 const pct = (v, d = 0) => (v * 100).toFixed(d) + '%';
 const num = v => Math.round(v).toLocaleString('en-US');
 const big = v => v >= 1e9 ? (v / 1e9).toFixed(v >= 1e10 ? 1 : 2) + 'B' : (v / 1e6).toFixed(0) + 'M';
-const by = (rows, key) => Object.fromEntries(rows.map(r => [r[key], r]));
+const by = (rows, key) => safe(Object.fromEntries(rows.map(r => [r[key], r])));
 
 /** 글에 넣을 숫자 */
 function facts(R, T) {
+  const F = rawFacts(safe(R), T);
+  for (const k in F) if (typeof F[k] === 'number' ? isNaN(F[k]) : String(F[k]).includes('NaN')) F[k] = '–';
+  return F;
+}
+function rawFacts(R, T) {
   const o = R['00_overview'][0], sk = by(R['01_skin_level'], 'skin'), st = R['02_planet_steps'], sh = by(R['03_power_share'], 'grp');
   const t1 = R['04_power_position'][0], t10 = R['04_top10'][0], gap = by(R['04_gear_gap'].filter(r => r.band === 2), 'grp');
   const f = R['05_fights'], h = R['06_officers'], cl = by(R['07_cluster'], 'whales'), cr = (b, w) => R['09_crowded'].find(r => r.age_band === b && r.whales === w).people_mid;
@@ -86,6 +94,7 @@ function line(pts, label) {
 
 /** 가설 번호 → { 그래프, 표 } */
 function charts(R, T) {
+  R = safe(R);
   const c = T.chart, gn = g => T.groups[g].name, n = v => T.n(num(v));
   const skinS = { planet: 'whale', other: 'payer', mushroom: 'light', snowman: 'light', ship: 'light', volcano: 'light', default: 'unknown', dark: 'unknown' };
   const pairBars = (w, p, t) => bars([{ l: gn('whale'), bars: [{ v: w, s: 'whale', t: t(w) }] }, { l: c.nearPayer, bars: [{ v: p, s: 'payer', t: t(p) }] }]);
@@ -152,7 +161,8 @@ export async function render(main, lang, alive) {
     chart: { ...c, tier: t => put(t < 6 ? c.tier : c.tierOnly, { t: rom[t] }), tierOnly: t => put(c.tierOnly, { t: rom[t] }), rank: n => put(c.rank, { n }), servers: n => put(c.servers, { n: num(n) }), yearTick: y => put(c.yearTick, { y }),
       day: d => put(c.day, { d }), kingdom: k => put(c.kingdom, { k }), gapAll: a => put(c.gapAll, { a }), gapFull: a => put(c.gapFull, { a }),
       quarter: q => q ? put(q === 14 ? c.monthsUp : c.months, { a: q * 3, b: q * 3 + 3 }) : put(c.months, { a: 0, b: 3 }) } };
-  const F = facts(R, T), t = s => esc(s).replace(/\{(\w+)\}/g, (m, k) => k in F ? `<b>${esc(F[k])}</b>` : m).replace(/%(<\/b>)?(?=[가-힣])/g, '%$1\u2060'), C = charts(R, T), L = T.label;
+  const fill = (s, F) => esc(s).replace(/\{(\w+)\}/g, (m, k) => k in F ? `<b>${esc(F[k])}</b>` : m).replace(/%(<\/b>)?(?=[가-힣])/g, '%$1\u2060');
+  const F = facts(R, T), t = s => fill(s, F), C = charts(R, T), L = T.label;
   const badge = v => `<span class="an-v v-${v}">${{ yes: '✓', no: '✕', part: '△', hold: '?' }[v]} ${esc(T.verdict[v])}</span>`;
   const skin = id => `<img src="data/img/skin_icon_${id}.png" alt="" loading="lazy">`;
   const row = (k, v) => `<dt>${esc(L[k])}</dt><dd>${t(v)}</dd>`, link = i => `<a href="#/analysis/${i}">${esc(L.hypo)} ${i}</a>`;
@@ -162,14 +172,28 @@ export async function render(main, lang, alive) {
   const card = i => { const h = T.items[i - 1]; return `<article class="card an-h" id="h${i}"><header><span class="an-no">${esc(L.hypo)} ${i}</span>${badge(h.verdict)}<h3>${esc(h.title)}</h3></header><p class="an-key">${t(h.key)}</p>
     <div class="an-2"><figure><figcaption>${esc(h.chart)}</figcaption>${C[i][0]}</figure><dl class="an-dl">${['why', 'how', 'base', 'insight'].map(k => `<div class="an-${k}">${row(k, h[k])}</div>`).join('')}</dl></div>
     <div class="an-more"><details><summary>${esc(L.more)}</summary><p>${t(h.result)}</p><p>${t(h.caution)}</p></details><details><summary>${esc(L.table)}</summary>${table(C[i][1])}</details><details data-sql="${h.sql.join(',')}"><summary>${esc(L.sql)}</summary></details></div></article>`; };
-  main.innerHTML = `<section class="hero"><h1>${esc(T.title)}</h1><p>${t(T.lead)}</p><dl class="stats">${T.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(put(v, F))}</dd></div>`).join('')}</dl></section>
+  main.innerHTML = `<section class="hero"><h1>${esc(T.title)}</h1><p>${t(T.lead)}</p><p class="an-wk">🔄 ${esc(L.weekly)}</p><dl class="stats">${T.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(put(v, F))}</dd></div>`).join('')}</dl></section>
   <section class="card"><h2>${esc(L.top)}</h2><div class="an-top">${T.top.map(([v, x, i]) => `<a href="#/analysis/${i}"><b>${esc(put(v, F))}</b><span>${esc(x)}</span></a>`).join('')}</div>
     <details class="an-all"><summary>${esc(put(L.index, F))}</summary><div class="an-ix">${T.items.map((h, i) => `<a href="#/analysis/${i + 1}"><span class="no">${i + 1}</span><span>${esc(h.title)}</span>${badge(h.verdict)}</a>`).join('')}</div></details></section>
-  <div class="an-tabs" role="tablist" aria-label="${esc(L.topics)}">${T.topics.map(p => `<button role="tab" id="t-${p.id}" aria-controls="p-${p.id}" data-go="${p.id}">${esc(p.name)} <small>${p.items.length}</small></button>`).join('')}</div>
+  <div class="an-tabs" role="tablist" aria-label="${esc(L.topics)}">${T.topics.map(p => `<button role="tab" id="t-${p.id}" aria-controls="p-${p.id}" data-go="${p.id}">${esc(p.name)} <small>${p.items.length}</small></button>`).join('')}<button role="tab" id="t-past" aria-controls="p-past" data-go="past">🗂 ${esc(L.past)}</button></div>
   ${T.topics.map((p, i) => { const next = T.topics[i + 1]; return `<div class="an-p" role="tabpanel" id="p-${p.id}" aria-labelledby="t-${p.id}">${intro(p)}${p.items.map(card).join('')}${next ? `<button class="btn an-nx" data-go="${next.id}" data-up>${esc(L.next)}: ${esc(next.name)} →</button>` : ''}</div>`; }).join('')}
+  <div class="an-p" role="tabpanel" id="p-past" aria-labelledby="t-past" hidden><section class="card"><h2>${esc(L.past)}</h2><p class="sub">${esc(L.pastNote)}</p><div class="an-past"></div></section></div>
   <h2 class="an-sec">${esc(L.ideas)}</h2><p class="sub an-sb">${esc(T.ideasNote)}</p><div class="an-id">${T.ideas.map((d, i) => `<section class="card"><span class="an-no">${esc(L.idea)} ${i + 1}</span><h3>${esc(d.title)}</h3><p>${t(d.what)}</p><details><summary>${esc(L.ideaMore)}</summary><dl><dt>${esc(L.reason)}</dt><dd>${t(d.why)} ${d.from.map(link).join(', ')}</dd><dt>${esc(L.check)}</dt><dd>${t(d.check)}</dd></dl></details></section>`).join('')}</div>
   <section class="card an-me"><details><summary>${esc(L.method)}</summary><ul>${T.method.map(x => `<li>${t(x)}</li>`).join('')}</ul></details><details><summary>${esc(L.todo)}</summary><ul>${T.next.map(x => `<li>${t(x)}</li>`).join('')}</ul></details></section><div class="an-tip" hidden></div>`;
-  openTopic(topic && T.topics.some(p => p.id === topic) ? topic : T.topics[0].id);
+  // 지난 기록: 주마다 접어 두고, 펼칠 때 그 주의 결과를 읽어 가설별 핵심 결과만 보여 준다
+  const past = main.querySelector('.an-past');
+  get('history/index.json').then(days => {
+    past.innerHTML = days.map(d => `<details data-day="${esc(d)}"><summary>${esc(d)}</summary></details>`).join('');
+    past.querySelectorAll('details').forEach(d => d.ontoggle = async () => {
+      if (!d.open || d.querySelector('ol, p')) return;
+      let html;
+      try { const P = await get(`history/${d.dataset.day}.json`), PF = facts(P, T); html = `<ol class="an-pl">${T.items.map((h, i) => `<li><b>${esc(L.hypo)} ${i + 1}. ${esc(h.title)}</b><span>${fill(h.key, PF)}</span></li>`).join('')}</ol>`; }
+      catch { html = `<p class="sub">${esc(L.pastFail)}</p>`; }
+      if (!d.querySelector('ol, p')) d.insertAdjacentHTML('beforeend', html);
+    });
+    if (topic === 'past') openTopic('past');
+  }).catch(() => { past.innerHTML = `<p class="sub">${esc(L.pastFail)}</p>`; });
+  openTopic(topic && (topic === 'past' || T.topics.some(p => p.id === topic)) ? topic : T.topics[0].id);
 
   // SQL 은 펼칠 때 파일을 읽어 보여 준다
   main.querySelectorAll('[data-sql]').forEach(d => d.ontoggle = async () => {
@@ -194,6 +218,8 @@ function openTopic(id) {
   topic = id;
   document.querySelectorAll('.an-p').forEach(p => { p.hidden = p.id !== 'p-' + id; });
   document.querySelectorAll('.an-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.go === id));
+  const first = id === 'past' && document.querySelector('.an-past details'); // 처음 열면 가장 최근 주를 펼친다
+  if (first && !first.dataset.seen) { first.dataset.seen = 1; first.open = true; }
 }
 
 /** 가설 n 이 있는 주제를 열고 그 자리로 간다 */
