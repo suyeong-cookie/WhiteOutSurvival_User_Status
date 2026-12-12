@@ -8,7 +8,7 @@
   "label": {
     "top": "Wichtigste Ergebnisse", "hypo": "Hypothese", "why": "Warum diese Frage", "how": "Vorgehen", "base": "Datenbasis", "insight": "Erkenntnis", "more": "Ausführliches Ergebnis und Hinweise",
     "table": "Zahlentabelle", "sql": "SQL zur Berechnung", "sqlFail": "SQL konnte nicht geladen werden.", "topics": "Thema wählen", "index": "Alle {hypos} Hypothesen auf einen Blick", "next": "Nächstes Thema", "ideas": "Vorschläge",
-    "idea": "Vorschlag", "reason": "Grundlage", "check": "So lässt es sich prüfen", "ideaMore": "Grundlage und Prüfung", "method": "Daten und Methode", "todo": "Was als Nächstes geprüft wird"
+    "idea": "Vorschlag", "reason": "Grundlage", "check": "So lässt es sich prüfen", "ideaMore": "Grundlage und Prüfung", "method": "Daten und Methode", "todo": "Was als Nächstes geprüft wird", "weekly": "Wird jeden Montag automatisch mit neuen Daten aktualisiert.", "past": "Frühere Ergebnisse", "pastNote": "Die Analyse jeder Woche wird hier gesammelt. Gezeigt wird nur das Kernergebnis jeder Hypothese.", "pastFail": "Frühere Ergebnisse konnten nicht geladen werden."
   },
   "verdict": { "yes": "Trifft zu", "no": "Trifft nicht zu", "part": "Trifft teils zu", "hold": "Offen" },
   "top": [

@@ -8,7 +8,7 @@
   "label": {
     "top": "主要结果", "hypo": "假设", "why": "提出假设的理由", "how": "分析方法", "base": "依据数据", "insight": "启示", "more": "详细结果和注意事项",
     "table": "数据表", "sql": "计算所用的 SQL", "sqlFail": "无法加载 SQL。", "topics": "选择主题", "index": "{hypos} 个假设一览", "next": "下一个主题", "ideas": "建议",
-    "idea": "建议", "reason": "依据", "check": "验证方法", "ideaMore": "依据和验证方法", "method": "数据和分析方法", "todo": "接下来要确认的事"
+    "idea": "建议", "reason": "依据", "check": "验证方法", "ideaMore": "依据和验证方法", "method": "数据和分析方法", "todo": "接下来要确认的事", "weekly": "每周一用新数据自动更新。", "past": "往期结果", "pastNote": "这里保存每周的分析。每个假设只显示核心结果。", "pastFail": "无法加载往期结果。"
   },
   "verdict": { "yes": "成立", "no": "不成立", "part": "部分成立", "hold": "暂无结论" },
   "top": [

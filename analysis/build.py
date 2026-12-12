@@ -3,6 +3,9 @@
   1. data/ 의 JSON 을 SQLite 표로 옮긴다.
   2. analysis/sql/*.sql 을 차례로 실행한다. 파일 이름의 번호가 화면의 가설 번호다.
   3. 신뢰구간과 무작위 배치 비교만 파이썬으로 계산해 analysis/report.json 에 저장한다.
+  4. 같은 결과를 analysis/history/<날짜>.json 에도 쌓아 '지난 기록' 탭에서 본다.
+
+매주 월요일 .github/workflows/analysis.yml 이 자동으로 실행한다.
 
 쓰는 법:
   git fetch origin data && mkdir -p data && git archive origin/data | tar -x -C data
@@ -218,8 +221,19 @@ def main():
     chance = scatter(db)
     for r in out["07_cluster"]:
         r["random"] = chance.get(r["whales"], 0)
-    (HERE / "report.json").write_text(json.dumps({"at": at, "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"), **out},
-                                                 ensure_ascii=False, indent=1), encoding="utf-8")
+    report = {"at": at, "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%d"), **out}
+    (HERE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    keep(report)
+
+
+def keep(report):
+    """'지난 기록' 탭에서 보도록 이번 결과를 history/<데이터 기준일>.json 에 쌓는다. 같은 날짜는 덮어쓴다."""
+    folder = HERE / "history"
+    folder.mkdir(exist_ok=True)
+    day = report["at"][:10]
+    (folder / f"{day}.json").write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    days = sorted({f.stem for f in folder.glob("????-??-??.json")}, reverse=True)
+    (folder / "index.json").write_text(json.dumps(days), encoding="utf-8")
 
 
 if __name__ == "__main__":

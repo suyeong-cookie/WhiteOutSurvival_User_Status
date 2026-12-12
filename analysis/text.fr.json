@@ -8,7 +8,7 @@
   "label": {
     "top": "Résultats clés", "hypo": "Hypothèse", "why": "Pourquoi cette hypothèse", "how": "Méthode d’analyse", "base": "Données utilisées", "insight": "À retenir", "more": "Résultat détaillé et réserves",
     "table": "Tableau de données", "sql": "SQL utilisé", "sqlFail": "Impossible de charger le SQL.", "topics": "Choisir un thème", "index": "Les {hypos} hypothèses en un coup d’œil", "next": "Thème suivant", "ideas": "Propositions",
-    "idea": "Proposition", "reason": "Justification", "check": "Comment la tester", "ideaMore": "Justification et test", "method": "Données et méthode", "todo": "Ce qui sera vérifié ensuite"
+    "idea": "Proposition", "reason": "Justification", "check": "Comment la tester", "ideaMore": "Justification et test", "method": "Données et méthode", "todo": "Ce qui sera vérifié ensuite", "weekly": "Mis à jour automatiquement chaque lundi avec de nouvelles données.", "past": "Résultats précédents", "pastNote": "L’analyse de chaque semaine est conservée ici. Seul le résultat clé de chaque hypothèse est affiché.", "pastFail": "Impossible de charger les résultats précédents."
   },
   "verdict": { "yes": "Confirmée", "no": "Infirmée", "part": "Confirmée en partie", "hold": "Non tranchée" },
   "top": [

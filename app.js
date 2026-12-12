@@ -555,7 +555,7 @@ async function refresh(kid, c) {
       if (!w.troops?.length && old?.troops) w.troops = old.troops;
       Object.assign(m, { w, n: p.nick_name ?? m.n, p: p.power ?? m.p, f: p.furnace_level ?? m.f, k: p.kills ?? m.k, v: p.avatar_url || m.v, a: a?.aid ?? null, r: a?.rank_label ?? null, sh: p.shield_endtime ?? null }, p.x ? { x: p.x, y: p.y, t: w.fetched_at } : {});
       for (const q of w.ranks?.leaderboards || []) { const b = LB[q.name]; if (b && q.state_rank) m.ranks[b] = [q.state_rank, q.value]; }
-      msg = w.refresh === 'cooldown' ? '조금 전에 갱신된 정보입니다. 영웅과 장비는 2시간에 한 번만 갱신됩니다.' : w.fresh === false ? '게임에서 늦게 답해 저장된 정보를 보여드립니다. 잠시 뒤에 다시 눌러주세요.' : '✅ 최신 정보로 바꿨습니다.';
+      msg = w.refresh === 'cooldown' ? '조금 전에 갱신된 정보입니다. 영웅과 장비는 2시간에 한 번만 갱신됩니다.' : w.fresh === false ? '게임에서 늦게 답해 저장된 정보를 보여드립니다. 잠시 뒤에 다시 눌러주세요.' : '☑ 최신 정보로 업데이트되었습니다.';
     }
   } catch (e) { msg = FERR[e.message] || '불러오지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; }
   clearInterval(timer); delete fresh[c];

@@ -8,7 +8,7 @@
   "label": {
     "top": "主要結果", "hypo": "假設", "why": "提出假設的理由", "how": "分析方法", "base": "依據的資料", "insight": "洞察", "more": "詳細結果與注意事項",
     "table": "數字表格", "sql": "計算用的 SQL", "sqlFail": "無法載入 SQL。", "topics": "選擇主題", "index": "{hypos} 個假設一覽", "next": "下一個主題", "ideas": "提案",
-    "idea": "提案", "reason": "依據", "check": "驗證方法", "ideaMore": "依據與驗證方法", "method": "資料與分析方法", "todo": "接下來要確認的事"
+    "idea": "提案", "reason": "依據", "check": "驗證方法", "ideaMore": "依據與驗證方法", "method": "資料與分析方法", "todo": "接下來要確認的事", "weekly": "每週一以新數據自動更新。", "past": "往期結果", "pastNote": "這裡保存每週的分析。每個假設只顯示核心結果。", "pastFail": "無法載入往期結果。"
   },
   "verdict": { "yes": "成立", "no": "不成立", "part": "部分成立", "hold": "暫無結論" },
   "top": [
