@@ -641,7 +641,7 @@ async function pagePlayer(kid, c, tab = '') {
   main.innerHTML = head + city + `<section class="card sec" id="xo" hidden></section><section class="card sec"><h2>군사정보</h2><dl class="tiles kv">${p.last_active_at ? tile('마지막 접속', ago(new Date(p.last_active_at * 1000).toISOString()), `${when(p.last_active_at * 1000)}<br>${U.checked(when(w.fetched_at || W.pAt))}`) : ''}${tile('용광로', furnace(m.f))}${w ? tile('보호막', shield ? U.until(when(shield * 1000)) : '보호막 없음') + tile('화염', p.burn_endtime && p.burn_endtime * 1000 > Date.now() ? '불타는 중' : '불타지 않음') : ''}${m.x ? tile('위치', `X ${m.x} · Y ${m.y}${W.map ? ` <a class="lnk" href="#/k/${kid}/map/p${c}">지도 열기</a>` : ''}`) : ''}${tile('영주 ID', m.c)}${tile('왕국', '#' + kid)}${tile('연맹 계급', esc(m.r || '–'))}${tile('수집 시각', when(w ? w.fetched_at || W.pAt : W.rAt || W.at))}</dl></section>
   <section class="card sec"><h2>속성</h2><dl class="tiles kv">${!m.ranks.personal_power ? tile('전투력', fmt(m.p)) : ''}${!m.ranks.kills ? tile('처치', fmt(m.k)) : ''}${attr.map(b => tile(BOARD[b], score(b, m.ranks[b][1]), U.rankIn(kid, m.ranks[b][0]))).join('')}</dl>${attr.length < 4 ? none(U.needTop(W.tracked ? 100 : 50)) : ''}</section>
   <section class="card sec"><h2>경기장 영웅</h2>${heroes.length ? `<div class="heroes">${heroes.map(heroCard).join('')}</div>` : none('아직 수집 전입니다. 전투력이 높은 플레이어부터 매일 자동으로 받고 있습니다.')}</section>
-  ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="sold">${troops.map(t => `<div class="so ${t.tier >= 11 ? 'red' : t.tier >= 10 ? 'ace' : ''}"><div class="sh"><i></i>${img(t.icon, '', PERSON)}${t.fire_crystal_level ? fc(t.fire_crystal_level) : ''}<em>${ROMAN[t.tier] || esc(t.tier)}</em></div><b>${t.tier === 11 ? '헬리오스 ' : t.tier === 10 ? '에이스 ' : ''}${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">${U.gearSum(fmt(m.ranks.chief_gear[1]), m.ranks.chief_gear[0])}</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">${U.charmSum(fmt(m.ranks.chief_charm[1]), m.ranks.chief_charm[0])}</p>` : '') : `<div class="troops">${(cg.items || []).map((x, i) => `<div title="${esc(tr(x.name))}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span>${charms(x, i)}</div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
+  ${w ? `<div class="two"><section class="card sec"><h2>병력 등급</h2><div class="sold">${troops.map(t => `<div class="so ${t.tier >= 11 ? 'red' : t.tier >= 10 ? 'ace' : ''}"><div class="sh"><i></i>${img(t.icon, '', PERSON)}${t.fire_crystal_level ? fc(t.fire_crystal_level) : ''}<em>${ROMAN[t.tier] || esc(t.tier)}</em></div><b>${t.tier === 11 ? '헬리오스 ' : t.tier === 10 ? '에이스 ' : ''}${TROOP[t.type] || esc(t.type)}</b><span>T${esc(t.tier)}</span></div>`).join('') || none('정보 없음')}</div></section><section class="card sec"><h2>영주 장비${!cg.hidden && cg.items?.length ? ` <a class="lnk" href="#/calc/gear/${kid}-${c}">계산기</a>` : ''}</h2>${cg.hidden ? none('🔒 이 영주가 장비를 비공개로 설정했습니다.') + (m.ranks.chief_gear ? `<p style="margin:0">${U.gearSum(fmt(m.ranks.chief_gear[1]), m.ranks.chief_gear[0])}</p>` : '') + (m.ranks.chief_charm ? `<p style="margin:0">${U.charmSum(fmt(m.ranks.chief_charm[1]), m.ranks.chief_charm[0])}</p>` : '') : `<div class="troops">${(cg.items || []).map((x, i) => `<div title="${esc(tr(x.name))}">${img(x.icon, 'm', FLAG)}<b>${esc(x.tier || '')}</b><span>★${esc(x.star ?? 0)}</span>${charms(x, i)}</div>`).join('') || none('정보 없음')}</div>`}</section></div>` : ''}
   ${['furnace', ...STAGE].some(b => m.ranks[b]) ? `<section class="card sec"><h2>왕국 랭킹</h2><dl class="tiles kv">${['furnace', ...STAGE].filter(b => m.ranks[b]).map(b => tile(BOARD[b], score(b, m.ranks[b][1]), `<b>#${m.ranks[b][0]}</b>`)).join('')}</dl></section>` : ''}`;
   playerExtra(m);
 }
@@ -973,17 +973,102 @@ async function pageCal(kid = '', ym = '') {
   main.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const a = myCal(); a.splice(+b.dataset.del, 1); keepCal(a); pageCal(kid || '-', ym); });
 }
 
+// ── 계산기 ─────────────────────────────
+// 비용 표는 calc/data.json (공개 자료를 모은 것, 출처는 파일 안 about). 영주 장비 6부위는 비용이 같다.
+// 표 한 줄은 '그 단계에 오르는 비용'. 장비는 whiteoutstats 의 장비 전투력(combat)이 표의 전투력과 같아서 그걸로 지금 단계를 찾는다
+let calcP;
+const GQ = ['', '초록', '파랑', '보라', '금색', '빨강'];
+const GSLOT = [['Helmet', '모자'], ['Charm', '시계'], ['Chest', '상의'], ['Legs', '하의'], ['Accessory', '반지'], ['Weapon', '지팡이']];
+const GMAT = ['강화 합금', '연마제', '설계도', '달빛 호박'], CMAT = ['보석 안내서', '보석 설계도', '보석 비전'];
+const SVSDAY = ['도시 건설', '기초 능력 향상', '야수 처치', '영웅 육성', '전투력 상승'];
+const SVSIT = { speed: '가속 (분)', fc: '불의 수정', wheel: '행운의 룰렛 (회)', shardR: '파랑 영웅 조각', shardE: '보라 영웅 조각', shardM: '금색 영웅 조각', gather: '채집', pet: '펫 진급 점수', markA: '고급 야수의 증표', markC: '일반 야수의 증표', charm: '영주 보석 점수', gear: '영주 장비 점수', stone: '영웅 장비 정수석', widget: '전용 장비 위젯', mithril: '미스릴', terror: '극지 폭군 집결 (회)', beast: '야수 처치 (마리)', troop: '병사 훈련 (명)' };
+const cstore = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage['calc_' + k] || 'null'); localStorage['calc_' + k] = JSON.stringify(v); } catch { return null; } };
+const gName = (G, i) => { if (!i) return '없음'; const [q, t, s, a, n] = G[i - 1]; return `${GQ[q]}${t ? ' T' + t : ''}${s ? ' ★' + s : ''}${a ? ` (${a}/${n})` : ''}`; };
+const cName = (C, i) => { if (!i) return '없음'; const [l, s] = C[i - 1]; return `Lv.${l}${s ? ` (+${s}/9)` : ''}`; };
+const nf = n => Math.round(n).toLocaleString(LOC);
+function charmIdx(C, id) { // 3자리: 종류*100+레벨, 4자리: 종류*1000+레벨*10+단계 (단계는 다음 레벨로 가는 중간)
+  const s = String(id || ''), L = s.length === 3 ? +s % 100 : s.length === 4 ? Math.floor(+s / 10) % 100 : 0, k = s.length === 4 ? +s % 10 : 0;
+  if (!L) return 0; const i = C.findIndex(r => r[0] === L && r[1] === (L >= 16 ? k : 0)); return i + 1;
+}
+async function calcWho(s) {
+  const [k, c] = String(s || '').split('-'); if (!k || !c) return null;
+  try { const W = await world(k), m = W.by[c]; if (!m) return { k, c }; if (!m.w) { const d = await get(`d/${k}/${c}.json`); if (d) m.w = d; } return { k, c, m, cg: m.w?.chief_gear }; } catch { return { k, c }; }
+}
+async function pageCalc(tab = 'gear', who = '') {
+  if (!['gear', 'charm', 'svs'].includes(tab)) tab = 'gear';
+  const D = await (calcP ??= fetch('calc/data.json', { cache: 'no-cache' }).then(r => r.json()));
+  const G = D.gear, C = D.charm;
+  const head = `<section class="hero"><h1>계산기</h1><p>영주 장비, 영주 보석에 필요한 재료와 최강 왕국 준비 점수를 계산합니다.</p>${tabs([['#/calc/gear', '영주 장비'], ['#/calc/charm', '영주 보석'], ['#/calc/svs', '최강 왕국 점수']], '#/calc/' + tab)}</section>`;
+  const note = `<p class="sub">공개된 자료를 모은 표라 게임과 다를 수 있습니다. 재료를 쓰기 전에 게임에서 꼭 확인해 주세요.</p>`;
+  if (tab === 'svs') return calcSvs(D.svs, head, note);
+  const gearTab = tab === 'gear', T = gearTab ? G : C, MAT = gearTab ? GMAT : CMAT, mi = gearTab ? 5 : 2, pi = gearTab ? 9 : 5, nm = gearTab ? gName : cName;
+  const st = cstore(tab) || { cur: Array(gearTab ? 6 : 18).fill(0), tgt: Array(6).fill(0), have: [] };
+  let msg = '';
+  const p = who ? await calcWho(who) : null;
+  if (p) {
+    const items = p.cg?.items || [];
+    if (!p.m) msg = '영주를 찾지 못했습니다.';
+    else if (p.cg?.hidden) msg = '🔒 이 영주가 장비를 비공개로 설정했습니다.';
+    else if (!items.length) msg = `아직 장비 정보를 모으지 못했습니다. 프로필에서 새로고침을 누른 뒤 다시 와 주세요. <a class="lnk" href="#/p/${esc(p.k)}/${esc(p.c)}">→ #${esc(p.c)}</a>`;
+    else {
+      const by = s => items.find(x => x.slot === s);
+      if (gearTab) st.cur = GSLOT.map(([s]) => { const x = by(s); return x ? G.findIndex(r => r[9] === x.combat) + 1 : 0; });
+      else st.cur = GSLOT.flatMap(([s]) => { const g = by(s)?.gems || []; return [1, 2, 3].map(k => charmIdx(C, (g.find(e => +e.slot === k) || g[k - 1])?.id)); });
+      st.tgt = st.tgt.map((t, i) => Math.max(t, ...(gearTab ? [st.cur[i]] : st.cur.slice(i * 3, i * 3 + 3))));
+      msg = `지금 단계를 불러왔습니다: <b>${esc(p.m.n)}</b> · #${esc(p.k)}`;
+    }
+  }
+  const opt = (v, from = 0) => T.map((_, i) => i).concat(T.length).filter(i => i >= from).map(i => `<option value="${i}"${i === v ? ' selected' : ''}>${esc(nm(T, i))}</option>`).join('');
+  const sel = (k, i, v, cls = '') => `<select class="${cls}" data-k="${k}" data-i="${i}" aria-label="${k === 'cur' ? '지금' : '목표'}">${opt(v)}</select>`;
+  const rows = GSLOT.map(([, n], i) => `<tr><th>${n}</th><td>${gearTab ? sel('cur', i, st.cur[i]) : [0, 1, 2].map(j => sel('cur', i * 3 + j, st.cur[i * 3 + j], 'sm')).join('')}</td><td>→</td><td>${sel('tgt', i, st.tgt[i])}</td></tr>`).join('');
+  main.innerHTML = head + `<section class="card"><h2>내 영주 불러오기</h2><form class="calk clk" id="clk"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호" value="${esc(p?.k || '')}"><input inputmode="numeric" placeholder="영주 ID" aria-label="영주 ID" value="${esc(p?.c || '')}"><button class="btn">불러오기</button></form>${msg ? `<p>${msg}</p>` : none('영주 ID는 프로필에 있습니다. 직접 골라도 됩니다.')}</section>
+    <section class="card"><h2>단계 고르기</h2><table class="ctab"><thead><tr><th></th><th>지금</th><th></th><th>목표 <select id="tall" aria-label="모두 목표"><option value="">모두</option>${opt(-1)}</select></th></tr></thead><tbody>${rows}</tbody></table>${gearTab ? '' : none('보석은 부위마다 3칸입니다. 목표는 부위의 3칸 모두에 적용됩니다.')}</section>
+    <section class="card"><h2>필요한 재료</h2><div id="cres"></div>${note}</section>`;
+  const calc = () => {
+    const need = MAT.map(() => 0); let pw = 0;
+    const one = (c, t) => { for (let i = c; i < t; i++) MAT.forEach((_, j) => need[j] += T[i][mi + j]); if (t > c) pw += (T[t - 1]?.[pi] || 0) - (T[c - 1]?.[pi] || 0); };
+    st.cur.forEach((c, i) => one(c, st.tgt[gearTab ? i : Math.floor(i / 3)]));
+    $('#cres').innerHTML = `<table class="ctab res"><thead><tr><th></th><th>필요</th><th>가진 양</th><th>부족</th></tr></thead><tbody>${MAT.map((n, j) => `<tr><th>${n}</th><td>${nf(need[j])}</td><td><input inputmode="numeric" data-h="${j}" value="${st.have[j] || ''}" aria-label="가진 양"></td><td class="${need[j] > (st.have[j] || 0) ? 'lack' : 'ok'}">${need[j] > (st.have[j] || 0) ? nf(need[j] - (st.have[j] || 0)) : '✓'}</td></tr>`).join('')}</tbody></table><p>전투력 <b>+${nf(pw)}</b>${gearTab ? '' : ' (중간 단계는 대략)'}</p>`;
+    $('#cres').querySelectorAll('[data-h]').forEach(x => x.onchange = () => { st.have[x.dataset.h] = +x.value.replace(/\D/g, '') || 0; cstore(tab, st); calc(); });
+  };
+  main.querySelectorAll('select[data-k]').forEach(x => x.onchange = () => { st[x.dataset.k][x.dataset.i] = +x.value; cstore(tab, st); calc(); });
+  $('#tall').onchange = e => { if (e.target.value === '') return; const v = +e.target.value; st.tgt = st.tgt.map(() => v); main.querySelectorAll('select[data-k="tgt"]').forEach(x => x.value = v); cstore(tab, st); calc(); };
+  $('#clk').onsubmit = e => { e.preventDefault(); const [k, c] = [...e.target.querySelectorAll('input')].map(i => i.value.replace(/\D/g, '')); if (k && c) location.hash = `#/calc/${tab}/${k}-${c}`; };
+  cstore(tab, st); calc();
+}
+function calcSvs(S, head, note) {
+  const st = cstore('svs') || {};
+  const inp = (k, ph = '') => `<input inputmode="numeric" data-s="${k}" value="${st[k] || ''}" placeholder="${ph}" aria-label="${k}">`;
+  const used = ['speed', 'fc', 'troop', 'shardR', 'shardE', 'shardM', 'wheel', 'gear', 'charm', 'pet', 'markC', 'markA', 'stone', 'widget', 'mithril', 'beast', 'terror', 'gather'].filter(k => S.days.some(d => d.some(([x]) => x === k)));
+  const field = k => k === 'speed' ? `<label><span>${SVSIT.speed}</span><span class="cin">${inp('speedD', '일')}${inp('speedH', '시간')}${inp('speedM', '분')}</span></label>`
+    : k === 'gather' ? `<label><span>${SVSIT.gather}</span><span class="cin">${inp('meat', '고기')}${inp('wood', '나무')}${inp('coal', '석탄')}${inp('iron', '철')}</span></label>`
+    : k === 'troop' ? `<label><span>${SVSIT.troop}</span><span class="cin">${inp('troop')}<select data-s="troopT" aria-label="병사 등급">${S.troop.map((_, i) => `<option value="${i}"${+st.troopT === i ? ' selected' : ''}>T${i + 1}</option>`).join('')}</select></span></label>`
+    : k === 'beast' ? `<label><span>${SVSIT.beast}</span><span class="cin">${inp('beast')}<select data-s="beastL" aria-label="야수 레벨">${['1~10', '11~15', '16~20', '21~25', '26~30'].map((n, i) => `<option value="${i}"${+st.beastL === i ? ' selected' : ''}>Lv.${n}</option>`).join('')}</select></span></label>`
+    : `<label><span>${SVSIT[k]}</span>${inp(k)}</label>`;
+  main.innerHTML = head + `<section class="card"><h2>가진 아이템</h2><p class="sub">가진 양을 넣으면 준비 단계의 날마다 몇 점을 받는지 보여 줍니다.</p><div class="cform">${used.map(field).join('')}</div></section>
+    <section class="card"><h2>날마다 받는 점수</h2><div id="cres"></div><p class="sub">같은 아이템을 여러 날에 셀 수는 없습니다. 아이템마다 점수가 가장 큰 날에 쓰세요. 날의 순서는 시즌마다 다를 수 있습니다.</p>${note}</section>`;
+  const n = k => +String(st[k] || '').replace(/\D/g, '') || 0;
+  const qty = k => k === 'speed' ? n('speedD') * 1440 + n('speedH') * 60 + n('speedM') : k === 'gather' ? 0 : n(k);
+  const pts = (k, v) => k === 'troop' ? n('troop') * S.troop[+st.troopT || 0] : k === 'beast' ? n('beast') * S.beast[+st.beastL || 0] : k === 'gather' ? Math.floor(n('meat') / 1000) * 2 + Math.floor(n('wood') / 1000) * 2 + Math.floor(n('coal') / 200) * 2 + Math.floor(n('iron') / 50) * 2 : qty(k) * v;
+  const calc = () => {
+    const days = S.days.map(d => d.map(([k, v]) => [k, pts(k, v)]).filter(([, p]) => p > 0)), tot = days.map(d => d.reduce((s, [, p]) => s + p, 0)), top = Math.max(1, ...tot);
+    $('#cres').innerHTML = days.map((d, i) => `<div class="cday"><h3><span>${i + 1}. ${SVSDAY[i]}</span> <b>${nf(tot[i])}</b></h3><div class="cbar"><i style="width:${tot[i] / top * 100}%"></i></div>${d.length ? `<p class="sub">${d.sort((a, b) => b[1] - a[1]).map(([k, p]) => `${SVSIT[k]} ${nf(p)}`).join(' · ')}</p>` : ''}</div>`).join('');
+  };
+  main.querySelectorAll('[data-s]').forEach(x => x[x.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => { st[x.dataset.s] = x.value; cstore('svs', st); calc(); });
+  calc();
+}
+
 // ── 주소와 테마 ───────────────────────────
 let seq = 0, last = '';
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' || pg === 'analysis' || pg === 'cal' ? pg : '')));
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' || pg === 'analysis' || pg === 'cal' || pg === 'calc' ? pg : '')));
   const key = pg === 'analysis' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#find').onsubmit = e => { e.preventDefault(); const k = $('#find input').value.replace(/\D/g, ''); if (k) { location.hash = '#/k/' + k; $('#find input').value = ''; } };
@@ -994,7 +1079,7 @@ const LANGS = { en: 'English', ko: '\uD55C\uAD6D\uC5B4', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교', '일정', '데이터 분석'][i]; });
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교', '일정', '계산기', '데이터 분석'][i]; });
 $('#find input').placeholder = '왕국 번호'; $('#find input').setAttribute('aria-label', '왕국 번호로 이동');
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
