@@ -915,17 +915,74 @@ async function pageAnalysis(n, alive) {
   if (n && alive()) A.jump(n); else if (alive()) scrollTo(0, 0);
 }
 
+// ── 일정 ───────────────────────────────
+// 모든 서버 공통 일정은 calendar/events.json 에 둔다 (게임 공식 월간 달력 그림을 보고 매달 적는다).
+// 왕국을 고르면 그 왕국의 SvS·성 전투, 서버 나이로 열리는 것(대략), 내가 적은 일정을 같이 보여 준다
+const CEV = { svs: ['최강 왕국', 'svs'], showdown: ['연맹 대결', 'sd'], koi: ['빙원의 왕', 'koi'], mob: ['연맹 총동원', 'mob'] };
+const AGE = [[40, '영웅 세대', 2], [53, '태양성 전투 열림'], [60, '불의 수정 시대 열림'], [80, 'SvS 열림'], [120, '영웅 세대', 3], [195, '영웅 세대', 4], [195, '영웅의 사명 열림'],
+  ...[270, 360, 440, 520, 600, 680, 760, 840, 920, 1000, 1080, 1160].map((d, i) => [d, '영웅 세대', i + 5])];
+let calP;
+const xks = {};
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const myCal = () => { try { return JSON.parse(localStorage.cal || '[]'); } catch { return []; } };
+const keepCal = a => { try { localStorage.cal = JSON.stringify(a); } catch { } };
+async function pageCal(kid = '', ym = '') {
+  kid = String(kid).replace(/\D/g, '');
+  if (!kid && !location.hash.includes('/cal/-')) try { kid = localStorage.calK || ''; } catch { }
+  const now = new Date(), [Y, M] = /^\d{4}-\d{2}$/.test(ym) ? ym.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1];
+  const first = new Date(Y, M - 1, 1), weeks = Math.ceil((first.getDay() + new Date(Y, M, 0).getDate()) / 7);
+  const [E, K] = await Promise.all([calP ??= fetch('calendar/events.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})), kingdoms()]);
+  const k = kid && K.by[kid], x = k && REFRESH ? await (xks[kid] ??= XK({ kid })) : null;
+  const day = {}, put = (d, o) => (day[d] ??= []).push(o), at = t => ymd(new Date(t));
+  for (const e of E.events || []) {
+    const ev = CEV[e.k] || [e.k, 'age'];
+    for (let d = new Date(e.s + 'T00:00'), end = new Date(e.e + 'T00:00'); d <= end; d.setDate(d.getDate() + 1))
+      put(ymd(d), { n: e.n || ev[0], c: 'ev-' + ev[1] + ' bar' + (ymd(d) === e.s ? ' s' : '') + (ymd(d) === e.e ? ' e' : ''), head: ymd(d) === e.s || d.getDay() === 0 });
+  }
+  const open = k ? new Date(new Date(K.at).getTime() - k.age_days * 864e5) : null;
+  if (open) {
+    open.setHours(0, 0, 0, 0);
+    for (const [d, n, g] of AGE) put(ymd(new Date(open.getTime() + d * 864e5)), { n: g ? `${n} ${g}` : n, c: 'ev-age' });
+    if (x?.svs?.start) put(x.svs.start, { n: 'SvS 전투' + (x.svs.opp ? ` · #${x.svs.opp}` : ''), c: 'ev-k' });
+    for (const h of x?.hist || []) if (h.at) put(at(h.at * 1000), { n: '성 전투 (왕 임명)', c: 'ev-k' });
+  }
+  const list = myCal();
+  list.forEach((m, i) => { if ((m.k || '') === kid) put(m.d, { n: (m.t ? m.t + ' ' : '') + m.n, c: 'ev-me' }); });
+  const sd = d => open ? Math.floor((d - open) / 864e5) + 1 : 0;
+  const go = (a, b) => `#/cal/${kid || '-'}/${a}-${String(b).padStart(2, '0')}`;
+  const prev = M === 1 ? go(Y - 1, 12) : go(Y, M - 1), next = M === 12 ? go(Y + 1, 1) : go(Y, M + 1), today = ymd(now);
+  const cells = [];
+  for (let i = 0; i < 7; i++) cells.push(`<div class="wd">${esc(new Date(2026, 10, 1 + i).toLocaleDateString(LOC, { weekday: 'short' }))}</div>`);
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(Y, M - 1, 1 - first.getDay() + i), key = ymd(d), n = sd(d);
+    cells.push(`<div class="${d.getMonth() !== M - 1 ? 'out' : ''}${key === today ? ' td' : ''}"><span class="cdn">${d.getDate()}</span>${n > 0 ? `<span class="sdn">D+${n}</span>` : ''}${(day[key] || []).map(o => `<span class="ev ${o.c}" title="${esc(o.n)}">${o.c.includes('bar') && !o.head ? '&nbsp;' : esc(o.n)}</span>`).join('')}</div>`);
+  }
+  const mineK = list.map((m, i) => [m, i]).filter(([m]) => (m.k || '') === kid).sort(([a], [b]) => (a.d + a.t).localeCompare(b.d + b.t));
+  main.innerHTML = `<section class="hero"><h1>서버별 일정</h1><p>모든 서버 공통 일정과 내 왕국 일정을 한눈에 봅니다.</p>
+    <form class="calk" id="calk"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호" value="${esc(kid)}"><button class="btn">찾기</button>${kid ? `<a class="btn" href="#/cal/-/${Y}-${String(M).padStart(2, '0')}">전체</a>` : ''}</form>
+    <p>${k ? `<a href="#/k/${kid}">왕국 #${kid}</a> · D+${sd(now)}` : kid ? '없는 왕국' : '왕국 번호를 넣으면 그 왕국의 SvS, 성 전투, 서버 나이로 열리는 것이 함께 나옵니다.'}</p></section>
+    <section class="card cal"><div class="calh"><a class="btn" href="${prev}" aria-label="이전">‹</a><h2>${esc(first.toLocaleDateString(LOC, { year: 'numeric', month: 'long' }))}</h2><a class="btn" href="${next}" aria-label="다음">›</a><a class="btn" href="${go(now.getFullYear(), now.getMonth() + 1)}">오늘</a></div>
+    <div class="calg">${cells.join('')}</div>
+    <p class="sub">공식 달력 기준이며 참고용입니다. 정확한 시간은 게임 공지를 확인해 주세요.</p>${k ? '<p class="sub">서버 나이로 열리는 것은 대략적인 날짜입니다.</p>' : ''}</section>
+    <section class="card"><h2>내 일정 추가</h2><form class="calme" id="calme"><input type="date" required value="${today}" aria-label="날짜"><input type="time" aria-label="시간"><input required maxlength="40" placeholder="예: 바람의 공성전" aria-label="이름"><button class="btn">추가</button></form>
+    ${mineK.length ? `<ul class="calml">${mineK.map(([m, i]) => `<li><b>${esc(m.d)}</b> ${esc(m.t || '')} ${esc(m.n)} <button class="btn" data-del="${i}">지우기</button></li>`).join('')}</ul>` : ''}
+    <p class="sub">내 일정은 이 브라우저에만 저장됩니다.${kid ? '' : ' 왕국을 고르면 왕국마다 따로 저장됩니다.'}</p></section>`;
+  $('#calk').onsubmit = e => { e.preventDefault(); const v = e.target[0].value.replace(/\D/g, ''); try { localStorage.calK = v; } catch { } location.hash = `#/cal/${v || '-'}/${Y}-${String(M).padStart(2, '0')}`; };
+  $('#calme').onsubmit = e => { e.preventDefault(); const [d, t, n] = [...e.target.querySelectorAll('input')].map(i => i.value.trim()); if (!d || !n) return; keepCal([...myCal(), { d, t, n, k: kid }]); pageCal(kid || '-', ym); };
+  main.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const a = myCal(); a.splice(+b.dataset.del, 1); keepCal(a); pageCal(kid || '-', ym); });
+}
+
 // ── 주소와 테마 ───────────────────────────
 let seq = 0, last = '';
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' || pg === 'analysis' ? pg : '')));
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' || pg === 'analysis' || pg === 'cal' ? pg : '')));
   const key = pg === 'analysis' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#find').onsubmit = e => { e.preventDefault(); const k = $('#find input').value.replace(/\D/g, ''); if (k) { location.hash = '#/k/' + k; $('#find input').value = ''; } };
@@ -936,7 +993,7 @@ const LANGS = { en: 'English', ko: '\uD55C\uAD6D\uC5B4', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교', '데이터 분석'][i]; });
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교', '일정', '데이터 분석'][i]; });
 $('#find input').placeholder = '왕국 번호'; $('#find input').setAttribute('aria-label', '왕국 번호로 이동');
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
