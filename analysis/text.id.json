@@ -1,0 +1,372 @@
+{
+  "title": "Analisis Data",
+  "lead": "Hipotesis diuji satu per satu dengan data publik dari {servers} wilayah dan {people} pemain.",
+  "stats": [["Wilayah", "{servers}"], ["Pemain", "{people}"], ["Hipotesis diuji", "{hypos}"], ["Data per", "{date}"]],
+  "million": "{m} jt",
+  "years": "{y} tahun",
+  "n": "{n}",
+  "label": {
+    "top": "Hasil utama", "hypo": "Hipotesis", "why": "Mengapa pertanyaan ini", "how": "Cara pengujian", "base": "Data yang dipakai", "insight": "Wawasan", "more": "Hasil lengkap dan catatan",
+    "table": "Tabel data", "sql": "SQL yang dipakai", "sqlFail": "Gagal memuat SQL.", "topics": "Pilih topik", "index": "Semua {hypos} hipotesis sekilas", "next": "Topik berikutnya", "ideas": "Usulan",
+    "idea": "Usulan", "reason": "Bukti", "check": "Cara menguji", "ideaMore": "Bukti dan cara menguji", "method": "Data dan metode", "todo": "Langkah berikutnya", "weekly": "Diperbarui otomatis setiap Senin dengan data baru.", "past": "Hasil sebelumnya", "pastNote": "Analisis setiap minggu disimpan di sini. Hanya hasil utama tiap hipotesis yang ditampilkan.", "pastFail": "Gagal memuat hasil sebelumnya."
+  },
+  "verdict": { "yes": "Didukung", "no": "Tidak didukung", "part": "Didukung sebagian", "hold": "Belum pasti" },
+  "top": [
+    ["{s_early}", "pemain yang berhenti melakukannya dalam dua bulan", 14],
+    ["{q10}", "pemain yang mencapai tungku 10 berhenti sebelum melewati level 14", 15],
+    ["{l_power}", "kekuatan wilayah dipegang pemain gratis dan ringan", 3],
+    ["{f_x}x", "pertarungan paus dibanding pembayar dengan peringkat serupa", 5]
+  ],
+  "groups": {
+    "whale": { "name": "Paus", "desc": "Skin Bola Es I–VI" },
+    "payer": { "name": "Pembayar", "desc": "Skin event dan toko lainnya" },
+    "light": { "name": "Gratis dan ringan", "desc": "Skin jamur, manusia salju, kapal dan gunung api" },
+    "unknown": { "name": "Tidak jelas", "desc": "Kota default dan dua kastil gelap" }
+  },
+  "chart": {
+    "people": "Pemain", "group": "Kelompok", "powerMid": "Median kekuatan", "posMid": "Median peringkat di wilayah", "known": "Pemain dengan kekuatan diketahui",
+    "skinH": "Skin", "level": "Rata-rata level gear eksklusif", "red": "Porsi gear merah",
+    "skin": { "planet": "Bola Es", "other": "Skin lain", "default": "Kota default", "dark": "Kastil gelap", "mushroom": "Jamur", "ship": "Kapal", "volcano": "Gunung api", "snowman": "Manusia salju" },
+    "tierH": "Tingkat", "tier": "Tingkat {t} ke atas", "tierOnly": "Tingkat {t}", "atLeast": "Di tingkat ini atau lebih", "now": "Di tingkat ini", "rank": "#{n}",
+    "sharePeople": "Porsi pemain", "sharePower": "Porsi kekuatan",
+    "posH": "Posisi kekuatan di wilayah", "pos": { "1": "Top 1%", "5": "Top 1–5%", "10": "Top 5–10%", "20": "Top 10–20%", "30": "Top 20–30%", "50": "Top 30–50%", "100": "50% terbawah" },
+    "nearPayer": "Pembayar peringkat serupa", "kills": "Kill per 100 kekuatan", "officer": "Porsi pengurus aliansi",
+    "whalesH": "Paus di wilayah", "whalesIn": { "0": "0", "1": "1", "2-4": "2–4", "5-9": "5–9", "10+": "10 atau lebih" }, "actual": "Wilayah sebenarnya", "random": "Jika tersebar acak",
+    "ageH": "Usia wilayah", "age": ["", "6–12 bulan", "1–1,5 tahun", "1,5–2 tahun", "2–2,5 tahun", "2,5–3 tahun", "3+ tahun"], "whaleN": ["Tanpa paus", "1 paus", "2 paus atau lebih"], "servers": "{n} wilayah",
+    "conc": { "1": "25% paling tidak terpusat", "4": "25% paling terpusat" }, "top5": "porsi top 5",
+    "moved": "Porsi dari wilayah lain", "serversH": "Wilayah", "yearTick": "{y} th", "months": "{a}–{b} bulan", "monthsUp": "{a}+ bulan",
+    "count": { "older_only": "Hanya dari wilayah lebih tua", "both_ways": "Dari wilayah lebih tua atau lebih baru" },
+    "langH": "Bahasa", "lang": { "arab": "Arab", "en": "Inggris", "ko": "Korea", "fr": "Prancis", "tr": "Turki", "zh_tw": "Mandarin (trad.)", "de": "Jerman", "ja": "Jepang", "pl": "Polandia", "es": "Spanyol", "ru": "Rusia", "id": "Indonesia", "pt": "Portugis", "th": "Thai" },
+    "shield": "Pemakaian perisai", "dist": "Jarak ke pusat peta (petak)",
+    "stayH": "Waktu sejak dibuka", "day": "Setelah {d} hari", "stay": "Masih bermain", "kingdom": "Wilayah {k}",
+    "furH": "Rentang tungku", "fur": { "1": "Di bawah level 10", "10": "Level 10–14", "15": "Level 15–19", "20": "Level 20–24", "25": "Level 25–29", "30": "Level 30 sampai FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 ke atas" }, "reached": "Pemain yang mencapainya", "stopped": "Berhenti di rentang ini",
+    "left": "Porsi yang berhenti",
+    "low": "Aliansi peringkat 10 ke bawah", "mid": "Aliansi peringkat 4–9", "top": "3 aliansi teratas", "pairs": "Pemain dibandingkan",
+    "matched": "Dicocokkan menurut kekuatan", "all": "Semua pemain", "officerR4": "Pengurus (R4)", "memberR3": "Anggota (R3)",
+    "plain": "Gambar dari game", "custom": "Foto unggahan", "movedIn": "Pindahan", "native": "Pemain asli",
+    "quartH": "Posisi kekuatan di antara pemain aktif", "quart": ["", "Top 25%", "Top 25–50%", "Top 50–75%", "25% terbawah"],
+    "movedN": "Pindah", "movedShare": "Porsi yang pindah", "newer": "Ke wilayah lebih baru",
+    "gapLow": "Sepertiga paling tidak didominasi", "gapHigh": "Sepertiga paling didominasi", "gapAll": "{a}, semua", "gapFull": "{a}, 90+ anggota", "gapH": "Usia wilayah dan cakupan"
+  },
+  "topics": [
+    {
+      "id": "pay", "name": "Pemain pembayar", "items": [1, 2, 3, 4, 13],
+      "head": "Cara mengenali pemain pembayar",
+      "note": "Catatan pembayaran tidak publik, jadi pengeluaran diperkirakan dari skin kota dan gear. Porsi dihitung dari {full_people} pemain di {full_servers} wilayah."
+    },
+    {
+      "id": "whale", "name": "Paus", "items": [5, 6, 7, 8],
+      "head": "Cara meneliti paus",
+      "steps": [["Temukan paus", "{whales} pemain yang memakai skin Bola Es I–VI digolongkan sebagai paus."], ["Temukan pemain serupa", "Dipilih tiga pembayar dengan peringkat terdekat di wilayah yang sama."], ["Bandingkan", "Ini mengurangi perbedaan yang muncul karena kuat, dan menunjukkan apa yang khas dari paus."]],
+      "note": "Hipotesis 5 dan 6 memakai metode ini. Untuk 7 dan 8, metodenya ada di tiap kartu."
+    },
+    {
+      "id": "churn", "name": "Pemain berhenti", "items": [14, 15, 16, 17, 18, 19],
+      "head": "Cara menemukan pemain yang berhenti",
+      "steps": [["Bandingkan daftar dan peta", "Kota hilang dari peta setelah lama tidak aktif. Dipilih pemain yang ada di daftar aliansi tetapi tidak ada di peta."], ["Pastikan cara ini berhasil", "Di wilayah yang dipantau harian, {ck_off} dari pemain ini tidak login lebih dari 7 hari."], ["Bandingkan pemain serupa", "Pemain lemah lebih sering berhenti. Untuk menghilangkan efek itu, dibandingkan pemain dengan kekuatan serupa."]],
+      "note": "Hipotesis 14, 15 dan 19 langsung memakai waktu login terakhir."
+    },
+    {
+      "id": "kingdom", "name": "Wilayah", "items": [9, 10, 11, 12, 20, 21, 22],
+      "head": "Cara membandingkan wilayah",
+      "steps": [["Kelompokkan wilayah serupa", "Populasi sangat berbeda menurut usia, jadi wilayah dengan usia serupa dikelompokkan."], ["Bandingkan populasi", "Di tiap kelompok usia, populasi dibandingkan menurut jumlah paus atau selisih aliansi."], ["Perkirakan asal pemain", "ID pemimpin bertambah sesuai urutan pembuatan akun. Ini kira-kira menunjukkan di wilayah mana pemain memulai."]]
+    }
+  ],
+  "items": [
+    {
+      "title": "Skin kota menunjukkan seberapa banyak pemain berbelanja", "verdict": "yes", "sql": ["01_skin_level"],
+      "chart": "Rata-rata level gear eksklusif menurut skin, pemain peringkat 11–30",
+      "key": "Gear eksklusif rata-rata level {e_planet} untuk pemain Bola Es dan {e_snow} untuk pemain manusia salju.",
+      "why": "Catatan pembayaran tidak publik. Pembayar cenderung memakai skin kota khusus, jadi skin dipilih sebagai petunjuk.",
+      "how": "Pemain dengan peringkat serupa (11–30 di wilayahnya) dikelompokkan menurut skin, lalu level gear mereka dibandingkan.",
+      "base": "{e_n} pemain teratas",
+      "insight": "Skin saja sudah memberi gambaran kasar pengeluaran. Hipotesis lain memakai kelompok yang sama.",
+      "result": "Gear berbeda menurut skin bahkan di antara pemain dengan peringkat serupa. Rata-rata level gear eksklusif adalah {e_planet} untuk Bola Es, {e_other} untuk skin lain, {e_mush} untuk jamur dan {e_snow} untuk manusia salju. Kapal dan gunung api awalnya digolongkan skin berbayar, tetapi level rendahnya ({e_ship} dan {e_volc}) memindahkannya ke kelompok gratis dan ringan.",
+      "caution": "Skin lebih mudah terkumpul seiring waktu, dan sebagian pembayar tidak memakainya. Pemain kota default rata-rata {e_default}, tanda ada pembayar di antaranya, jadi mereka dipisahkan."
+    },
+    {
+      "title": "Sedikit pemain naik ke tingkat Bola Es yang lebih tinggi", "verdict": "yes", "sql": ["02_planet_steps"],
+      "chart": "Pemain di tiap tingkat Bola Es atau lebih",
+      "key": "Dari {whales} pemain Bola Es, hanya {t6} yang mencapai tingkat akhir VI.",
+      "why": "Skin Bola Es dipakai oleh pemain yang belanja besar. Mengetahui di mana mereka berhenti menunjukkan penawaran mana yang perlu diperbaiki.",
+      "how": "Semua pemain Bola Es di semua wilayah dihitung menurut tingkat.",
+      "base": "{servers} wilayah",
+      "insight": "Hanya {r2} yang naik dari tingkat I ke II, jadi menurunkan langkah pertama adalah titik awal.",
+      "result": "Dari {whales} pemain Bola Es, {t2} di tingkat II ke atas, {t3} di tingkat III ke atas, dan {t6} di tingkat akhir VI. Median kekuatan naik dari {p1} di tingkat I ke {p3} di tingkat III.",
+      "caution": "Hanya skin yang dipakai sekarang yang terlihat, jadi diasumsikan pemain naik satu tingkat setiap kali. Hanya {t4} pemain di tingkat IV ke atas, jadi angka tersebut mudah berubah."
+    },
+    {
+      "title": "Paus memegang sebagian besar kekuatan wilayah", "verdict": "no", "sql": ["03_power_share"],
+      "chart": "Porsi pemain dan porsi kekuatan menurut kelompok",
+      "key": "Paus memegang {w_power} kekuatan wilayah, sedangkan pemain gratis dan ringan memegang {l_power}.",
+      "why": "Belanja membuat pemain lebih kuat, jadi paus diperkirakan memegang sebagian besar kekuatan wilayah.",
+      "how": "Pemain dibagi ke empat kelompok, dan kekuatan tiap kelompok dijumlahkan.",
+      "base": "{full_servers} wilayah, {full_people} pemain",
+      "insight": "Kekuatan wilayah datang dari pemain yang konsisten. Jumlah yang bertahan sebaiknya dipantau bersama pendapatan.",
+      "result": "Paus adalah {w_people} pemain dan memegang {w_power} kekuatan. Masing-masing punya sekitar {w_times}x kekuatan rata-rata, tetapi porsi totalnya kecil. Kelompok gratis dan ringan memegang paling banyak: {l_people} pemain dengan {l_power} kekuatan.",
+      "caution": "Berdasarkan {full_servers} wilayah kuat yang berusia lebih dari setahun. Kelompok tidak jelas mencakup pembayar yang tidak memakai skin."
+    },
+    {
+      "title": "Sebagian besar pemain kuat adalah pembayar", "verdict": "part", "sql": ["04_power_position", "04_top10", "04_gear_gap"],
+      "chart": "Komposisi pemain menurut posisi kekuatan di wilayah",
+      "key": "Paus dan pembayar mengisi {paid1} dari top 1%, tetapi hanya {paid10} dari top 10%.",
+      "why": "Tujuannya melihat berapa banyak pemain yang menjadi kuat dengan belanja sedikit.",
+      "how": "Pemain di tiap wilayah diurutkan menurut kekuatan, dan komposisi empat kelompok diukur di setiap posisi.",
+      "base": "{full_servers} wilayah, {full_people} pemain",
+      "insight": "Tiap wilayah punya sekitar {light_per} pemain gratis dan ringan di top 10%-nya. Mereka kandidat bagus untuk pembelian pertama.",
+      "result": "Paus dan pembayar mengisi {paid1} dari top 1%. Jika diperluas ke top 10%, turun menjadi {paid10}, sementara pemain gratis dan ringan mencapai {light10}.",
+      "caution": "Menghitung kelompok tidak jelas sebagai pembayar akan menaikkan porsi pembayar."
+    },
+    {
+      "title": "Paus lebih banyak bertarung daripada pembayar peringkat serupa", "verdict": "yes", "sql": ["05_fights"],
+      "chart": "Kill per 100 kekuatan (median)",
+      "key": "Paus bertarung {f_x}x dibanding pembayar dengan peringkat serupa.",
+      "why": "Mengetahui apa yang disukai pemain belanja besar membantu mencari cara mempertahankan mereka.",
+      "how": "Setiap paus dicocokkan dengan tiga pembayar peringkat terdekat di wilayah yang sama, lalu kill relatif terhadap kekuatan dibandingkan.",
+      "base": "{f_pairs} paus",
+      "insight": "Konten yang memberi paus alasan bertarung, seperti musim pertempuran atau hadiah kehormatan, bisa membantu mempertahankan mereka.",
+      "result": "Setiap paus dicocokkan dengan tiga pembayar peringkat terdekat di wilayah yang sama. Paus punya {f_x}x kill per kekuatan (95% CI {f_lo}–{f_hi}x) dan unggul di {f_win} dari {f_pairs} perbandingan.",
+      "caution": "Kill bertambah seiring waktu, jadi pemain lama punya lebih banyak. Perlu data harian untuk melihat pertarungan terbaru."
+    },
+    {
+      "title": "Paus memegang peran pemimpin di aliansi", "verdict": "yes", "sql": ["06_officers"],
+      "chart": "Porsi yang menjadi pengurus aliansi (Pemimpin, R4)",
+      "key": "{o_w} paus adalah pengurus aliansi, dibanding {o_p} pembayar peringkat serupa.",
+      "why": "Jika paus memimpin aliansi, kehilangan satu saja bisa mengguncang seluruh aliansi.",
+      "how": "Setiap paus dicocokkan dengan tiga pembayar peringkat terdekat, lalu peran aliansi mereka dibandingkan.",
+      "base": "{o_pairs} paus",
+      "insight": "Saat paus menunjukkan tanda akan berhenti, aliansinya juga perlu diperhatikan.",
+      "result": "{o_w} paus adalah pengurus aliansi, dibanding {o_p} pembayar peringkat serupa di wilayah yang sama. 95% CI selisihnya {o_lo}–{o_hi} poin persentase.",
+      "caution": "Berdasarkan {o_pairs} paus yang perannya diketahui. Data tidak bisa menunjukkan apakah belanja membawa ke peran atau peran membawa ke belanja."
+    },
+    {
+      "title": "Paus tersebar merata di semua wilayah", "verdict": "no", "sql": ["07_cluster"],
+      "chart": "Wilayah menurut jumlah paus",
+      "key": "{c10} wilayah punya 10 paus atau lebih. Jika tersebar acak, jumlahnya {c10r}.",
+      "why": "Jika paus berkumpul di satu sisi, pertempuran SvS antarwilayah bisa berat sebelah.",
+      "how": "Paus disebar acak 300 kali dalam simulasi, dan hasilnya dibandingkan dengan sebaran sebenarnya.",
+      "base": "{servers} wilayah, {whales} paus",
+      "insight": "Menghitung paus selain kekuatan saat memasangkan wilayah untuk SvS bisa mengurangi pertandingan berat sebelah.",
+      "result": "Jika paus tersebar acak sebanding dengan kekuatan wilayah, {c0r} wilayah tidak akan punya paus. Kenyataannya {c0}. Kebetulan saja akan menghasilkan {c10r} wilayah dengan 10 paus atau lebih, tetapi ada {c10}.",
+      "caution": "Belum jelas apakah paus pindah bersama atau tumbuh bersama karena bersaing di wilayah yang sama."
+    },
+    {
+      "title": "Paus lebih sering memakai perisai dan berkumpul dekat pusat peta", "verdict": "no", "sql": ["08_shield_place"],
+      "chart": "Pemakaian perisai pada pemain peringkat 11–100",
+      "key": "Pemakaian perisai mirip: {sh_w} paus dan {sh_p} pembayar.",
+      "why": "Paus punya lebih banyak yang bisa hilang, jadi diperkirakan lebih sering memakai perisai dan menempati posisi lebih baik.",
+      "how": "Pemakaian perisai dan jarak ke pusat peta dibandingkan antar kelompok untuk pemain peringkat 11–100.",
+      "base": "{sh_n} pemain",
+      "insight": "Perisai dan lokasi kota tidak banyak membantu mengenali paus. Seberapa sering bertarung dan peran di aliansi lebih berarti.",
+      "result": "Pemakaian perisai rendah dan mirip untuk paus ({sh_w}), pembayar ({sh_p}) serta pemain gratis dan ringan ({sh_l}). Jarak ke pusat peta juga dekat: {d_w} petak untuk paus dan {d_p} untuk pembayar.",
+      "caution": "Tiap wilayah diperiksa pada satu waktu dalam sehari. Hasil bisa berbeda saat pertempuran."
+    },
+    {
+      "title": "Wilayah dengan paus punya lebih banyak pemain", "verdict": "yes", "sql": ["09_crowded"],
+      "chart": "Median populasi wilayah menurut usia dan jumlah paus",
+      "key": "Wilayah berusia 2–2,5 tahun punya {s0} pemain tanpa paus dan {s2} dengan dua paus atau lebih.",
+      "why": "Pertanyaannya apakah paus menghidupkan wilayah atau mengusir pemain lain.",
+      "how": "Wilayah dengan usia serupa dikelompokkan, dan populasinya dibandingkan menurut jumlah paus.",
+      "base": "{cr_n} wilayah",
+      "insight": "Diperlukan data sebelum dan sesudah paus pindah untuk tahu apakah paus menahan orang atau memilih wilayah yang ramai.",
+      "result": "Di antara wilayah dengan usia serupa, lebih banyak paus sejalan dengan lebih banyak pemain di keenam kelompok usia. Wilayah berusia 2–2,5 tahun punya median {s0} pemain tanpa paus dan {s2} dengan dua paus atau lebih.",
+      "caution": "Wilayah yang lebih besar juga lebih mungkin punya paus secara kebetulan. Hasil ini saja tidak menunjukkan penyebabnya."
+    },
+    {
+      "title": "Wilayah yang didominasi sedikit pemain punya lebih sedikit orang", "verdict": "no", "sql": ["10_concentration"],
+      "chart": "Median populasi wilayah menurut pemusatan kekuatan",
+      "key": "Di {q_more} dari enam kelompok usia, wilayah paling terpusat justru punya lebih banyak orang.",
+      "why": "Jika sedikit pemain terlalu kuat, pemain lain diperkirakan putus asa dan pergi.",
+      "how": "Diukur porsi top 5 dalam kekuatan top 50, lalu populasi dibandingkan di antara wilayah dengan usia serupa.",
+      "base": "{cc_n} wilayah",
+      "insight": "Sedikit pemain dominan tampaknya tidak langsung mengusir orang. Hipotesis 22 melihat selisih antar aliansi.",
+      "result": "Pemusatan adalah porsi top 5 dalam kekuatan top 50. Di {q_more} dari enam kelompok usia, wilayah paling terpusat justru punya lebih banyak orang.",
+      "caution": "Ini hanya mengukur pemusatan di dalam top 50, bukan selisih antara mereka dan pemain lain."
+    },
+    {
+      "title": "Wilayah yang lebih tua punya lebih banyak pemain dari luar", "verdict": "part", "sql": ["11_moved"],
+      "chart": "Porsi top 50 yang datang dari wilayah lain (median)",
+      "key": "Porsi pemain dari luar memuncak di {m_peak} pada wilayah berusia sekitar {m_year} dan lebih rendah di wilayah yang lebih tua.",
+      "why": "Pemain bisa pindah wilayah, jadi pertanyaannya seberapa banyak jajaran atas berubah seiring waktu.",
+      "how": "ID pemimpin bertambah sesuai urutan pembuatan akun. Ini dipakai untuk memperkirakan asal tiap pemain top 50.",
+      "base": "Top 50 dari {mv_sn} wilayah",
+      "insight": "Jajaran atas berubah cepat sekitar usia satu tahun. Saat itu layak menguji konten aliansi yang menyatukan pemain baru dan lama.",
+      "result": "Porsinya 0% selama sembilan bulan pertama dan memuncak di {m_peak} sekitar {m_year}. Setelah itu menurun. ID pemimpin bertambah sesuai urutan pembuatan akun, sehingga asal tiap akun bisa diperkirakan.",
+      "caution": "Nilai rendah untuk wilayah tertua karena sedikit wilayah yang lebih tua dari mereka. Pemain yang pindah karena penggabungan wilayah tidak bisa dipisahkan."
+    },
+    {
+      "title": "Pembayar lebih sering pindah wilayah", "verdict": "hold", "sql": ["12_moved_by_group"],
+      "chart": "Perkiraan porsi yang pindah, top 10% tiap wilayah",
+      "key": "Hasilnya berubah tergantung cara menghitung, jadi tidak ditarik kesimpulan.",
+      "why": "Pertanyaannya apakah pembayar berpindah mencari wilayah yang lebih baik.",
+      "how": "Wilayah asal diperkirakan untuk top 10% tiap wilayah, lalu porsi yang pindah dibandingkan antara pembayar dan pemain gratis dan ringan.",
+      "base": "{mg_n} pemain",
+      "insight": "Ini akan diuji lagi setelah data harian menunjukkan siapa yang benar-benar pindah.",
+      "result": "Jika hanya menghitung pemain dari wilayah lebih tua, hasilnya {mp1} untuk pembayar dan {ml1} untuk pemain gratis dan ringan. Jika juga menghitung dari wilayah lebih baru, hasilnya {mp2} dan {ml2}, hampir sama.",
+      "caution": "Perpindahan diperkirakan dari ID pemimpin. Ini akan diuji lagi setelah data harian menunjukkan perpindahan sebenarnya."
+    },
+    {
+      "title": "Pola belanja berbeda menurut bahasa", "verdict": "yes", "sql": ["13_language"],
+      "chart": "Komposisi pemain menurut bahasa, top 50 tiap wilayah",
+      "key": "Pemain berbahasa Arab punya porsi paus tertinggi ({ar_w}), dan pemain Jepang punya porsi pembayar tertinggi ({ja_p}).",
+      "why": "Jika kebiasaan belanja berbeda menurut bahasa, penawaran juga sebaiknya berbeda.",
+      "how": "Top 50 tiap wilayah dibagi menurut bahasa, lalu komposisi empat kelompok dibandingkan.",
+      "base": "{la_n} pemain teratas",
+      "insight": "Layak diuji: tampilkan paket harga menengah lebih dulu untuk pemain Jepang dan paket mahal lebih dulu untuk pemain Arab.",
+      "result": "Pemain Arab punya porsi paus tertinggi, {ar_w}. Pemain Jepang punya sedikit paus ({ja_w}) tetapi paling banyak pembayar ({ja_p}). Pemain Korea terdiri dari {ko_w} paus dan {ko_p} pembayar.",
+      "caution": "Hanya top 50 wilayah kuat yang dibandingkan. Kelompok Arab kecil, dengan {ar_n} pemain."
+    },
+    {
+      "title": "Sebagian besar pemain yang berhenti melakukannya lebih awal", "verdict": "yes", "sql": ["14_leave_when", "00_gone_check"],
+      "chart": "Porsi anggota aliansi yang masih bermain, menurut hari sejak wilayah dibuka",
+      "key": "Dari pemain yang berhenti, {s_early} pergi dalam dua bulan.",
+      "why": "Mengetahui kapan pemain berhenti menunjukkan kapan harus bertindak.",
+      "how": "Untuk tiap pemain, dihitung hari dari pembukaan wilayah sampai login terakhir.",
+      "base": "2 wilayah dipantau harian, {v_n} anggota aliansi",
+      "insight": "Upaya untuk pemain baru sebaiknya fokus pada dua bulan pertama, dengan memantau retensi 30 hari dan 60 hari.",
+      "result": "Login terakhir diperiksa untuk {v_n} anggota aliansi yang mulai sekitar saat wilayahnya dibuka. Setelah 7 hari {s7} masih bermain, setelah 30 hari {s30} dan setelah 60 hari {s60}. Penurunan lalu melambat, dengan {s360} tersisa setelah 360 hari.",
+      "caution": "Hanya anggota aliansi yang dihitung, jadi memasukkan pemain yang berhenti sebelum bergabung akan menurunkan angka ini. Hasil ini dari dua wilayah yang dipantau harian. Keduanya berperingkat kekuatan rendah dan mungkin kehilangan lebih banyak pemain. Waktu login terakhir bisa meleset hingga sekitar dua minggu."
+    },
+    {
+      "title": "Pemain tertahan di level tungku tertentu", "verdict": "yes", "sql": ["15_leave_level"],
+      "chart": "Porsi pemain yang mencapai rentang tungku dan berhenti di dalamnya",
+      "key": "{q10} pemain yang mencapai level 10 berhenti sebelum melewati level 14.",
+      "why": "Pemain diperkirakan bosan dan pergi saat pertumbuhan melambat.",
+      "how": "Level tungku terakhir tiap pemain yang berhenti diperiksa. Untuk tiap rentang, porsi yang berhenti dihitung dari yang telah mencapainya.",
+      "base": "2 wilayah dipantau harian, {v_n} anggota aliansi",
+      "insight": "Pemain level 10–19 yang levelnya tidak bergerak selama beberapa hari sebaiknya dibantu lebih dulu.",
+      "result": "Dari pemain yang mencapai tungku 10, {q10} berhenti sebelum melewati level 14. Porsinya {q15} di level 15–19 dan {q20} di level 20–24. Turun ke {q30} setelah pemain mencapai level 30.",
+      "caution": "Pemain level rendah juga pemain yang baru mulai. Untuk tahu apakah kesulitan membuat mereka pergi, perlu data lama waktu di tiap level. Ini memakai dua wilayah yang sama dengan hipotesis 14."
+    },
+    {
+      "title": "Pemain di aliansi lemah lebih sering berhenti", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
+      "chart": "Porsi yang berhenti, dicocokkan menurut kekuatan",
+      "key": "Pada kekuatan serupa, {a_low} berhenti di aliansi peringkat 10 ke bawah, dibanding {a_lt} di 3 teratas. Aliansi teratas yang mengeluarkan anggota tidak aktif bisa menjelaskan sebagian selisih.",
+      "why": "Sebagian besar permainan dilakukan bersama aliansi, jadi aliansi lemah diperkirakan membuatnya kurang menyenangkan.",
+      "how": "Aliansi lemah punya lebih banyak pemain lemah. Untuk menghilangkan efek itu, pemain dengan kekuatan serupa di wilayah yang sama dicocokkan.",
+      "base": "{ro_s} wilayah, {a_n} pemain dibandingkan",
+      "insight": "Layak diuji: merekomendasikan aliansi aktif kepada pemain yang aliansinya sudah sepi.",
+      "result": "Pemain dicocokkan dengan pemain lain berkekuatan serupa di wilayah yang sama. {a_low} dari yang ada di aliansi peringkat 10 ke bawah sudah berhenti, dibanding {a_lt} dari pasangannya di 3 teratas. Aliansi peringkat 4–9 juga kehilangan lebih banyak: {a_mid} dibanding {a_mt}.",
+      "caution": "Jika aliansi teratas mengeluarkan anggota tidak aktif, selisih terlihat lebih besar dari kenyataannya. Pemain tekun juga mungkin naik ke aliansi yang lebih kuat, jadi hasilnya 'didukung sebagian'."
+    },
+    {
+      "title": "Pengurus aliansi lebih jarang berhenti", "verdict": "no", "sql": ["17_officer_leave"],
+      "chart": "Porsi yang berhenti, dicocokkan menurut kekuatan",
+      "key": "{r_o} pengurus berhenti, dibanding {r_m} anggota biasa dengan kekuatan serupa.",
+      "why": "Pemain yang punya peran diperkirakan terus bermain karena tanggung jawab.",
+      "how": "Setiap pengurus (R4) dibandingkan dengan tiga anggota biasa (R3) berkekuatan serupa di wilayah yang sama.",
+      "base": "{ro_s} wilayah, {r_n} pengurus",
+      "insight": "Layak diuji: ajakan untuk menyerahkan kursi pengurus yang tidak aktif kepada anggota aktif.",
+      "result": "{r_o} pengurus (R4) sudah berhenti, dibanding {r_m} anggota biasa (R3) berkekuatan serupa di wilayah yang sama. Pengurus sedikit lebih sering berhenti, bukan lebih jarang (95% CI selisih: {r_lo}–{r_hi} poin persentase).",
+      "caution": "Jika banyak aliansi mengeluarkan anggota tidak aktif tetapi mempertahankan pengurus, angka pengurus terlihat lebih tinggi dari kenyataannya. Pemimpin tidak dihitung karena hampir tidak ada yang berhenti."
+    },
+    {
+      "title": "Pemain dengan foto profil sendiri lebih jarang berhenti", "verdict": "part", "sql": ["18_photo_all", "18_photo_pair"],
+      "chart": "Porsi yang berhenti menurut jenis foto",
+      "key": "{ph_p} berhenti dengan gambar dari game, dibanding {ph_c} dengan foto sendiri. Di antara pemain berkekuatan serupa selisihnya menyusut menjadi {pp_p} dan {pp_c}.",
+      "why": "Pemain yang mempersonalisasi profil diperkirakan terikat pada game dan lebih jarang berhenti.",
+      "how": "Semua pemain dibandingkan lebih dulu. Lalu pemain berkekuatan serupa dibandingkan untuk melihat apakah selisihnya tetap ada.",
+      "base": "{ro_s} wilayah, {ro_p} anggota aliansi",
+      "insight": "Tampaknya pemain tekunlah yang mengunggah foto. Event foto saja kemungkinan tidak mengurangi pemain berhenti.",
+      "result": "Di semua pemain, {ph_p} dari yang memakai gambar bawaan game sudah berhenti, dibanding {ph_c} dari yang mengunggah foto sendiri. Di antara pemain berkekuatan serupa selisihnya menyusut menjadi {pp_p} dan {pp_c}.",
+      "caution": "Tidak diketahui kapan tiap foto diunggah. 95% CI selisih yang tersisa setelah pencocokan kekuatan adalah {pp_lo}–{pp_hi} poin persentase."
+    },
+    {
+      "title": "Tingkat berhenti berbeda menurut bahasa", "verdict": "yes", "sql": ["19_leave_language"],
+      "chart": "Porsi yang berhenti menurut bahasa (tidak login lebih dari 7 hari)",
+      "key": "{l_es} pemain Spanyol, {l_en} pemain Inggris dan {l_ru} pemain Rusia berhenti.",
+      "why": "Tingkat berhenti diperkirakan bergantung pada seberapa mudah pemain menemukan orang yang berbahasa sama.",
+      "how": "Anggota aliansi yang mulai saat wilayahnya dibuka dibagi menurut bahasa, lalu porsi yang tidak login lebih dari 7 hari dibandingkan.",
+      "base": "2 wilayah dipantau harian, {lg_n} anggota aliansi",
+      "insight": "Layak diuji: rekomendasikan aliansi berbahasa sama lebih dulu kepada pemain baru dari bahasa dengan tingkat berhenti tinggi.",
+      "result": "Di antara anggota aliansi yang mulai sekitar saat wilayahnya dibuka, {l_es} pemain Spanyol dan {l_en} pemain Inggris sudah berhenti. Pemain Rusia punya angka terendah, {l_ru}, dan terendah di masing-masing dari dua wilayah. Pemain Korea di {l_ko}.",
+      "caution": "Negara dan iklan yang mendatangkan pemain bisa berbeda menurut bahasa. Kelompok Korea hanya {l_kn} pemain, jadi angkanya bisa sangat berubah."
+    },
+    {
+      "title": "Pemain pindahan dari wilayah lain bertahan lebih lama", "verdict": "yes", "sql": ["20_moved_leave"],
+      "chart": "Porsi yang berhenti, dicocokkan menurut kekuatan",
+      "key": "{mv_m} pemain pindahan berhenti, dibanding {mv_n} pemain asli berkekuatan serupa.",
+      "why": "Pertanyaannya apakah kemampuan pindah wilayah membantu mempertahankan pemain.",
+      "how": "Wilayah asal diperkirakan dari ID pemimpin, lalu pemain berkekuatan serupa di wilayah yang sama dibandingkan.",
+      "base": "{ro_s} wilayah, {mv_p} pemain pindahan",
+      "insight": "Hadiah untuk pindah ke wilayah yang kekurangan orang bisa membantu menaikkan populasi aktifnya.",
+      "result": "{mv_m} pemain pindahan sudah berhenti, dibanding {mv_n} pemain asli berkekuatan serupa di wilayah yang sama. 95% CI selisihnya {mv_lo}–{mv_hi} poin persentase.",
+      "caution": "Kemungkinan pemain tekunlah yang pindah, jadi ini tidak menunjukkan bahwa perpindahan mengurangi pemain berhenti. Wilayah asal diperkirakan dari ID pemimpin."
+    },
+    {
+      "title": "Pemain yang meninggalkan wilayah adalah yang tertinggal", "verdict": "no", "sql": ["21_transfer"],
+      "chart": "Porsi yang pindah ke wilayah lain dalam sehari",
+      "key": "Dari {tr_n} pemain yang pindah dalam sehari, {tr_top} berada di separuh atas menurut kekuatan.",
+      "why": "Pemain yang tertinggal diperkirakan pindah ke wilayah lain.",
+      "how": "Daftar aliansi dari dua hari berturut-turut dibandingkan untuk mencari yang hilang, lalu wilayah mereka saat ini diperiksa.",
+      "base": "2 wilayah dipantau harian, {tr_act} pemain aktif",
+      "insight": "{tr_pw} kekuatan aktif pergi dalam sehari. Pemain yang tersisa mungkin perlu bantuan membangun ulang aliansi.",
+      "result": "Di dua wilayah yang dipantau, {tr_n} pemain pindah ke wilayah lain dalam sehari, dan {tr_top} dari mereka berada di separuh atas pemain aktif menurut kekuatan. {tr_q1} dari kuartil atas pindah, dibanding {tr_q4} dari kuartil bawah. {tr_new} pindah ke wilayah yang dibuka lebih baru.",
+      "caution": "Ini data satu hari dari dua wilayah. Perpindahan mungkin terpusat di jendela pindah wilayah, jadi perlu data beberapa bulan untuk memastikan polanya."
+    },
+    {
+      "title": "Wilayah yang didominasi satu aliansi punya lebih sedikit orang", "verdict": "hold", "sql": ["22_alliance_gap"],
+      "chart": "Median populasi wilayah menurut dominasi aliansi teratas",
+      "key": "Selisihnya hampir hilang saat hanya wilayah yang ramai dibandingkan, jadi tidak ditarik kesimpulan.",
+      "why": "Jika satu aliansi terlalu kuat, pemain di aliansi lain diperkirakan putus asa dan pergi.",
+      "how": "Populasi dibandingkan menurut berapa kali aliansi teratas lebih kuat dari yang kedua. Perbandingan diulang hanya dengan wilayah yang kedua aliansinya punya 90 anggota atau lebih.",
+      "base": "{gap_n} wilayah",
+      "insight": "Perlu dicek dulu apakah sedikitnya orang yang menyebabkan dominasi, atau dominasi yang mengusir orang.",
+      "result": "Dominasi adalah kekuatan aliansi teratas dibagi kekuatan yang kedua. Di semua wilayah berusia 2–2,5 tahun, mediannya {g_lo} pemain saat dominasi lemah dan {g_hi} saat kuat. Saat hanya wilayah yang dua aliansi teratasnya sama-sama punya 90 anggota atau lebih dibandingkan, selisihnya hampir hilang: {gf_lo} dan {gf_hi}.",
+      "caution": "Perbandingan kedua hanya memakai {gf_n} wilayah kuat yang jumlah anggota keduanya diketahui. Selisih aliansinya juga kecil, jadi tidak ditarik kesimpulan."
+    }
+  ],
+  "ideasNote": "Usulan ini berasal dari data publik. Efek nyatanya harus diuji dengan data pembayaran dan login di dalam game.",
+  "ideas": [
+    {
+      "title": "Paket pembelian pertama untuk pemain gratis dan ringan yang kuat", "from": [4],
+      "what": "Tampilkan paket murah berisi bahan gear eksklusif hanya kepada pemain gratis dan ringan di top 10% wilayah.",
+      "why": "{light10} dari top 10% adalah pemain gratis dan ringan, dan gear eksklusif mereka tertinggal dari pembayar peringkat serupa.",
+      "check": "Lakukan uji A/B dengan menampilkan paket ke separuh kelompok yang dipilih acak. Bandingkan tingkat pembelian pertama, dan pastikan tingkat berhenti 7 hari tidak memburuk."
+    },
+    {
+      "title": "Peringatan dini saat paus mungkin berhenti", "from": [5, 6],
+      "what": "Beri tahu tim operasional saat kekuatan atau kill paus berhenti naik selama beberapa hari, lalu tanggapi dengan hadiah tingkat aliansi.",
+      "why": "{o_w} paus adalah pengurus aliansi, jadi satu kepergian bisa memengaruhi seluruh aliansi.",
+      "check": "Bandingkan aliansi yang kehilangan paus dengan aliansi serupa yang mempertahankannya, menurut jumlah anggota setelah 30 hari."
+    },
+    {
+      "title": "Pemasangan SvS yang memperhitungkan paus", "from": [7],
+      "what": "Tambahkan jumlah paus ke skor yang dipakai untuk memasangkan wilayah di SvS.",
+      "why": "{c10} wilayah punya 10 paus atau lebih, jadi pertandingan bisa berat sebelah walau total kekuatan mirip.",
+      "check": "Cek dulu musim-musim sebelumnya apakah selisih paus berkaitan dengan selisih skor. Jika ya, coba pemasangan baru di sebagian wilayah lalu bandingkan selisih skor dan partisipasi."
+    },
+    {
+      "title": "Penawaran sesuai bahasa", "from": [13],
+      "what": "Utamakan paket harga menengah untuk pemain Jepang dan paket mahal untuk pemain Arab.",
+      "why": "Pemain Jepang banyak pembayar ({ja_p}) dan sedikit paus ({ja_w}). Pemain Arab terdiri dari {ar_w} paus.",
+      "check": "Lakukan uji A/B di dalam tiap bahasa, lalu bandingkan tingkat pembelian dan pendapatan per pengguna."
+    },
+    {
+      "title": "Bantuan untuk pemain yang tertahan di tungku 10–19", "from": [14, 15],
+      "what": "Berikan bahan bangunan dan percepatan kepada pemain tungku 10–19 yang levelnya tidak bergerak lebih dari tiga hari.",
+      "why": "{q10} pemain yang mencapai level 10 berhenti sebelum melewati level 14, dan {q15} yang mencapai level 15 berhenti sebelum melewati level 19.",
+      "check": "Bagi kelompok secara acak lalu bandingkan tingkat login setelah 14 hari dan porsi yang mencapai level 20. Pastikan item gratis tidak mengurangi pembelian."
+    },
+    {
+      "title": "Rekomendasikan aliansi aktif kepada pemain yang tertinggal", "from": [16, 19],
+      "what": "Saat separuh atau lebih anggota aliansi tidak login lebih dari 7 hari, rekomendasikan aliansi aktif dengan bahasa yang sama kepada yang tersisa.",
+      "why": "Pada kekuatan serupa, {a_low} pemain di aliansi peringkat 10 ke bawah sudah berhenti, dibanding {a_lt} di 3 teratas.",
+      "check": "Tampilkan rekomendasi ke separuh kelompok yang dipilih acak, lalu bandingkan tingkat login setelah 30 hari. Kedua separuh mulai sama, jadi selisihnya menunjukkan efek rekomendasi."
+    }
+  ],
+  "method": [
+    "Data: dikumpulkan otomatis oleh situs ini dari API whiteoutstats.com dan data peta, per {date}.",
+    "Cakupan: jumlah paus memakai semua {servers} wilayah. Perbandingan kekuatan memakai {full_servers} wilayah yang kekuatan setiap pemainnya diketahui. Gear dan bahasa memakai hingga top 50 pemain di wilayah dengan profil rinci.",
+    "Siapa yang dihitung berhenti: pemain di daftar aliansi yang kotanya hilang dari peta. Di wilayah yang dipantau, {ck_off} dari mereka tidak login lebih dari 7 hari, dibanding {ck_on} pemain yang masih ada di peta. Di antara pemain teratas di tempat lain, porsinya {ck_oth} dari {ck_on_n} yang hilang.",
+    "Cakupan pemain berhenti: hipotesis 16, 17, 18 dan 20 memakai {ro_p} anggota di {ro_s} wilayah dengan daftar 10 aliansi atau lebih. Hipotesis 14, 15, 19 dan 21 memakai waktu login terakhir dan catatan perpindahan dari dua wilayah yang dipantau harian.",
+    "Perbandingan: pemain dibandingkan di wilayah yang sama, pada peringkat serupa atau di wilayah dengan usia serupa, agar perbedaan kekuatan tidak menutupi hasil.",
+    "Interval kepercayaan: wilayah diambil ulang 1.000 kali, karena pemain di wilayah yang sama cenderung mirip.",
+    "Batasan: pengeluaran diperkirakan dari skin, dan satu potret waktu tidak bisa memisahkan sebab dan akibat.",
+    "Alat: SQL (SQLite) dan pustaka standar Python untuk angka, HTML, CSS dan SVG untuk grafik."
+  ],
+  "next": [
+    "Simpan data harian untuk melihat bagaimana populasi wilayah berubah setelah paus berhenti atau pindah.",
+    "Ukur konsistensi dari berapa hari berturut-turut kekuatan naik, dan cari sinyal yang muncul sebelum pemain berhenti."
+  ]
+}
