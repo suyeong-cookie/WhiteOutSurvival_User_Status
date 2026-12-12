@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "i18n"
-LANGS = ["en", "es", "pt", "fr", "de", "ru", "tr", "zh-CN", "zh-TW", "ja"]  # ko 는 원문
+LANGS = ["en", "es", "pt", "fr", "de", "ru", "tr", "zh-CN", "zh-TW", "ja", "it", "pl", "th", "id", "ar"]  # ko 는 원문
 HANGUL = r"[가-힣]"
 FRAG = re.compile(r"[^<>`'\"{}$\n]*" + HANGUL + r"[^<>`'\"{}$\n]*")
 BLOCK = re.compile(r"/\*L10N\*/.*?/\*L10N-END\*/", re.S)
@@ -104,6 +104,9 @@ def main():
         read = lambda lang: json.loads((ROOT / "analysis" / f"text.{lang}.json").read_text(encoding="utf-8"))
         ko = read("ko")
         for lang in LANGS:
+            if not (ROOT / "analysis" / f"text.{lang}.json").exists():
+                print(lang, "데이터 분석 글 없음 (영어로 보임)")
+                continue
             try:
                 bad = text_diff(ko, read(lang))
             except (OSError, ValueError) as e:

@@ -950,7 +950,7 @@ def build_search(tracked):
 
 def fetch_names():
     """게임 속 공식 이름(스킨, 관직, 장비, 영웅)을 언어마다. 사이트의 공개 번역 파일에서 하루 1번 받는다."""
-    for code in ["ko", "es", "pt", "fr", "de", "ru", "tr", "zh_cn", "zh_tw", "ja"]:
+    for code in ["ko", "es", "pt", "fr", "de", "ru", "tr", "zh_cn", "zh_tw", "ja", "it", "pl", "th", "id"]:
         path = DATA / "ko.json" if code == "ko" else DATA / "names" / f"{code}.json"
         if path.exists() and time.time() - path.stat().st_mtime < 20 * 3600:
             continue
