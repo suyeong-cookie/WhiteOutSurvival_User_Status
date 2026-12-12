@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'id', LOC = 'id-ID', NAMES = 'names/id.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `${n} ${{ s: 'detik', m: 'menit', h: 'jam', d: 'hari' }[u]} lalu`,
+  dur: (d, h, m) => d ? `${d} hr ${h} jam` : h ? `${h} jam ${m} mnt` : `${m} mnt`,
+  until: t => `sampai ${t}`, checked: t => `dicek ${t}`, left: t => `sisa ${t}`, appointed: t => `diangkat ${t}`,
+  times: x => `selisih ${x}×`, pctd: x => `selisih ${x}%`, lead: s => `${s} unggul`,
+  found: n => `Mencari di ${n} pemain yang terkumpul.`,
+  topBasis: n => `Berdasarkan ${n} wilayah dengan peringkat.`,
+  kHead: (age, rank, grade, at) => `Buka ${age} hari · Total kekuatan ${rank} · Tingkat ${grade} · per ${at}`,
+  kRank: n => `Kekuatan #${n}`, rankCastle: n => `Total kekuatan #${n}`,
+  elsewhere: k => `Pemain ini sekarang di wilayah #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> di wilayah ${k}`,
+  needTop: n => `Data lainnya muncul saat pemain masuk top ${n} wilayahnya.`,
+  gearSum: (v, r) => `Kekuatan gear <b>${v}</b>, #${r} di wilayah`, charmSum: (v, r) => `Kekuatan jimat <b>${v}</b>, #${r} di wilayah`,
+  members: n => `${n} anggota`,
+  evOut: (a, k) => `keluar dari [${a}] ke wilayah #${k}`, evLeft: a => `hilang dari daftar [${a}]`, evNew: a => `baru di [${a}]`,
+  evMove: (a, b) => `pindah [${a}] → [${b}]`, evName: n => `sebelumnya ${n}`,
+  backTo: k => `Kembali ke wilayah #${k}`, searchIn: k => `Nama atau ID pemimpin di wilayah #${k}`,
+  loading: s => `mengambil gear, pahlawan, dan peringkat (${s} dtk)`,
+  mapNote: (n, daily) => `${n} pemain dengan lokasi diketahui. Lokasi, skin, dan perisai dicek ${daily ? 'sekitar sekali sehari' : 'beberapa kali sehari'}, jadi mungkin tidak terbaru.`,
+  facAt: t => `Fasilitas per ${t}.`, stronghold: n => `Benteng ${n}`, fortress: n => `Kubu ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Perangkap Buru ${n}`,
+  charm: n => `Jimat pemimpin Lv.${n}`,
+  season: n => `SvS musim ${n}`, started: d => `mulai ${d}`, svsTitle: (n, a, b) => `SvS musim ${n}: #${a} vs #${b}`,
+  prepAt: d => `Poin persiapan · ${d}`, day: (n, live) => `Hari ${n}${live ? ' · berlangsung' : ''}`, prepDay: n => `Hari persiapan ${n}`,
+  active: n => `<b class="big">${n}</b> pemimpin aktif`,
+};
+/*L10N-END*/

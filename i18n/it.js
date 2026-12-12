@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'it', LOC = 'it-IT', NAMES = 'names/it.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `${n} ${{ s: 's', m: 'min', h: 'h', d: 'g' }[u]} fa`,
+  dur: (d, h, m) => d ? `${d}g ${h}h` : h ? `${h}h ${m}min` : `${m}min`,
+  until: t => `fino al ${t}`, checked: t => `verificato ${t}`, left: t => `mancano ${t}`, appointed: t => `nominato ${t}`,
+  times: x => `divario ${x}×`, pctd: x => `divario ${x}%`, lead: s => `${s} in vantaggio`,
+  found: n => `Ricerca tra ${n} giocatori raccolti.`,
+  topBasis: n => `Basato su ${n} stati con classifica.`,
+  kHead: (age, rank, grade, at) => `Aperto da ${age} giorni · Potenza totale ${rank} · Grado ${grade} · dati al ${at}`,
+  kRank: n => `Potenza #${n}`, rankCastle: n => `Potenza totale #${n}`,
+  elsewhere: k => `Questo giocatore ora è nello stato #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> nello stato ${k}`,
+  needTop: n => `Le altre statistiche appaiono quando il giocatore entra nei primi ${n} del suo stato.`,
+  gearSum: (v, r) => `Potenza equipaggiamento <b>${v}</b>, #${r} nello stato`, charmSum: (v, r) => `Potenza talismani <b>${v}</b>, #${r} nello stato`,
+  members: n => `${n} membri`,
+  evOut: (a, k) => `ha lasciato [${a}] per lo stato #${k}`, evLeft: a => `è uscito dalla lista di [${a}]`, evNew: a => `nuovo in [${a}]`,
+  evMove: (a, b) => `passato da [${a}] → [${b}]`, evName: n => `prima ${n}`,
+  backTo: k => `Torna allo stato #${k}`, searchIn: k => `Nickname o ID capo nello stato #${k}`,
+  loading: s => `recupero equipaggiamento, eroi e posizioni (${s}s)`,
+  mapNote: (n, daily) => `${n} giocatori con posizione nota. Posizioni, aspetti e scudi vengono controllati ${daily ? 'circa una volta al giorno' : 'alcune volte al giorno'}, quindi possono non essere aggiornati.`,
+  facAt: t => `Strutture al ${t}.`, stronghold: n => `Roccaforte ${n}`, fortress: n => `Fortezza ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Trappola da caccia ${n}`,
+  charm: n => `Talismano del capo Liv.${n}`,
+  season: n => `SvS stagione ${n}`, started: d => `inizio ${d}`, svsTitle: (n, a, b) => `SvS stagione ${n}: #${a} vs #${b}`,
+  prepAt: d => `Punti preparazione · ${d}`, day: (n, live) => `Giorno ${n}${live ? ' · in corso' : ''}`, prepDay: n => `Giorno di prep. ${n}`,
+  active: n => `<b class="big">${n}</b> capi attivi`,
+};
+/*L10N-END*/

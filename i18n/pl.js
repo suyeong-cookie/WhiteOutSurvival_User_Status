@@ -1,0 +1,30 @@
+/*L10N*/
+const LANG = 'pl', LOC = 'pl-PL', NAMES = 'names/pl.json';
+const U = {
+  p: n => `${n}`, r: n => `#${n}`, c: n => `${n}`, stars: n => `${n}★`,
+  ago: (n, u) => `${n} ${{ s: 's', m: 'min', h: 'godz.', d: 'dni' }[u]} temu`,
+  dur: (d, h, m) => d ? `${d} d ${h} godz.` : h ? `${h} godz. ${m} min` : `${m} min`,
+  until: t => `do ${t}`, checked: t => `sprawdzono ${t}`, left: t => `zostało ${t}`, appointed: t => `mianowany ${t}`,
+  times: x => `różnica ${x}×`, pctd: x => `różnica ${x}%`, lead: s => `${s} prowadzi`,
+  found: n => `Szukanie wśród ${n} zebranych graczy.`,
+  topBasis: n => `Na podstawie ${n} państw z rankingami.`,
+  kHead: (age, rank, grade, at) => `Otwarte od ${age} dni · Łączna siła ${rank} · Klasa ${grade} · stan na ${at}`,
+  kRank: n => `Siła #${n}`, rankCastle: n => `Łączna siła #${n}`,
+  elsewhere: k => `Ten gracz jest teraz w państwie #${k}.`,
+  rankIn: (k, r) => `<b>#${r}</b> w państwie ${k}`,
+  needTop: n => `Pozostałe dane pojawią się, gdy gracz wejdzie do top ${n} swojego państwa.`,
+  gearSum: (v, r) => `Siła ekwipunku <b>${v}</b>, #${r} w państwie`, charmSum: (v, r) => `Siła talizmanów <b>${v}</b>, #${r} w państwie`,
+  members: n => `${n} członków`,
+  evOut: (a, k) => `opuścił [${a}] i przeszedł do państwa #${k}`, evLeft: a => `zniknął z listy [${a}]`, evNew: a => `nowy w [${a}]`,
+  evMove: (a, b) => `przeszedł z [${a}] → [${b}]`, evName: n => `wcześniej ${n}`,
+  backTo: k => `Wróć do państwa #${k}`, searchIn: k => `Nick lub ID wodza w państwie #${k}`,
+  loading: s => `pobieranie ekwipunku, bohaterów i miejsc (${s} s)`,
+  mapNote: (n, daily) => `${n} graczy ze znanym położeniem. Położenie, wygląd i tarcze sprawdzamy ${daily ? 'mniej więcej raz dziennie' : 'kilka razy dziennie'}, więc mogą być nieaktualne.`,
+  facAt: t => `Obiekty na ${t}.`, stronghold: n => `Twierdza ${n}`, fortress: n => `Forteca ${n}`,
+  hive: (a, n) => `${a} ${n}`, trap: n => `Pułapka łowiecka ${n}`,
+  charm: n => `Talizman wodza poz.${n}`,
+  season: n => `SvS sezon ${n}`, started: d => `start ${d}`, svsTitle: (n, a, b) => `SvS sezon ${n}: #${a} vs #${b}`,
+  prepAt: d => `Punkty przygotowań · ${d}`, day: (n, live) => `Dzień ${n}${live ? ' · trwa' : ''}`, prepDay: n => `Dzień przygotowań ${n}`,
+  active: n => `<b class="big">${n}</b> aktywnych wodzów`,
+};
+/*L10N-END*/
