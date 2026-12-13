@@ -979,16 +979,17 @@ async function pageCal(kid = '', ym = '') {
 let calcP;
 const GQ = ['', '초록', '파랑', '보라', '금색', '빨강'];
 const GSLOT = [['Helmet', '모자'], ['Charm', '시계'], ['Chest', '상의'], ['Legs', '하의'], ['Accessory', '반지'], ['Weapon', '지팡이']];
-const GMAT = ['강화 합금', '연마제', '설계도', '달빛 호박'], CMAT = ['보석 안내서', '보석 설계도', '보석 비전'];
+const GMAT = ['단단한 합금', '광택제', '설계 도면', '달빛 앰버'], CMAT = ['보석 매뉴얼', '보석 도면', '보석 비전'];
+const GIMG = ['alloy', 'polish', 'plans', 'amber'], CIMG = ['cguide', 'cdesign', ''];
 const SVSDAY = ['도시 건설', '기초 능력 향상', '야수 처치', '영웅 육성', '전투력 상승'];
 const SVSIT = { speed: '가속 (분)', fc: '불의 수정', wheel: '행운의 룰렛 (회)', shardR: '파랑 영웅 조각', shardE: '보라 영웅 조각', shardM: '금색 영웅 조각', gather: '채집', pet: '펫 진급 점수', markA: '고급 야수의 증표', markC: '일반 야수의 증표', charm: '영주 보석 점수', gear: '영주 장비 점수', stone: '영웅 장비 정수석', widget: '전용 장비 위젯', mithril: '미스릴', terror: '극지 폭군 집결 (회)', beast: '야수 처치 (마리)', troop: '병사 훈련 (명)' };
 const cstore = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage['calc_' + k] || 'null'); localStorage['calc_' + k] = JSON.stringify(v); } catch { return null; } };
 const gName = (G, i) => { if (!i) return '없음'; const [q, t, s, a, n] = G[i - 1]; return `${GQ[q]}${t ? ' T' + t : ''}${s ? ' ★' + s : ''}${a ? ` (${a}/${n})` : ''}`; };
-const cName = (C, i) => { if (!i) return '없음'; const [l, s] = C[i - 1]; return `Lv.${l}${s ? ` (+${s}/9)` : ''}`; };
+const cName = (C, i) => { if (!i) return '없음'; const [l, s] = C[i - 1]; return `Lv.${l}${s ? ` (${s}/${C.filter(r => r[0] === l && r[1]).length + 1})` : ''}`; };
 const nf = n => Math.round(n).toLocaleString(LOC);
 function charmIdx(C, id) { // 3자리: 종류*100+레벨, 4자리: 종류*1000+레벨*10+단계 (단계는 다음 레벨로 가는 중간)
   const s = String(id || ''), L = s.length === 3 ? +s % 100 : s.length === 4 ? Math.floor(+s / 10) % 100 : 0, k = s.length === 4 ? +s % 10 : 0;
-  if (!L) return 0; const i = C.findIndex(r => r[0] === L && r[1] === (L >= 16 ? k : 0)); return i + 1;
+  if (!L) return 0; const i = C.findIndex(r => r[0] === L && r[1] === k); return (i < 0 ? C.findIndex(r => r[0] === L && !r[1]) : i) + 1;
 }
 async function calcWho(s) {
   const [k, c] = String(s || '').split('-'); if (!k || !c) return null;
@@ -1001,8 +1002,8 @@ async function pageCalc(tab = 'gear', who = '') {
   const head = `<section class="hero"><h1>계산기</h1><p>영주 장비, 영주 보석에 필요한 재료와 최강 왕국 준비 점수를 계산합니다.</p>${tabs([['#/calc/gear', '영주 장비'], ['#/calc/charm', '영주 보석'], ['#/calc/svs', '최강 왕국 점수']], '#/calc/' + tab)}</section>`;
   const note = `<p class="sub">공개된 자료를 모은 표라 게임과 다를 수 있습니다. 재료를 쓰기 전에 게임에서 꼭 확인해 주세요.</p>`;
   if (tab === 'svs') return calcSvs(D.svs, head, note);
-  const gearTab = tab === 'gear', T = gearTab ? G : C, MAT = gearTab ? GMAT : CMAT, mi = gearTab ? 5 : 2, pi = gearTab ? 9 : 5, nm = gearTab ? gName : cName;
-  const st = cstore(tab) || { cur: Array(gearTab ? 6 : 18).fill(0), tgt: Array(6).fill(0), have: [] };
+  const gearTab = tab === 'gear', T = gearTab ? G : C, MAT = gearTab ? GMAT : CMAT, MIMG = gearTab ? GIMG : CIMG, mi = gearTab ? 5 : 2, pi = gearTab ? 9 : 5, nm = gearTab ? gName : cName;
+  const sk = tab === 'charm' ? 'charm2' : tab, st = cstore(sk) || { cur: Array(gearTab ? 6 : 18).fill(0), tgt: Array(6).fill(0), have: [] };
   let msg = '';
   const p = who ? await calcWho(who) : null;
   if (p) {
@@ -1028,11 +1029,11 @@ async function pageCalc(tab = 'gear', who = '') {
     const need = MAT.map(() => 0); let pw = 0;
     const one = (c, t) => { for (let i = c; i < t; i++) MAT.forEach((_, j) => need[j] += T[i][mi + j]); if (t > c) pw += (T[t - 1]?.[pi] || 0) - (T[c - 1]?.[pi] || 0); };
     st.cur.forEach((c, i) => one(c, st.tgt[gearTab ? i : Math.floor(i / 3)]));
-    $('#cres').innerHTML = `<table class="ctab res"><thead><tr><th></th><th>필요</th><th>가진 양</th><th>부족</th></tr></thead><tbody>${MAT.map((n, j) => `<tr><th>${n}</th><td>${nf(need[j])}</td><td><input inputmode="numeric" data-h="${j}" value="${st.have[j] || ''}" aria-label="가진 양"></td><td class="${need[j] > (st.have[j] || 0) ? 'lack' : 'ok'}">${need[j] > (st.have[j] || 0) ? nf(need[j] - (st.have[j] || 0)) : '✓'}</td></tr>`).join('')}</tbody></table><p>전투력 <b>+${nf(pw)}</b>${gearTab ? '' : ' (중간 단계는 대략)'}</p>`;
-    $('#cres').querySelectorAll('[data-h]').forEach(x => x.onchange = () => { st.have[x.dataset.h] = +x.value.replace(/\D/g, '') || 0; cstore(tab, st); calc(); });
+    $('#cres').innerHTML = `<table class="ctab res"><thead><tr><th></th><th>필요</th><th>가진 양</th><th>부족</th></tr></thead><tbody>${MAT.map((n, j) => `<tr><th>${MIMG[j] ? `<img class="cmi" src="calc/img/${MIMG[j]}.webp" alt="">` : ''}${n}</th><td>${nf(need[j])}</td><td><input inputmode="numeric" data-h="${j}" value="${st.have[j] || ''}" aria-label="가진 양"></td><td class="${need[j] > (st.have[j] || 0) ? 'lack' : 'ok'}">${need[j] > (st.have[j] || 0) ? nf(need[j] - (st.have[j] || 0)) : '✓'}</td></tr>`).join('')}</tbody></table><p>전투력 <b>+${nf(pw)}</b></p>`;
+    $('#cres').querySelectorAll('[data-h]').forEach(x => x.onchange = () => { st.have[x.dataset.h] = +x.value.replace(/\D/g, '') || 0; cstore(sk, st); calc(); });
   };
-  main.querySelectorAll('select[data-k]').forEach(x => x.onchange = () => { st[x.dataset.k][x.dataset.i] = +x.value; cstore(tab, st); calc(); });
-  $('#tall').onchange = e => { if (e.target.value === '') return; const v = +e.target.value; st.tgt = st.tgt.map(() => v); main.querySelectorAll('select[data-k="tgt"]').forEach(x => x.value = v); cstore(tab, st); calc(); };
+  main.querySelectorAll('select[data-k]').forEach(x => x.onchange = () => { st[x.dataset.k][x.dataset.i] = +x.value; cstore(sk, st); calc(); });
+  $('#tall').onchange = e => { if (e.target.value === '') return; const v = +e.target.value; st.tgt = st.tgt.map(() => v); main.querySelectorAll('select[data-k="tgt"]').forEach(x => x.value = v); cstore(sk, st); calc(); };
   // 닉네임을 치면 그 왕국 영주 중에서 찾아 목록으로 보여 주고, 고르면 불러온다
   const [ki, qi] = $('#clk').querySelectorAll('input'); let tm;
   const pick = async go => {
@@ -1048,7 +1049,7 @@ async function pageCalc(tab = 'gear', who = '') {
   };
   qi.oninput = ki.oninput = () => { clearTimeout(tm); tm = setTimeout(() => pick(false), 300); };
   $('#clk').onsubmit = e => { e.preventDefault(); clearTimeout(tm); pick(true); };
-  cstore(tab, st); calc();
+  cstore(sk, st); calc();
 }
 function calcSvs(S, head, note) {
   const st = cstore('svs') || {};
