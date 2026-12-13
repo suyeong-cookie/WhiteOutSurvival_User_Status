@@ -23,6 +23,7 @@ const U = {
   facAt: t => `設施資訊:${t}。`, stronghold: n => `要塞 ${n}`, fortress: n => `堡壘 ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `狩獵陷阱 ${n}`,
   charm: n => `領主寶石 ${n} 級`,
+  evIn: n => `${n} 天後開始`, evLeft: n => `剩餘 ${n} 天`, evDays: n => `${n} 天`, siegeK: (d, n) => `本王國開服第 ${d} 天，據點有 ${n} 個。`,
   season: n => `SvS 第 ${n} 賽季`, started: d => `${d} 開始`, svsTitle: (n, a, b) => `SvS 第 ${n} 賽季:#${a} vs #${b}`,
   prepAt: d => `備戰積分 · ${d}`, day: (n, live) => `第 ${n} 天${live ? ' · 進行中' : ''}`, prepDay: n => `備戰第 ${n} 天`,
   active: n => `活躍領主 <b class="big">${n}</b> 名`,

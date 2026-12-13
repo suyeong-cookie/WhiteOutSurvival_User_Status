@@ -23,6 +23,7 @@ const U = {
   facAt: t => `Installations au ${t}.`, stronghold: n => `Bastion ${n}`, fortress: n => `Forteresse ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Piège de chasse ${n}`,
   charm: n => `Talisman de chef Nv.${n}`,
+  evIn: n => `Commence dans ${n} j`, evLeft: n => `Encore ${n} j`, evDays: n => `${n} jours`, siegeK: (d, n) => `Cette région est à J+${d}, elle a donc ${n} bastions.`,
   season: n => `SvS saison ${n}`, started: d => `début ${d}`, svsTitle: (n, a, b) => `SvS saison ${n} : #${a} vs #${b}`,
   prepAt: d => `Scores de préparation · ${d}`, day: (n, live) => `Jour ${n}${live ? ' · en direct' : ''}`, prepDay: n => `Jour de prép. ${n}`,
   active: n => `<b class="big">${n}</b> chefs actifs`,

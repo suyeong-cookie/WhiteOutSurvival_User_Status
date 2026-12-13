@@ -23,6 +23,7 @@ const U = {
   facAt: t => `Объекты на ${t}.`, stronghold: n => `Крепость ${n}`, fortress: n => `Форт ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Охотничья ловушка ${n}`,
   charm: n => `Талисман вождя ур.${n}`,
+  evIn: n => `Начнётся через ${n} дн.`, evLeft: n => `Осталось ${n} дн.`, evDays: n => `${n} дн.`, siegeK: (d, n) => `Государству ${d} дн., поэтому крепостей ${n}.`,
   season: n => `SvS сезон ${n}`, started: d => `начало ${d}`, svsTitle: (n, a, b) => `SvS сезон ${n}: #${a} vs #${b}`,
   prepAt: d => `Очки подготовки · ${d}`, day: (n, live) => `День ${n}${live ? ' · сейчас' : ''}`, prepDay: n => `День подготовки ${n}`,
   active: n => `<b class="big">${n}</b> активных вождей`,

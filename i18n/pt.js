@@ -23,6 +23,7 @@ const U = {
   facAt: t => `Instalações em ${t}.`, stronghold: n => `Fortaleza ${n}`, fortress: n => `Forte ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Armadilha de Caça ${n}`,
   charm: n => `Talismã do chefe Nv.${n}`,
+  evIn: n => `Começa em ${n} d`, evLeft: n => `Faltam ${n} d`, evDays: n => `${n} dias`, siegeK: (d, n) => `Este reino está em D+${d}, então tem ${n} fortalezas.`,
   season: n => `SvS temporada ${n}`, started: d => `início ${d}`, svsTitle: (n, a, b) => `SvS temporada ${n}: #${a} vs #${b}`,
   prepAt: d => `Pontos de preparação · ${d}`, day: (n, live) => `Dia ${n}${live ? ' · ao vivo' : ''}`, prepDay: n => `Dia de prep. ${n}`,
   active: n => `<b class="big">${n}</b> chefes ativos`,

@@ -30,6 +30,7 @@ const U = {
   facAt: t => `시설은 ${t} 기준.`, stronghold: n => `${n}번 성채`, fortress: n => `${n}번 요새`,
   hive: (a, n) => `${a} ${n}명`, trap: n => `사냥 함정 ${n}`,
   charm: n => `영주 보석 Lv.${n}`,
+  evIn: n => `${n}일 뒤 시작`, evLeft: n => `${n}일 남음`, evDays: n => `${n}일`, siegeK: (d, n) => `이 왕국은 D+${d}라 거점이 ${n}개입니다.`,
   season: n => `SvS 시즌 ${n}`, started: d => `${d} 시작`, svsTitle: (n, a, b) => `SvS 시즌 ${n}: #${a} 대 #${b}`,
   prepAt: d => `준비일 점수 · ${d}`, day: (n, live) => `${n}일차${live ? ' · 진행 중' : ''}`, prepDay: n => `준비 ${n}일차`,
   active: n => `활동 영주 <b class="big">${n}</b>명`,
@@ -918,7 +919,25 @@ async function pageAnalysis(n, alive) {
 // ── 일정 ───────────────────────────────
 // 모든 서버 공통 일정은 calendar/events.json 에 둔다 (게임 공식 월간 달력 그림을 보고 매달 적는다).
 // 왕국을 고르면 그 왕국의 SvS·성 전투, 서버 나이로 열리는 것(대략), 내가 적은 일정을 같이 보여 준다
-const CEV = { svs: ['최강 왕국', 'svs', '⚔️'], showdown: ['연맹 대결', 'sd', '🛡️'], koi: ['빙원의 왕', 'koi', '🏆'], mob: ['연맹 총동원', 'mob', '🏺'] };
+const CEV = { svs: ['최강 왕국', 'svs', '⚔️'], showdown: ['연맹 대결', 'sd', '🛡️'], koi: ['빙원의 왕', 'koi', '🏆'], mob: ['연맹 총동원', 'mob', '🏺'], siege: ['바람의 공성전', 'siege', '🏰'] };
+// 막대를 누르면 보이는 설명 (d 한 줄 소개, s 진행 방식, t 팁, go 관련 화면)
+const EVI = {
+  svs: { d: '두 왕국이 맞붙는 서버 대전입니다. 준비 기간 점수에서 이긴 왕국이 전투일에 상대 왕국을 공격합니다.',
+    s: [['준비 기간', '닷새 동안 날마다 주제(건설, 기초 능력, 야수 처치, 영웅 육성, 전투력 상승)가 바뀌고, 주제에 맞는 행동으로 점수를 모읍니다.'], ['전투일', '준비 기간에 이긴 왕국이 상대 왕국으로 넘어가 태양성을 공격합니다.'], ['보상', '개인, 연맹, 왕국 순위에 따라 보상을 받습니다.']],
+    t: ['가속과 재료는 점수가 가장 큰 날에 쓰도록 아껴 두세요.', '전투일 전에 보호막과 병원 공간을 꼭 확인하세요.'], go: [['#/calc/svs', '최강 왕국 점수 계산기']] },
+  showdown: { d: '전력이 비슷한 다른 연맹과 일주일 동안 점수로 겨룹니다.',
+    s: [['진행', '날마다 주제가 바뀌고, 그날 주제에 맞는 행동으로 점수를 얻습니다.'], ['승패', '하루 점수가 더 높은 연맹이 그날 이깁니다.'], ['보상', '이긴 날 수와 개인 점수에 따라 보상을 받습니다.']],
+    t: ['그날 주제에 맞춰 가속과 재료를 쓰세요.', '연맹원이 많이 참여할수록 유리합니다.'] },
+  koi: { d: '한 주 동안 내 전투력을 얼마나 올렸는지로 겨루는 개인 이벤트입니다.',
+    s: [['진행', '건설, 연구, 병사 훈련, 영웅, 영주 장비와 보석으로 전투력을 올리면 점수가 쌓입니다.'], ['순위', '왕국 안에서 개인 순위를 매깁니다.'], ['보상', '점수 단계와 순위에 따라 보상을 받습니다.']],
+    t: ['큰 건설과 연구는 이 주에 끝나도록 맞추면 좋습니다.', '영주 장비와 보석 강화도 이때 하면 점수가 됩니다.'], go: [['#/calc/gear', '영주 장비 계산기'], ['#/calc/charm', '영주 보석 계산기']] },
+  mob: { d: '연맹원이 함께 과제를 해서 연맹 점수를 모으는 이벤트입니다.',
+    s: [['진행', '연맹 과제 목록에서 과제를 받아 끝내면 개인 점수와 연맹 점수를 얻습니다.'], ['횟수', '하루에 받을 수 있는 과제 수가 정해져 있습니다.'], ['보상', '연맹 순위와 개인 점수에 따라 보상을 받습니다.']],
+    t: ['점수가 높은 과제부터 받으세요.', '받은 과제는 제한 시간 안에 끝내야 점수가 됩니다.'] },
+  siege: { d: '연맹이 부대를 거점에 배치해 지키고, 상대 거점을 빼앗아 별을 모으는 연맹 대전입니다.',
+    s: [['부대', '용광로 25레벨 이상 영주는 부대 2개를 배치합니다.'], ['거점', '서버 나이 225일부터는 거점 6개(거점마다 20부대), 그 전에는 4개(거점마다 30부대)입니다.'], ['별', '거점 등급이 높을수록 지키는 부대마다 별이 많고, 성주 부대는 별을 더 줍니다.']],
+    t: ['거점마다 성주는 가장 강한 부대 중에서 정하세요.', '준비 단계가 끝나면 거점마다 강한 부대만 수비에 남습니다.'] },
+};
 const AGE = [[40, '영웅 세대', 2], [53, '태양성 전투 열림'], [60, '불의 수정 시대 열림'], [80, 'SvS 열림'], [120, '영웅 세대', 3], [195, '영웅 세대', 4], [195, '영웅의 사명 열림'],
   ...[270, 360, 440, 520, 600, 680, 760, 840, 920, 1000, 1080, 1160].map((d, i) => [d, '영웅 세대', i + 5])];
 let calP;
@@ -934,7 +953,7 @@ async function pageCal(kid = '', ym = '') {
   const [E, K] = await Promise.all([calP ??= fetch('calendar/events.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})), kingdoms()]);
   const k = kid && K.by[kid], x = k && REFRESH ? await (xks[kid] ??= XK({ kid })) : null;
   const day = {}, put = (d, o) => (day[d] ??= []).push(o), at = t => ymd(new Date(t));
-  const G = (E.events || []).map(e => { const ev = CEV[e.k] || [e.k, 'age', '📅']; return { s: e.s, e: e.e, n: e.n || ev[0], c: ev[1], i: ev[2] || '📅' }; });
+  const G = (E.events || []).map(e => { const ev = CEV[e.k] || [e.k, 'age', '📅']; return { k: e.k, s: e.s, e: e.e, n: e.n || ev[0], c: ev[1], i: ev[2] || '📅' }; });
   const open = k ? new Date(new Date(K.at).getTime() - k.age_days * 864e5) : null;
   if (open) {
     open.setHours(0, 0, 0, 0);
@@ -953,7 +972,7 @@ async function pageCal(kid = '', ym = '') {
   for (let w = 0; w < weeks; w++) {
     const d0 = new Date(Y, M - 1, 1 - first.getDay() + w * 7), ds = [...Array(7)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i)), keys = ds.map(ymd);
     const nums = ds.map((d, i) => { const n = sd(d); return `<div class="cn${d.getMonth() !== M - 1 ? ' out' : ''}${keys[i] === today ? ' td' : ''}" style="grid-column:${i + 1}"><b>${d.getDate()}</b>${n > 0 ? `<small>D+${n}</small>` : ''}</div>`; }).join('');
-    const bars = G.filter(g => g.s <= keys[6] && g.e >= keys[0]).map(g => { const a = Math.max(0, keys.findIndex(k => k >= g.s)), b = g.e >= keys[6] ? 6 : keys.findLastIndex(k => k <= g.e); return `<div class="cb cb-${esc(g.c)}" style="grid-column:${a + 1}/${b + 2}" title="${esc(g.n)}">${b - a >= 1 ? `<i>${g.i}</i>${esc(g.n)}` : ''}</div>`; }).join('');
+    const bars = G.filter(g => g.s <= keys[6] && g.e >= keys[0]).map(g => { const a = Math.max(0, keys.findIndex(k => k >= g.s)), b = g.e >= keys[6] ? 6 : keys.findLastIndex(k => k <= g.e); return `<div class="cb cb-${esc(g.c)}" style="grid-column:${a + 1}/${b + 2}" title="${esc(g.n)}" data-ev="${G.indexOf(g)}" role="button" tabindex="0">${b - a >= 1 ? `<i>${g.i}</i>${esc(g.n)}` : ''}</div>`; }).join('');
     const chips = keys.map((k, i) => (day[k] || []).length ? `<div class="cc" style="grid-column:${i + 1}">${day[k].map(o => `<span class="ev ${o.c}" title="${esc(o.n)}">${esc(o.n)}</span>`).join('')}</div>` : '').join('');
     rows.push(`<div class="cw">${nums}${bars}${chips}</div>`);
   }
@@ -965,9 +984,26 @@ async function pageCal(kid = '', ym = '') {
     <section class="cal2"><div class="ctop"><a class="cnav" href="${prev}" aria-label="이전">‹</a><div class="cmon"><b>${M}</b><span><i>${esc(mname)}</i><em>/${Y}</em></span></div><a class="cnav" href="${next}" aria-label="다음">›</a></div>
     <div class="scroll"><div class="cwd">${wd}</div>${rows.join('')}<p class="cnote">공식 달력 기준이며 참고용입니다. 정확한 시간은 게임 공지를 확인해 주세요.${k ? '<br>서버 나이로 열리는 것은 대략적인 날짜입니다.' : ''}</p></div>
     <p class="ctoday"><a class="btn" href="${go(now.getFullYear(), now.getMonth() + 1)}">오늘</a></p></section>
+    <section class="card evi" id="evi" hidden></section>
     <section class="card"><h2>내 일정 추가</h2><form class="calme" id="calme"><input type="date" required value="${today}" aria-label="날짜"><input type="time" aria-label="시간"><input required maxlength="40" placeholder="예: 바람의 공성전" aria-label="이름"><button class="btn">추가</button></form>
     ${mineK.length ? `<ul class="calml">${mineK.map(([m, i]) => `<li><b>${esc(m.d)}</b> ${esc(m.t || '')} ${esc(m.n)} <button class="btn" data-del="${i}">지우기</button></li>`).join('')}</ul>` : ''}
     <p class="sub">내 일정은 이 브라우저에만 저장됩니다.${kid ? '' : ' 왕국을 고르면 왕국마다 따로 저장됩니다.'}</p></section>`;
+  const show = (i, jump = true) => {
+    const g = G[i], X = EVI[g.k], box = $('#evi'); if (!g) return;
+    const D = t => new Date(t + 'T00:00:00'), fd = t => D(t).toLocaleDateString(LOC, { month: 'short', day: 'numeric', weekday: 'short' });
+    const t0 = new Date(today + 'T00:00:00'), a = Math.round((D(g.s) - t0) / 864e5), b = Math.round((D(g.e) - t0) / 864e5);
+    const st = a > 0 ? ['soon', U.evIn(a)] : b >= 0 ? ['now', '진행 중 · ' + U.evLeft(b + 1)] : ['end', '끝남'];
+    const ag = g.k === 'siege' && k ? sd(D(g.s)) : 0;
+    box.innerHTML = `<button class="evx" aria-label="닫기">×</button><div class="evh cb-${esc(g.c)}"><i>${g.i}</i><div><h2>${esc(g.n)}</h2><p>${fd(g.s)} ~ ${fd(g.e)} · ${U.evDays(b - a + 1)}</p></div><span class="evs ${st[0]}">${st[1]}</span></div>
+      ${X ? `<p class="evd">${X.d}</p><dl class="evl">${X.s.map(([h, v]) => `<div><dt>${h}</dt><dd>${v}</dd></div>`).join('')}</dl>${ag > 0 ? `<p class="evk">📍 ${U.siegeK(ag, ag >= 225 ? 6 : 4)}</p>` : ''}
+      <h3>💡 팁</h3><ul class="evt">${X.t.map(v => `<li>${v}</li>`).join('')}</ul>${X.go ? `<p class="evg">${X.go.map(([h, n]) => `<a class="btn" href="${h}">${n} →</a>`).join('')}</p>` : ''}` : ''}
+      <p class="sub">이벤트 내용은 게임 업데이트에 따라 바뀔 수 있습니다. 정확한 내용은 게임 안 이벤트 화면을 확인해 주세요.</p>`;
+    box.hidden = false; main.querySelectorAll('.cb.on').forEach(e => e.classList.remove('on')); main.querySelectorAll(`.cb[data-ev="${i}"]`).forEach(e => e.classList.add('on'));
+    box.querySelector('.evx').onclick = () => { box.hidden = true; main.querySelectorAll('.cb.on').forEach(e => e.classList.remove('on')); };
+    if (jump) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  main.querySelectorAll('.cb[data-ev]').forEach(e => { e.onclick = () => show(+e.dataset.ev); e.onkeydown = v => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); show(+e.dataset.ev); } }; });
+  { const i = G.findIndex(g => g.s <= today && g.e >= today); if (i >= 0 && Y === now.getFullYear() && M === now.getMonth() + 1) show(i, false); }
   $('#calk').onsubmit = e => { e.preventDefault(); const v = e.target[0].value.replace(/\D/g, ''); try { localStorage.calK = v; } catch { } location.hash = `#/cal/${v || '-'}/${Y}-${String(M).padStart(2, '0')}`; };
   $('#calme').onsubmit = e => { e.preventDefault(); const [d, t, n] = [...e.target.querySelectorAll('input')].map(i => i.value.trim()); if (!d || !n) return; keepCal([...myCal(), { d, t, n, k: kid }]); pageCal(kid || '-', ym); };
   main.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const a = myCal(); a.splice(+b.dataset.del, 1); keepCal(a); pageCal(kid || '-', ym); });

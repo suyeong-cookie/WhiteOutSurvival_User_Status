@@ -23,6 +23,7 @@ const U = {
   facAt: t => `Einrichtungen, Stand ${t}.`, stronghold: n => `Festung ${n}`, fortress: n => `Bollwerk ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Jagdfalle ${n}`,
   charm: n => `Häuptlings-Talisman St.${n}`,
+  evIn: n => `Beginnt in ${n} T.`, evLeft: n => `Noch ${n} T.`, evDays: n => `${n} Tage`, siegeK: (d, n) => `Diese Region ist bei Tag ${d}, daher gibt es ${n} Festungen.`,
   season: n => `SvS Saison ${n}`, started: d => `Start ${d}`, svsTitle: (n, a, b) => `SvS Saison ${n}: #${a} vs #${b}`,
   prepAt: d => `Vorbereitungspunkte · ${d}`, day: (n, live) => `Tag ${n}${live ? ' · live' : ''}`, prepDay: n => `Vorbereitungstag ${n}`,
   active: n => `<b class="big">${n}</b> aktive Häuptlinge`,

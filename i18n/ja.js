@@ -23,6 +23,7 @@ const U = {
   facAt: t => `${t} 時点の施設。`, stronghold: n => `要塞 ${n}`, fortress: n => `砦 ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `狩猟トラップ ${n}`,
   charm: n => `領主の宝石 Lv.${n}`,
+  evIn: n => `${n}日後に開始`, evLeft: n => `残り${n}日`, evDays: n => `${n}日間`, siegeK: (d, n) => `この王国はD+${d}なので拠点は${n}つです。`,
   season: n => `SvS シーズン ${n}`, started: d => `${d} 開始`, svsTitle: (n, a, b) => `SvS シーズン ${n}:#${a} vs #${b}`,
   prepAt: d => `準備戦スコア · ${d}`, day: (n, live) => `${n}日目${live ? ' · 進行中' : ''}`, prepDay: n => `準備戦 ${n}日目`,
   active: n => `アクティブ領主 <b class="big">${n}</b> 人`,

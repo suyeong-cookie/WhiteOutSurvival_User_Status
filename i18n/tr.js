@@ -23,6 +23,7 @@ const U = {
   facAt: t => `Tesisler, ${t} itibarıyla.`, stronghold: n => `Hisar ${n}`, fortress: n => `Kale ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Av Tuzağı ${n}`,
   charm: n => `Şef tılsımı Sv.${n}`,
+  evIn: n => `${n} gün sonra başlar`, evLeft: n => `${n} gün kaldı`, evDays: n => `${n} gün`, siegeK: (d, n) => `Bu bölge D+${d} gününde, bu yüzden ${n} kale var.`,
   season: n => `SvS Sezon ${n}`, started: d => `başlangıç ${d}`, svsTitle: (n, a, b) => `SvS Sezon ${n}: #${a} vs #${b}`,
   prepAt: d => `Hazırlık puanları · ${d}`, day: (n, live) => `${n}. gün${live ? ' · canlı' : ''}`, prepDay: n => `Hazırlık günü ${n}`,
   active: n => `<b class="big">${n}</b> aktif şef`,

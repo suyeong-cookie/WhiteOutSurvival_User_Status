@@ -23,6 +23,7 @@ const U = {
   facAt: t => `المنشآت حتى ${t}.`, stronghold: n => `المعقل ${n}`, fortress: n => `الحصن ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `فخ الصيد ${n}`,
   charm: n => `تعويذة القائد مستوى ${n}`,
+  evIn: n => `يبدأ بعد ${n} يوم`, evLeft: n => `متبقٍ ${n} يوم`, evDays: n => `${n} أيام`, siegeK: (d, n) => `هذه المملكة في اليوم ${d}، لذا لديها ${n} حصون.`,
   season: n => `SvS الموسم ${n}`, started: d => `بدأ ${d}`, svsTitle: (n, a, b) => `SvS الموسم ${n}: #${a} ضد #${b}`,
   prepAt: d => `نقاط التحضير · ${d}`, day: (n, live) => `اليوم ${n}${live ? ' · جارٍ' : ''}`, prepDay: n => `يوم التحضير ${n}`,
   active: n => `<b class="big">${n}</b> قائد نشط`,

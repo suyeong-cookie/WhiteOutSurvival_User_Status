@@ -23,6 +23,7 @@ const U = {
   facAt: t => `Fasilitas per ${t}.`, stronghold: n => `Benteng ${n}`, fortress: n => `Kubu ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Perangkap Buru ${n}`,
   charm: n => `Jimat pemimpin Lv.${n}`,
+  evIn: n => `Mulai dalam ${n} hari`, evLeft: n => `Sisa ${n} hari`, evDays: n => `${n} hari`, siegeK: (d, n) => `Wilayah ini di D+${d}, jadi ada ${n} benteng.`,
   season: n => `SvS musim ${n}`, started: d => `mulai ${d}`, svsTitle: (n, a, b) => `SvS musim ${n}: #${a} vs #${b}`,
   prepAt: d => `Poin persiapan · ${d}`, day: (n, live) => `Hari ${n}${live ? ' · berlangsung' : ''}`, prepDay: n => `Hari persiapan ${n}`,
   active: n => `<b class="big">${n}</b> pemimpin aktif`,
