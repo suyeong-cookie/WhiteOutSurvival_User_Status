@@ -37,6 +37,7 @@ PAIRED = ("05_fights", "06_officers", "16_alliance_mid", "16_alliance_low", "17_
 
 # 행군 스킨: 도시 스킨이 기본·눈사람·버섯이어도 행군 스킨이 이것들이 아니면 소·중과금으로 본다.
 # 전원 추적 왕국의 상위 100명만 data/march/<왕국>.json 에 있다 ({uid: [스킨 번호, 이름, 받은 시각]})
+# Wings of the Icy Wind(6030020)는 무료지만 전투력이 아주 높아야 받으므로 과금으로 센다 (2026-12-13 사용자 확인)
 FREE_MARCH = re.compile(r"snow ?man|mushroom|default|basic", re.I)
 
 
