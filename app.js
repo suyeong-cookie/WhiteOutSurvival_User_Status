@@ -30,7 +30,7 @@ const U = {
   facAt: t => `시설은 ${t} 기준.`, stronghold: n => `${n}번 성채`, fortress: n => `${n}번 요새`,
   hive: (a, n) => `${a} ${n}명`, trap: n => `사냥 함정 ${n}`,
   charm: n => `영주 보석 Lv.${n}`,
-  evIn: n => `${n}일 뒤 시작`, evLeft: n => `${n}일 남음`, evDays: n => `${n}일`, siegeK: (d, n) => `이 왕국은 D+${d}라 거점이 ${n}개입니다.`,
+  evDays: n => `${n}일`, siegeK: (d, n) => `이 왕국은 D+${d}라 거점이 ${n}개입니다.`,
   season: n => `SvS 시즌 ${n}`, started: d => `${d} 시작`, svsTitle: (n, a, b) => `SvS 시즌 ${n}: #${a} 대 #${b}`,
   prepAt: d => `준비일 점수 · ${d}`, day: (n, live) => `${n}일차${live ? ' · 진행 중' : ''}`, prepDay: n => `준비 ${n}일차`,
   active: n => `활동 영주 <b class="big">${n}</b>명`,
@@ -922,19 +922,19 @@ async function pageAnalysis(n, alive) {
 const CEV = { svs: ['최강 왕국', 'svs', '⚔️'], showdown: ['연맹 대결', 'sd', '🛡️'], koi: ['빙원의 왕', 'koi', '🏆'], mob: ['연맹 총동원', 'mob', '🏺'], siege: ['바람의 공성전', 'siege', '🏰'] };
 // 막대를 누르면 보이는 설명 (d 한 줄 소개, s 진행 방식, t 팁, go 관련 화면)
 const EVI = {
-  svs: { d: '두 왕국이 맞붙는 서버 대전입니다. 준비 기간 점수에서 이긴 왕국이 전투일에 상대 왕국을 공격합니다.',
+  svs: { img: 'castle', d: '두 왕국이 맞붙는 서버 대전입니다. 준비 기간 점수에서 이긴 왕국이 전투일에 상대 왕국을 공격합니다.',
     s: [['준비 기간', '닷새 동안 날마다 주제(건설, 기초 능력, 야수 처치, 영웅 육성, 전투력 상승)가 바뀌고, 주제에 맞는 행동으로 점수를 모읍니다.'], ['전투일', '준비 기간에 이긴 왕국이 상대 왕국으로 넘어가 태양성을 공격합니다.'], ['보상', '개인, 연맹, 왕국 순위에 따라 보상을 받습니다.']],
     t: ['가속과 재료는 점수가 가장 큰 날에 쓰도록 아껴 두세요.', '전투일 전에 보호막과 병원 공간을 꼭 확인하세요.'], go: [['#/calc/svs', '최강 왕국 점수 계산기']] },
-  showdown: { d: '전력이 비슷한 다른 연맹과 일주일 동안 점수로 겨룹니다.',
+  showdown: { img: 'hq', d: '전력이 비슷한 다른 연맹과 일주일 동안 점수로 겨룹니다.',
     s: [['진행', '날마다 주제가 바뀌고, 그날 주제에 맞는 행동으로 점수를 얻습니다.'], ['승패', '하루 점수가 더 높은 연맹이 그날 이깁니다.'], ['보상', '이긴 날 수와 개인 점수에 따라 보상을 받습니다.']],
     t: ['그날 주제에 맞춰 가속과 재료를 쓰세요.', '연맹원이 많이 참여할수록 유리합니다.'] },
-  koi: { d: '한 주 동안 내 전투력을 얼마나 올렸는지로 겨루는 개인 이벤트입니다.',
+  koi: { img: 'fortress', d: '한 주 동안 내 전투력을 얼마나 올렸는지로 겨루는 개인 이벤트입니다.',
     s: [['진행', '건설, 연구, 병사 훈련, 영웅, 영주 장비와 보석으로 전투력을 올리면 점수가 쌓입니다.'], ['순위', '왕국 안에서 개인 순위를 매깁니다.'], ['보상', '점수 단계와 순위에 따라 보상을 받습니다.']],
     t: ['큰 건설과 연구는 이 주에 끝나도록 맞추면 좋습니다.', '영주 장비와 보석 강화도 이때 하면 점수가 됩니다.'], go: [['#/calc/gear', '영주 장비 계산기'], ['#/calc/charm', '영주 보석 계산기']] },
-  mob: { d: '연맹원이 함께 과제를 해서 연맹 점수를 모으는 이벤트입니다.',
+  mob: { img: 'banner', d: '연맹원이 함께 과제를 해서 연맹 점수를 모으는 이벤트입니다.',
     s: [['진행', '연맹 과제 목록에서 과제를 받아 끝내면 개인 점수와 연맹 점수를 얻습니다.'], ['횟수', '하루에 받을 수 있는 과제 수가 정해져 있습니다.'], ['보상', '연맹 순위와 개인 점수에 따라 보상을 받습니다.']],
     t: ['점수가 높은 과제부터 받으세요.', '받은 과제는 제한 시간 안에 끝내야 점수가 됩니다.'] },
-  siege: { d: '연맹이 부대를 거점에 배치해 지키고, 상대 거점을 빼앗아 별을 모으는 연맹 대전입니다.',
+  siege: { img: 'stronghold', d: '연맹이 부대를 거점에 배치해 지키고, 상대 거점을 빼앗아 별을 모으는 연맹 대전입니다.',
     s: [['부대', '용광로 25레벨 이상 영주는 부대 2개를 배치합니다.'], ['거점', '서버 나이 225일부터는 거점 6개(거점마다 20부대), 그 전에는 4개(거점마다 30부대)입니다.'], ['별', '거점 등급이 높을수록 지키는 부대마다 별이 많고, 성주 부대는 별을 더 줍니다.']],
     t: ['거점마다 성주는 가장 강한 부대 중에서 정하세요.', '준비 단계가 끝나면 거점마다 강한 부대만 수비에 남습니다.'] },
 };
@@ -991,10 +991,9 @@ async function pageCal(kid = '', ym = '') {
   const show = (i, jump = true) => {
     const g = G[i], X = EVI[g.k], box = $('#evi'); if (!g) return;
     const D = t => new Date(t + 'T00:00:00'), fd = t => D(t).toLocaleDateString(LOC, { month: 'short', day: 'numeric', weekday: 'short' });
-    const t0 = new Date(today + 'T00:00:00'), a = Math.round((D(g.s) - t0) / 864e5), b = Math.round((D(g.e) - t0) / 864e5);
-    const st = a > 0 ? ['soon', U.evIn(a)] : b >= 0 ? ['now', '진행 중 · ' + U.evLeft(b + 1)] : ['end', '끝남'];
+    const len = Math.round((D(g.e) - D(g.s)) / 864e5) + 1;
     const ag = g.k === 'siege' && k ? sd(D(g.s)) : 0;
-    box.innerHTML = `<button class="evx" aria-label="닫기">×</button><div class="evh cb-${esc(g.c)}"><i>${g.i}</i><div><h2>${esc(g.n)}</h2><p>${fd(g.s)} ~ ${fd(g.e)} · ${U.evDays(b - a + 1)}</p></div><span class="evs ${st[0]}">${st[1]}</span></div>
+    box.innerHTML = `<button class="evx" aria-label="닫기">×</button><div class="evh cb-${esc(g.c)}">${X?.img ? `<img src="mapart/${X.img}.webp" alt="">` : `<i>${g.i}</i>`}<div><h2>${esc(g.n)}</h2><p>${fd(g.s)} ~ ${fd(g.e)} · ${U.evDays(len)}</p></div></div>
       ${X ? `<p class="evd">${X.d}</p><dl class="evl">${X.s.map(([h, v]) => `<div><dt>${h}</dt><dd>${v}</dd></div>`).join('')}</dl>${ag > 0 ? `<p class="evk">📍 ${U.siegeK(ag, ag >= 225 ? 6 : 4)}</p>` : ''}
       <h3>💡 팁</h3><ul class="evt">${X.t.map(v => `<li>${v}</li>`).join('')}</ul>${X.go ? `<p class="evg">${X.go.map(([h, n]) => `<a class="btn" href="${h}">${n} →</a>`).join('')}</p>` : ''}` : ''}
       <p class="sub">이벤트 내용은 게임 업데이트에 따라 바뀔 수 있습니다. 정확한 내용은 게임 안 이벤트 화면을 확인해 주세요.</p>`;

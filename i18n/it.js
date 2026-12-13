@@ -23,7 +23,7 @@ const U = {
   facAt: t => `Strutture al ${t}.`, stronghold: n => `Roccaforte ${n}`, fortress: n => `Fortezza ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Trappola da caccia ${n}`,
   charm: n => `Talismano del capo Liv.${n}`,
-  evIn: n => `Inizia tra ${n} g`, evLeft: n => `Mancano ${n} g`, evDays: n => `${n} giorni`, siegeK: (d, n) => `Questo stato è a G+${d}, quindi ha ${n} roccaforti.`,
+  evDays: n => `${n} giorni`, siegeK: (d, n) => `Questo stato è a G+${d}, quindi ha ${n} roccaforti.`,
   season: n => `SvS stagione ${n}`, started: d => `inizio ${d}`, svsTitle: (n, a, b) => `SvS stagione ${n}: #${a} vs #${b}`,
   prepAt: d => `Punti preparazione · ${d}`, day: (n, live) => `Giorno ${n}${live ? ' · in corso' : ''}`, prepDay: n => `Giorno di prep. ${n}`,
   active: n => `<b class="big">${n}</b> capi attivi`,

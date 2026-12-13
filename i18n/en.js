@@ -23,7 +23,7 @@ const U = {
   facAt: t => `Facilities as of ${t}.`, stronghold: n => `Stronghold ${n}`, fortress: n => `Fortress ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Hunting Trap ${n}`,
   charm: n => `Chief charm Lv.${n}`,
-  evIn: n => `Starts in ${n} d`, evLeft: n => `${n} d left`, evDays: n => `${n} days`, siegeK: (d, n) => `This kingdom is at D+${d}, so it has ${n} strongholds.`,
+  evDays: n => `${n} days`, siegeK: (d, n) => `This kingdom is at D+${d}, so it has ${n} strongholds.`,
   season: n => `SvS Season ${n}`, started: d => `started ${d}`, svsTitle: (n, a, b) => `SvS Season ${n}: #${a} vs #${b}`,
   prepAt: d => `Prep scores · ${d}`, day: (n, live) => `Day ${n}${live ? ' · live' : ''}`, prepDay: n => `Prep day ${n}`,
   active: n => `<b class="big">${n}</b> active chiefs`,

@@ -23,7 +23,7 @@ const U = {
   facAt: t => `Obiekty na ${t}.`, stronghold: n => `Twierdza ${n}`, fortress: n => `Forteca ${n}`,
   hive: (a, n) => `${a} ${n}`, trap: n => `Pułapka łowiecka ${n}`,
   charm: n => `Talizman wodza poz.${n}`,
-  evIn: n => `Start za ${n} dni`, evLeft: n => `Zostało ${n} dni`, evDays: n => `${n} dni`, siegeK: (d, n) => `To państwo ma ${d} dni, więc ma ${n} twierdz.`,
+  evDays: n => `${n} dni`, siegeK: (d, n) => `To państwo ma ${d} dni, więc ma ${n} twierdz.`,
   season: n => `SvS sezon ${n}`, started: d => `start ${d}`, svsTitle: (n, a, b) => `SvS sezon ${n}: #${a} vs #${b}`,
   prepAt: d => `Punkty przygotowań · ${d}`, day: (n, live) => `Dzień ${n}${live ? ' · trwa' : ''}`, prepDay: n => `Dzień przygotowań ${n}`,
   active: n => `<b class="big">${n}</b> aktywnych wodzów`,
