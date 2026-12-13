@@ -980,7 +980,7 @@ let calcP;
 const GQ = ['', '초록', '파랑', '보라', '금색', '빨강'];
 const GSLOT = [['Helmet', '모자'], ['Charm', '시계'], ['Chest', '상의'], ['Legs', '하의'], ['Accessory', '반지'], ['Weapon', '지팡이']];
 const GMAT = ['단단한 합금', '광택제', '설계 도면', '달빛 앰버'], CMAT = ['보석 매뉴얼', '보석 도면', '보석 비전'];
-const GIMG = ['alloy', 'polish', 'plans', 'amber'], CIMG = ['cguide', 'cdesign', ''];
+const GIMG = ['alloy', 'polish', 'plans', 'amber'], CIMG = ['cguide', 'cdesign', 'csecret'];
 const SVSDAY = ['도시 건설', '기초 능력 향상', '야수 처치', '영웅 육성', '전투력 상승'];
 const SVSIT = { speed: '가속 (분)', fc: '불의 수정', wheel: '행운의 룰렛 (회)', shardR: '파랑 영웅 조각', shardE: '보라 영웅 조각', shardM: '금색 영웅 조각', gather: '채집', pet: '펫 진급 점수', markA: '고급 야수의 증표', markC: '일반 야수의 증표', charm: '영주 보석 점수', gear: '영주 장비 점수', stone: '영웅 장비 정수석', widget: '전용 장비 위젯', mithril: '미스릴', terror: '극지 폭군 집결 (회)', beast: '야수 처치 (마리)', troop: '병사 훈련 (명)' };
 const cstore = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage['calc_' + k] || 'null'); localStorage['calc_' + k] = JSON.stringify(v); } catch { return null; } };
@@ -1029,7 +1029,7 @@ async function pageCalc(tab = 'gear', who = '') {
     const need = MAT.map(() => 0); let pw = 0;
     const one = (c, t) => { for (let i = c; i < t; i++) MAT.forEach((_, j) => need[j] += T[i][mi + j]); if (t > c) pw += (T[t - 1]?.[pi] || 0) - (T[c - 1]?.[pi] || 0); };
     st.cur.forEach((c, i) => one(c, st.tgt[gearTab ? i : Math.floor(i / 3)]));
-    $('#cres').innerHTML = `<table class="ctab res"><thead><tr><th></th><th>필요</th><th>가진 양</th><th>부족</th></tr></thead><tbody>${MAT.map((n, j) => `<tr><th>${MIMG[j] ? `<img class="cmi" src="calc/img/${MIMG[j]}.webp" alt="">` : ''}${n}</th><td>${nf(need[j])}</td><td><input inputmode="numeric" data-h="${j}" value="${st.have[j] || ''}" aria-label="가진 양"></td><td class="${need[j] > (st.have[j] || 0) ? 'lack' : 'ok'}">${need[j] > (st.have[j] || 0) ? nf(need[j] - (st.have[j] || 0)) : '✓'}</td></tr>`).join('')}</tbody></table><p>전투력 <b>+${nf(pw)}</b></p>`;
+    $('#cres').innerHTML = `<table class="ctab res"><thead><tr><th></th><th>필요</th><th>가진 양</th><th>부족</th></tr></thead><tbody>${MAT.map((n, j) => `<tr><th>${MIMG[j] ? `<img class="cmi" src="calc/img/${MIMG[j]}.webp" alt="">` : ''}${n}</th><td>${nf(need[j])}</td><td><input inputmode="numeric" data-h="${j}" value="${st.have[j] || ''}" aria-label="가진 양"></td><td class="${need[j] > (st.have[j] || 0) ? 'lack' : 'ok'}">${need[j] > (st.have[j] || 0) ? nf(need[j] - (st.have[j] || 0)) : '✓'}</td></tr>`).join('')}</tbody></table><p>전투력 <b>+${nf(pw)}</b></p>${gearTab ? '' : none('보석 비전 1개는 보석 매뉴얼 40개 또는 보석 도면 40개로 교환할 수 있습니다.')}`;
     $('#cres').querySelectorAll('[data-h]').forEach(x => x.onchange = () => { st.have[x.dataset.h] = +x.value.replace(/\D/g, '') || 0; cstore(sk, st); calc(); });
   };
   main.querySelectorAll('select[data-k]').forEach(x => x.onchange = () => { st[x.dataset.k][x.dataset.i] = +x.value; cstore(sk, st); calc(); });
