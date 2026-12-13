@@ -987,6 +987,9 @@ const cstore = (k, v) => { try { if (v === undefined) return JSON.parse(localSto
 const gName = (G, i) => { if (!i) return '없음'; const [q, t, s, a, n] = G[i - 1]; return `${GQ[q]}${t ? ' T' + t : ''}${s ? ' ★' + s : ''}${a ? ` (${a}/${n})` : ''}`; };
 const cName = (C, i) => { if (!i) return '없음'; const [l, s] = C[i - 1]; return `Lv.${l}${s ? ` (${s}/${C.filter(r => r[0] === l && r[1]).length + 1})` : ''}`; };
 const nf = n => Math.round(n).toLocaleString(LOC);
+// 장비 그림: lordsequipment_icon_<부위1~6>00<1~7>. 빨강은 T0~3 5, T4 6, T5~6 7
+const gPic = (G, slot, i) => { const [q, t] = i ? G[i - 1] : [1, 0]; return `data/img/lordsequipment_icon_${slot + 1}00${q < 5 ? q : t >= 5 ? 7 : t === 4 ? 6 : 5}.png`; };
+const gQ = (G, i) => i ? G[i - 1][0] : 0;
 function charmIdx(C, id) { // 3자리: 종류*100+레벨, 4자리: 종류*1000+레벨*10+단계 (단계는 다음 레벨로 가는 중간)
   const s = String(id || ''), L = s.length === 3 ? +s % 100 : s.length === 4 ? Math.floor(+s / 10) % 100 : 0, k = s.length === 4 ? +s % 10 : 0;
   if (!L) return 0; const i = C.findIndex(r => r[0] === L && r[1] === k); return (i < 0 ? C.findIndex(r => r[0] === L && !r[1]) : i) + 1;
@@ -1021,7 +1024,8 @@ async function pageCalc(tab = 'gear', who = '') {
   }
   const opt = (v, from = 0) => T.map((_, i) => i).concat(T.length).filter(i => i >= from).map(i => `<option value="${i}"${i === v ? ' selected' : ''}>${esc(nm(T, i))}</option>`).join('');
   const sel = (k, i, v, cls = '') => `<select class="${cls}" data-k="${k}" data-i="${i}" aria-label="${k === 'cur' ? '지금' : '목표'}">${opt(v)}</select>`;
-  const rows = GSLOT.map(([, n], i) => `<tr><th>${n}</th><td>${gearTab ? sel('cur', i, st.cur[i]) : [0, 1, 2].map(j => sel('cur', i * 3 + j, st.cur[i * 3 + j], 'sm')).join('')}</td><td>→</td><td>${sel('tgt', i, st.tgt[i])}</td></tr>`).join('');
+  const gs = gearTab ? st : cstore('gear'), gi = i => gs?.cur?.[i] || 0;
+  const rows = GSLOT.map(([, n], i) => `<tr><th><span class="gpi q${gQ(G, gi(i))}"><img id="gp${i}" src="${gPic(G, i, gi(i))}" alt=""></span><small>${n}</small></th><td>${gearTab ? sel('cur', i, st.cur[i]) : [0, 1, 2].map(j => sel('cur', i * 3 + j, st.cur[i * 3 + j], 'sm')).join('')}</td><td>→</td><td>${sel('tgt', i, st.tgt[i])}</td></tr>`).join('');
   main.innerHTML = head + `<section class="card"><h2>내 영주 불러오기</h2><form class="calk clk" id="clk"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호" value="${esc(p?.k || '')}"><input placeholder="닉네임 또는 영주 ID" aria-label="닉네임 또는 영주 ID" autocomplete="off" value="${esc(p?.m?.n || p?.c || '')}"><button class="btn">불러오기</button></form><div id="cpick"></div>${msg ? `<p>${msg}</p>` : none('왕국 번호와 닉네임을 넣고 목록에서 고르세요. 직접 단계를 골라도 됩니다.')}</section>
     <section class="card"><h2>단계 고르기</h2><table class="ctab"><thead><tr><th></th><th>지금</th><th></th><th>목표 <select id="tall" aria-label="모두 목표"><option value="">모두</option>${opt(-1)}</select></th></tr></thead><tbody>${rows}</tbody></table>${gearTab ? '' : none('보석은 부위마다 3칸입니다. 목표는 부위의 3칸 모두에 적용됩니다.')}</section>
     <section class="card"><h2>필요한 재료</h2><div id="cres"></div>${note}</section>`;
@@ -1032,7 +1036,7 @@ async function pageCalc(tab = 'gear', who = '') {
     $('#cres').innerHTML = `<table class="ctab res"><thead><tr><th></th><th>필요</th><th>가진 양</th><th>부족</th></tr></thead><tbody>${MAT.map((n, j) => `<tr><th>${MIMG[j] ? `<img class="cmi" src="calc/img/${MIMG[j]}.webp" alt="">` : ''}${n}</th><td>${nf(need[j])}</td><td><input inputmode="numeric" data-h="${j}" value="${st.have[j] || ''}" aria-label="가진 양"></td><td class="${need[j] > (st.have[j] || 0) ? 'lack' : 'ok'}">${need[j] > (st.have[j] || 0) ? nf(need[j] - (st.have[j] || 0)) : '✓'}</td></tr>`).join('')}</tbody></table><p>전투력 <b>+${nf(pw)}</b></p>${gearTab ? '' : none('보석 비전 1개는 보석 매뉴얼 40개 또는 보석 도면 40개로 교환할 수 있습니다.')}`;
     $('#cres').querySelectorAll('[data-h]').forEach(x => x.onchange = () => { st.have[x.dataset.h] = +x.value.replace(/\D/g, '') || 0; cstore(sk, st); calc(); });
   };
-  main.querySelectorAll('select[data-k]').forEach(x => x.onchange = () => { st[x.dataset.k][x.dataset.i] = +x.value; cstore(sk, st); calc(); });
+  main.querySelectorAll('select[data-k]').forEach(x => x.onchange = () => { st[x.dataset.k][x.dataset.i] = +x.value; cstore(sk, st); calc(); if (gearTab && x.dataset.k === 'cur') { const i = +x.dataset.i, e = $('#gp' + i); e.src = gPic(G, i, st.cur[i]); e.parentNode.className = `gpi q${gQ(G, st.cur[i])}`; } });
   $('#tall').onchange = e => { if (e.target.value === '') return; const v = +e.target.value; st.tgt = st.tgt.map(() => v); main.querySelectorAll('select[data-k="tgt"]').forEach(x => x.value = v); cstore(sk, st); calc(); };
   // 닉네임을 치면 그 왕국 영주 중에서 찾아 목록으로 보여 주고, 고르면 불러온다
   const [ki, qi] = $('#clk').querySelectorAll('input'); let tm;
