@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Joueurs payeurs", "items": [1, 2, 3, 4, 13],
       "head": "Comment les joueurs payeurs ont été distingués",
-      "note": "Les historiques de paiement ne sont pas publics. Le niveau de dépense a donc été estimé d’après l’apparence de ville et l’équipement. Les pourcentages portent sur {full_people} joueurs de {full_servers} régions."
+      "note": "Les historiques de paiement ne sont pas publics. Pour le top 100 des régions suivies en entier, on regarde aussi l’apparence de marche : une ville de base, bonhomme de neige ou champignon avec une autre marche compte comme petite/moyenne dépense. Le niveau de dépense a donc été estimé d’après l’apparence de ville et l’équipement. Les pourcentages portent sur {full_people} joueurs de {full_servers} régions."
     },
     {
       "id": "whale", "name": "Baleines", "items": [5, 6, 7, 8],

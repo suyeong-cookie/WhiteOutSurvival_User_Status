@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Giocatori paganti", "items": [1, 2, 3, 4, 13],
       "head": "Come sono stati individuati i paganti",
-      "note": "I dati sui pagamenti non sono pubblici, quindi la spesa è stata stimata da skin della città ed equipaggiamento. Le quote si basano su {full_people} giocatori in {full_servers} stati."
+      "note": "I dati sui pagamenti non sono pubblici, quindi la spesa è stata stimata da skin della città ed equipaggiamento. Per i primi 100 degli stati seguiti per intero guardiamo anche la skin di marcia: città base, pupazzo di neve o fungo con un’altra marcia conta come spesa bassa/media. Le quote si basano su {full_people} giocatori in {full_servers} stati."
     },
     {
       "id": "whale", "name": "Balene", "items": [5, 6, 7, 8],

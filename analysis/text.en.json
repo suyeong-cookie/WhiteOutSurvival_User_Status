@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Paying players", "items": [1, 2, 3, 4, 13],
       "head": "How paying players were identified",
-      "note": "Payment records are not public, so spending was estimated from city skins and gear. Shares are based on {full_people} players in {full_servers} kingdoms."
+      "note": "Payment records are not public, so spending was estimated from city skins and gear. For the top 100 in fully tracked kingdoms we also check march skins: a basic, snowman or mushroom city with any other march skin counts as a light/mid spender. Shares are based on {full_people} players in {full_servers} kingdoms."
     },
     {
       "id": "whale", "name": "Whales", "items": [5, 6, 7, 8],

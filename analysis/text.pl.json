@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Płacący gracze", "items": [1, 2, 3, 4, 13],
       "head": "Jak rozpoznano płacących graczy",
-      "note": "Dane o płatnościach nie są publiczne, więc wydatki oszacowano na podstawie wyglądu miasta i ekwipunku. Udziały liczono dla {full_people} graczy w {full_servers} państwach."
+      "note": "Dane o płatnościach nie są publiczne, więc wydatki oszacowano na podstawie wyglądu miasta i ekwipunku. W pełni śledzonych państwach sprawdzamy też skórkę marszu top 100: podstawowe miasto, bałwan lub grzyb z inną skórką marszu liczy się jako mały/średni wydatek. Udziały liczono dla {full_people} graczy w {full_servers} państwach."
     },
     {
       "id": "whale", "name": "Wieloryby", "items": [5, 6, 7, 8],

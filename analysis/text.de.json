@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Zahlende Spieler", "items": [1, 2, 3, 4, 13],
       "head": "So wurden zahlende Spieler erkannt",
-      "note": "Zahlungsdaten sind nicht öffentlich. Die Ausgaben wurden deshalb anhand von Siedlungs-Skins und Ausrüstung geschätzt. Die Anteile beziehen sich auf {full_people} Spieler in {full_servers} Regionen."
+      "note": "Zahlungsdaten sind nicht öffentlich. Bei den Top 100 vollständig verfolgter Regionen prüfen wir auch Marsch-Skins: Basis-, Schneemann- oder Pilzstadt mit anderem Marsch-Skin zählt als kleine/mittlere Ausgaben. Die Ausgaben wurden deshalb anhand von Siedlungs-Skins und Ausrüstung geschätzt. Die Anteile beziehen sich auf {full_people} Spieler in {full_servers} Regionen."
     },
     {
       "id": "whale", "name": "Whales", "items": [5, 6, 7, 8],

@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Jugadores de pago", "items": [1, 2, 3, 4, 13],
       "head": "Cómo se distinguió a los jugadores de pago",
-      "note": "Los registros de pago no son públicos, así que el nivel de gasto se estimó a partir del aspecto de colonia y del equipo. Los porcentajes se calcularon con {full_people} jugadores de {full_servers} regiones."
+      "note": "Los registros de pago no son públicos, así que el nivel de gasto se estimó a partir del aspecto de colonia y del equipo. En los reinos seguidos por completo también miramos la marcha del top 100: una ciudad básica, de muñeco de nieve o de seta con otra marcha cuenta como gasto bajo/medio. Los porcentajes se calcularon con {full_people} jugadores de {full_servers} regiones."
     },
     {
       "id": "whale", "name": "Ballenas", "items": [5, 6, 7, 8],

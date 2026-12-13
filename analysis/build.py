@@ -16,6 +16,7 @@ import json
 import math
 import os
 import random
+import re
 import sqlite3
 import statistics
 from collections import Counter, defaultdict
@@ -34,8 +35,16 @@ UNKNOWN = set(range(6000010, 6000019)) | {6000020, 6000030}  # 기본 도시, �
 PAIRED = ("05_fights", "06_officers", "16_alliance_mid", "16_alliance_low", "17_officer_leave", "18_photo_pair", "20_moved_leave")
 
 
-def group(skin):
-    return "whale" if skin in WHALE else "light" if skin in LIGHT else "unknown" if skin in UNKNOWN else "payer"
+# 행군 스킨: 도시 스킨이 기본·눈사람·버섯이어도 행군 스킨이 이것들이 아니면 소·중과금으로 본다.
+# 전원 추적 왕국의 상위 100명만 data/march/<왕국>.json 에 있다 ({uid: [스킨 번호, 이름, 받은 시각]})
+FREE_MARCH = re.compile(r"snow ?man|mushroom|default|basic", re.I)
+
+
+def group(skin, march=None):
+    g = "whale" if skin in WHALE else "light" if skin in LIGHT else "unknown" if skin in UNKNOWN else "payer"
+    if g in ("light", "unknown") and march and march[0] and not FREE_MARCH.search(march[1] or ""):
+        return "payer"
+    return g
 
 
 def load(path, default=None):
@@ -136,10 +145,11 @@ def fill(db):
         db.executemany("INSERT INTO planet VALUES(?,?,?)", planets)
         i = info.get(f.stem, {})
         db.execute("INSERT INTO server VALUES(?,?,?,?,?)", (kid, i.get("age_days"), i.get("power"), len(rows), len(planets)))
+        march = load(DATA / "march" / f"{kid}.json", {})
         full = sorted((r for r in j.get("rows") or [] if r[3]), key=lambda r: -r[3])
         at = stamp(j["at"])
         db.executemany("INSERT OR IGNORE INTO city VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                       [(kid, r[0], r[3], r[8], group(r[8]), r[5], math.hypot(r[6] - 600, r[7] - 600),
+                       [(kid, r[0], r[3], r[8], group(r[8], march.get(str(r[1]))), r[5], math.hypot(r[6] - 600, r[7] - 600),
                          int(bool(r[9]) and float(r[9]) > at), pos, len(full), home(r[0])) for pos, r in enumerate(full, 1)])
     mapped = {r[0] for r in db.execute("SELECT DISTINCT kid FROM city")}
     for kid, rows in lists.items():

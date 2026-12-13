@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Pemain pembayar", "items": [1, 2, 3, 4, 13],
       "head": "Cara mengenali pemain pembayar",
-      "note": "Catatan pembayaran tidak publik, jadi pengeluaran diperkirakan dari skin kota dan gear. Porsi dihitung dari {full_people} pemain di {full_servers} wilayah."
+      "note": "Catatan pembayaran tidak publik, jadi pengeluaran diperkirakan dari skin kota dan gear. Untuk 100 teratas di wilayah yang dilacak penuh, kami juga melihat skin pasukan: kota dasar, manusia salju, atau jamur dengan skin pasukan lain dihitung pembelanja kecil/menengah. Porsi dihitung dari {full_people} pemain di {full_servers} wilayah."
     },
     {
       "id": "whale", "name": "Paus", "items": [5, 6, 7, 8],

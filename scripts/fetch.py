@@ -329,6 +329,41 @@ def fetch_skins(kid):
     print(f"  {kid} 도시 {n}곳")
 
 
+def fetch_march(tracked):
+    """전원 추적 왕국의 전투력 상위 100명이 장착한 행군 스킨 (지도 데이터에는 도시 스킨만 있다).
+    공개 영주 페이지를 한 번에 5명만, 1초 간격으로 받고, 7일이 지나면 다시 받는다.
+    사이트가 거절하면 재시도나 우회 없이 이번 회차를 멈춘다."""
+    left = 5
+    for kid in tracked:
+        rows = read_json(DATA / "skins" / f"{kid}.json", {}).get("rows") or []
+        top = [r[1] for r in sorted(rows, key=lambda r: -(r[3] or 0)) if r[1]][:100]
+        path = DATA / "march" / f"{kid}.json"
+        old = read_json(path, {})
+        keep = {u: old[u] for u in map(str, top) if u in old}  # 100위 밖으로 밀려난 사람은 지운다
+        due = [u for u in top if time.time() - (keep.get(str(u)) or [0, 0, 0])[2] > 7 * 86400]
+        for uid in due[:left]:
+            req = urllib.request.Request(f"https://whiteoutstats.com/api/players/{uid}",
+                                         headers={"User-Agent": "wos-server-compare/1.0", "Accept": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=30) as res:
+                    j = json.loads(res.read())
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    keep[str(uid)] = [0, "", int(time.time())]
+                    continue
+                print(f"::warning::행군 스킨 받기를 멈춤: HTTP {e.code}")
+                left = 0
+                break
+            m = next((x for x in j.get("skins") or [] if x.get("skintype") == 2), None)
+            keep[str(uid)] = [m.get("id") or 0, m.get("name") or "", int(time.time())] if m else [0, "", int(time.time())]
+            left -= 1
+            time.sleep(1)
+        if keep != old:
+            write_json(path, keep)
+        if left <= 0:
+            break
+
+
 def data_mb():
     return sum(f.stat().st_size for f in DATA.rglob("*.json")) / 1e6
 
@@ -1061,10 +1096,10 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (prune_details,), (fetch_all_skins, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (prune_details,), (fetch_all_skins, tracked), (fetch_march, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (prune_details, fetch_skins, fetch_all_skins, save_lost, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
+            if stop and fn not in (prune_details, fetch_skins, fetch_all_skins, fetch_march, save_lost, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)

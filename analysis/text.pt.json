@@ -52,7 +52,7 @@
     {
       "id": "pay", "name": "Jogadores pagantes", "items": [1, 2, 3, 4, 13],
       "head": "Como os jogadores pagantes foram separados",
-      "note": "Os registros de pagamento não são públicos, então o nível de gasto foi estimado pelo visual da cidade e pelo equipamento. As porcentagens foram calculadas com {full_people} jogadores de {full_servers} estados."
+      "note": "Os registros de pagamento não são públicos, então o nível de gasto foi estimado pelo visual da cidade e pelo equipamento. Nos reinos acompanhados por completo também vemos a marcha do top 100: cidade básica, de boneco de neve ou cogumelo com outra marcha conta como gasto baixo/médio. As porcentagens foram calculadas com {full_people} jogadores de {full_servers} estados."
     },
     {
       "id": "whale", "name": "Baleias", "items": [5, 6, 7, 8],
