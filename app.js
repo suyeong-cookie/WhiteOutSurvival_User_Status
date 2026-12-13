@@ -1021,7 +1021,7 @@ async function pageCalc(tab = 'gear', who = '') {
   const opt = (v, from = 0) => T.map((_, i) => i).concat(T.length).filter(i => i >= from).map(i => `<option value="${i}"${i === v ? ' selected' : ''}>${esc(nm(T, i))}</option>`).join('');
   const sel = (k, i, v, cls = '') => `<select class="${cls}" data-k="${k}" data-i="${i}" aria-label="${k === 'cur' ? '지금' : '목표'}">${opt(v)}</select>`;
   const rows = GSLOT.map(([, n], i) => `<tr><th>${n}</th><td>${gearTab ? sel('cur', i, st.cur[i]) : [0, 1, 2].map(j => sel('cur', i * 3 + j, st.cur[i * 3 + j], 'sm')).join('')}</td><td>→</td><td>${sel('tgt', i, st.tgt[i])}</td></tr>`).join('');
-  main.innerHTML = head + `<section class="card"><h2>내 영주 불러오기</h2><form class="calk clk" id="clk"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호" value="${esc(p?.k || '')}"><input inputmode="numeric" placeholder="영주 ID" aria-label="영주 ID" value="${esc(p?.c || '')}"><button class="btn">불러오기</button></form>${msg ? `<p>${msg}</p>` : none('영주 ID는 프로필에 있습니다. 직접 골라도 됩니다.')}</section>
+  main.innerHTML = head + `<section class="card"><h2>내 영주 불러오기</h2><form class="calk clk" id="clk"><input inputmode="numeric" placeholder="왕국 번호" aria-label="왕국 번호" value="${esc(p?.k || '')}"><input placeholder="닉네임 또는 영주 ID" aria-label="닉네임 또는 영주 ID" autocomplete="off" value="${esc(p?.m?.n || p?.c || '')}"><button class="btn">불러오기</button></form><div id="cpick"></div>${msg ? `<p>${msg}</p>` : none('왕국 번호와 닉네임을 넣고 목록에서 고르세요. 직접 단계를 골라도 됩니다.')}</section>
     <section class="card"><h2>단계 고르기</h2><table class="ctab"><thead><tr><th></th><th>지금</th><th></th><th>목표 <select id="tall" aria-label="모두 목표"><option value="">모두</option>${opt(-1)}</select></th></tr></thead><tbody>${rows}</tbody></table>${gearTab ? '' : none('보석은 부위마다 3칸입니다. 목표는 부위의 3칸 모두에 적용됩니다.')}</section>
     <section class="card"><h2>필요한 재료</h2><div id="cres"></div>${note}</section>`;
   const calc = () => {
@@ -1033,7 +1033,21 @@ async function pageCalc(tab = 'gear', who = '') {
   };
   main.querySelectorAll('select[data-k]').forEach(x => x.onchange = () => { st[x.dataset.k][x.dataset.i] = +x.value; cstore(tab, st); calc(); });
   $('#tall').onchange = e => { if (e.target.value === '') return; const v = +e.target.value; st.tgt = st.tgt.map(() => v); main.querySelectorAll('select[data-k="tgt"]').forEach(x => x.value = v); cstore(tab, st); calc(); };
-  $('#clk').onsubmit = e => { e.preventDefault(); const [k, c] = [...e.target.querySelectorAll('input')].map(i => i.value.replace(/\D/g, '')); if (k && c) location.hash = `#/calc/${tab}/${k}-${c}`; };
+  // 닉네임을 치면 그 왕국 영주 중에서 찾아 목록으로 보여 주고, 고르면 불러온다
+  const [ki, qi] = $('#clk').querySelectorAll('input'); let tm;
+  const pick = async go => {
+    const k = ki.value.replace(/\D/g, ''), q = qi.value.trim(), box = $('#cpick');
+    if (!k || !q) { box.innerHTML = go && !k ? none('왕국 번호를 넣어 주세요.') : ''; return; }
+    let W; try { W = await world(k); } catch { box.innerHTML = none('없는 왕국'); return; }
+    if (/^\d{6,}$/.test(q) && (W.by[q] || go)) { location.hash = `#/calc/${tab}/${k}-${q}`; return; }
+    const find = () => { const l = q.toLowerCase(); return W.members.filter(m => (m.n || '').toLowerCase().includes(l)).sort((a, b) => ((b.n || '').toLowerCase() === l) - ((a.n || '').toLowerCase() === l) || (b.p || 0) - (a.p || 0)); };
+    let r = find(); if (!r.length && !W.all) { box.innerHTML = none('불러오는 중…'); await loadAll(W); r = find(); }
+    if (ki.value.replace(/\D/g, '') !== k || qi.value.trim() !== q) return;
+    if (go && r.length === 1) { location.hash = `#/calc/${tab}/${k}-${r[0].c}`; return; }
+    box.innerHTML = r.length ? `<div class="cpl">${r.slice(0, 8).map((m, i) => li(W, m, i + 1, fmt(m.p)).replace(`#/p/${W.kid}/${m.c}`, `#/calc/${tab}/${k}-${m.c}`)).join('')}</div>` : none('영주를 찾지 못했습니다.');
+  };
+  qi.oninput = ki.oninput = () => { clearTimeout(tm); tm = setTimeout(() => pick(false), 300); };
+  $('#clk').onsubmit = e => { e.preventDefault(); clearTimeout(tm); pick(true); };
   cstore(tab, st); calc();
 }
 function calcSvs(S, head, note) {
