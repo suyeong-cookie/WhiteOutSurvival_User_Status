@@ -17,3 +17,11 @@ jobs:
       - run: gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           GH_TOKEN: ${{ github.token }}
+      # 월요일 주간 분석 예약이 빠졌으면 대신 시작한다 (오늘 기록 파일이 아직 없을 때만)
+      - run: |
+          d=$(date -u +%F)
+          if [ "$(date -u +%u)" = 1 ] && [ "$(date -u +%H)" -ge 2 ] && ! gh api "repos/$GITHUB_REPOSITORY/contents/analysis/history/$d.json" >/dev/null 2>&1; then
+            gh workflow run analysis.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
