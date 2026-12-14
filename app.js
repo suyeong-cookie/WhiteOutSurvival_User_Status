@@ -278,7 +278,7 @@ async function pageKingdoms() {
   const main7 = { 'power-d': '전투력 높은 순', 'power-a': '전투력 낮은 순', 'player_count-d': '유저 많은 순', 'player_count-a': '유저 적은 순', 'kid-a': '왕국 번호 작은 순', 'kid-d': '왕국 번호 큰 순', 'power_gain_7d-d': '7일 성장 높은 순' };
   const sorts = `<optgroup label="자주 쓰는 정렬">${opts(main7, L.sort)}</optgroup><optgroup label="다른 기준 (높은 순)">${opts(Object.fromEntries(KSTAT.filter(x => x[0] !== 'health' && !main7[x[0] + '-d']).map(([k, n]) => [k + '-d', n])), L.sort)}</optgroup>`;
   main.innerHTML = `<section class="hero home"><img class="biglogo" src="planet.jpg" alt="화이트아웃 서바이벌"><div><h1>모든 왕국을 한눈에</h1><dl class="stats"><div><dt>왕국</dt><dd>${K.list.length.toLocaleString()}</dd></div><div><dt>플레이어</dt><dd>${tot('player_count').toLocaleString()}</dd></div><div><dt>맵 인원</dt><dd>${tot('active_players').toLocaleString()}</dd></div></dl></div></section>
-  ${findForm()}<div class="bar-f"><input id="q" type="search" placeholder="왕국 번호 (예: 3730, 1-20)" value="${esc(L.q)}" aria-label="왕국 번호 검색"><select id="band" aria-label="순위 구간">${opts({ '': '모든 순위', '1-20': '1–20위', '21-50': '21–50위', '51-100': '51–100위', '101-500': '101–500위', '501-1000': '501–1000위', '1001-99999': '1001위 이하' }, L.band)}</select><select id="sort" aria-label="정렬 기준">${sorts}</select><select id="size" aria-label="한 번에 볼 개수">${opts({ 12: '12개', 24: '24개', 48: '48개', 96: '96개' }, L.size)}</select></div><div id="res"></div>`;
+  ${findForm()}<section class="uf kf"><h2>왕국 찾기</h2><div class="bar-f"><input id="q" type="search" placeholder="왕국 번호 (예: 3730, 1-20)" value="${esc(L.q)}" aria-label="왕국 번호 검색"><select id="band" aria-label="순위 구간">${opts({ '': '모든 순위', '1-20': '1–20위', '21-50': '21–50위', '51-100': '51–100위', '101-500': '101–500위', '501-1000': '501–1000위', '1001-99999': '1001위 이하' }, L.band)}</select><select id="sort" aria-label="정렬 기준">${sorts}</select><select id="size" aria-label="한 번에 볼 개수">${opts({ 12: '12개', 24: '24개', 48: '48개', 96: '96개' }, L.size)}</select></div></section><div id="res"></div>`;
   const draw = () => {
     let rows = K.list; const q = L.q.replace(/[#\s]/g, ''), m = q.match(/^(\d+)[-–~](\d+)$/);
     if (m) rows = rows.filter(k => +k.kid >= +m[1] && +k.kid <= +m[2]); else if (q) rows = rows.filter(k => k.kid.startsWith(q)).sort((a, b) => (b.kid === q) - (a.kid === q));
@@ -290,6 +290,7 @@ async function pageKingdoms() {
     $('#res').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { L.page += +b.dataset.g; draw(); scrollTo(0, 0); });
   };
   for (const k of ['q', 'band', 'sort', 'size']) $('#' + k).oninput = e => { L[k] = k === 'size' ? +e.target.value : e.target.value; L.page = 1; draw(); };
+  $('#q').onkeydown = e => { const q = L.q.replace(/[#\s]/g, ''); if (e.key === 'Enter' && K.list.some(k => k.kid === q)) location.hash = '#/k/' + q; };
   bindFind(); draw();
 }
 
@@ -1116,7 +1117,7 @@ function calcSvs(S, head, note) {
 let seq = 0, last = '';
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'find' || pg === 'analysis' || pg === 'cal' || pg === 'calc' ? pg : '')));
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'analysis' || pg === 'cal' || pg === 'calc' ? pg : '')));
   const key = pg === 'analysis' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
@@ -1125,7 +1126,6 @@ async function route() {
     await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
-$('#find').onsubmit = e => { e.preventDefault(); const k = $('#find input').value.replace(/\D/g, ''); if (k) { location.hash = '#/k/' + k; $('#find input').value = ''; } };
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };
 addEventListener('hashchange', route);
 // 머리글과 꼬리말도 고른 언어로. 언어 이름은 번역되지 않게 \u 로 적는다
@@ -1133,8 +1133,7 @@ const LANGS = { ko: '\uD55C\uAD6D\uC5B4', en: 'English', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '유저 찾기', '전체 순위', '비교', '일정', '계산기', '데이터 분석'][i]; });
-$('#find input').placeholder = '왕국 번호'; $('#find input').setAttribute('aria-label', '왕국 번호로 이동');
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '전체 순위', '비교', '일정', '계산기', '데이터 분석'][i]; });
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
 $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch { } location.reload(); };
