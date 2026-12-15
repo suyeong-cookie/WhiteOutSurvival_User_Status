@@ -15,6 +15,7 @@ const U = {
   needTop: n => `Pozostałe dane pojawią się, gdy gracz wejdzie do top ${n} swojego państwa.`,
   gearSum: (v, r) => `Siła ekwipunku <b>${v}</b>, #${r} w państwie`, charmSum: (v, r) => `Siła talizmanów <b>${v}</b>, #${r} w państwie`,
   members: n => `${n} członków`,
+  allyAll: (n, k) => `Zapisujemy codziennie. Sojusze: ${n}, państwa: ${k}.`, chg: n => `Zmiana (dni: ${n})`, allyOf: k => `Zobacz wszystkie sojusze #${k}`,
   evOut: (a, k) => `opuścił [${a}] i przeszedł do państwa #${k}`, evLeft: a => `zniknął z listy [${a}]`, evNew: a => `nowy w [${a}]`,
   evMove: (a, b) => `przeszedł z [${a}] → [${b}]`, evName: n => `wcześniej ${n}`,
   backTo: k => `Wróć do państwa #${k}`, searchIn: k => `Nick lub ID wodza w państwie #${k}`,

@@ -17,6 +17,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+import ally
 from track import Tracker
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -269,6 +270,8 @@ def save_skins(kid, j, full):
         write_json(path, {**read_json(path, {}), "ts": int(time.time()), "short": 1})  # 다음에도 이만큼이면 그대로 받아들인다
         print(f"  {kid} 도시 목록이 {len(cities)}곳으로 크게 줄어 한 번 건너뜀")
         return len(cities)
+    if cities:
+        save_ally(kid, j)
     at = (j.get("stats") or {}).get("location_updated_at")
     out = {"v": 2, "ts": int(time.time()), "fetched_at": now_iso(),
            "at": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if at else now_iso()}
@@ -295,6 +298,15 @@ def track_changes(kid, old, cities):
     except Exception as e:
         print(f"::warning::{kid} 변화 기록 실패: {type(e).__name__} {e}")
         return True
+
+
+def save_ally(kid, j):
+    """연맹의 그날 전투력과 인원. 기록이 실패해도 지도는 저장한다."""
+    try:
+        ally.start(DATA, kid)
+        ally.record(DATA, kid, now_iso()[:10], j)
+    except Exception as e:
+        print(f"::warning::{kid} 연맹 기록 실패: {type(e).__name__} {e}")
 
 
 def save_lost():
@@ -983,6 +995,11 @@ def build_search(tracked):
     print(f"  유저 찾기 {len(people)}명")
 
 
+def build_ally():
+    """'연맹 현황' 화면의 목록과 연맹 찾기 색인."""
+    print(f"  연맹 현황 {ally.build(DATA, SEARCH, now_iso()[:10], name_shards)}개")
+
+
 def fetch_names():
     """게임 속 공식 이름(스킨, 관직, 장비, 영웅)을 언어마다. 사이트의 공개 번역 파일에서 하루 1번 받는다."""
     for code in ["ko", "es", "pt", "fr", "de", "ru", "tr", "zh_cn", "zh_tw", "ja", "it", "pl", "th", "id"]:
@@ -1096,10 +1113,10 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (prune_details,), (fetch_all_skins, tracked), (fetch_march, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (prune_details,), (fetch_all_skins, tracked), (fetch_march, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked), (build_ally,)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (prune_details, fetch_skins, fetch_all_skins, fetch_march, save_lost, fetch_names, fetch_icons, build_top, build_search):  # 이들은 호출 한도를 쓰지 않는다
+            if stop and fn not in (prune_details, fetch_skins, fetch_all_skins, fetch_march, save_lost, fetch_names, fetch_icons, build_top, build_search, build_ally):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)

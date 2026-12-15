@@ -15,6 +15,7 @@ const U = {
   needTop: n => `Les autres stats apparaissent quand le joueur entre dans le top ${n} de sa région.`,
   gearSum: (v, r) => `Puissance d’équipement <b>${v}</b>, #${r} de la région`, charmSum: (v, r) => `Puissance des talismans <b>${v}</b>, #${r} de la région`,
   members: n => `${n} membres`,
+  allyAll: (n, k) => `Suivi quotidien de ${n} alliances dans ${k} régions.`, chg: n => `Évolution (${n} j)`, allyOf: k => `Voir toutes les alliances de #${k}`,
   evOut: (a, k) => `a quitté [${a}] pour la région #${k}`, evLeft: a => `a quitté la liste de [${a}]`, evNew: a => `nouveau dans [${a}]`,
   evMove: (a, b) => `est passé de [${a}] → [${b}]`, evName: n => `anciennement ${n}`,
   backTo: k => `Retour à la région #${k}`, searchIn: k => `Pseudo ou ID de chef dans la région #${k}`,

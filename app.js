@@ -22,6 +22,7 @@ const U = {
   needTop: n => `나머지 항목은 왕국 순위 ${n}위 안에 들어야 나옵니다.`,
   gearSum: (v, r) => `장비 전투력 합계 <b>${v}</b>, 왕국 ${r}위`, charmSum: (v, r) => `보석 전투력 합계 <b>${v}</b>, 왕국 ${r}위`,
   members: n => `멤버 ${n}명`,
+  allyAll: (n, k) => `왕국 ${k}곳의 연맹 ${n}개를 날마다 기록합니다.`, chg: n => `${n}일 변화`, allyOf: k => `왕국 #${k}의 모든 연맹 보기`,
   evOut: (a, k) => `[${a}]에서 왕국 #${k}(으)로 이전`, evLeft: a => `[${a}] 명단에서 나감`, evNew: a => `[${a}] 명단에 새로 등장`,
   evMove: (a, b) => `[${a}]에서 [${b}](으)로 이동`, evName: n => `이전 닉네임 ${n}`,
   backTo: k => `왕국 #${k}(으)로`, searchIn: k => `왕국 #${k}의 닉네임 또는 영주 ID`,
@@ -223,12 +224,12 @@ function duel(rows, la, lb, left = '', right = '', form = '') {
   return `<div class="arena">${left ? `<div class="vs-h">${left}<span class="vs-x" aria-label="대">VS</span>${right}</div>` : ''}${form}${score}<div class="fights">${h}</div></div>`;
 }
 
-function chart(el, series) {
+function chart(el, series, least = 0) { // least: 눈금 사이의 최소 간격 (인원은 1)
   const all = series.flatMap(s => s.pts), days = [...new Set(all.map(p => p.x))].sort((a, b) => a - b);
   if (days.length < 2) { el.innerHTML = none('기록이 이틀치 이상 쌓이면 그래프가 나옵니다.'); return; }
   const W = Math.max(280, el.clientWidth), H = 220, L = 58, R = 12, T = 10, B = 26;
   let lo = Math.min(...all.map(p => p.v)), hi = Math.max(...all.map(p => p.v)); const pad = (hi - lo || hi || 1) * .1; lo -= pad; hi += pad;
-  const raw = (hi - lo) / 4, p10 = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(x => x * p10).find(x => x >= raw);
+  const raw = Math.max((hi - lo) / 4, least), p10 = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(x => x * p10).find(x => x >= raw);
   lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.ceil(hi / step) * step;
   const X = x => L + (x - days[0]) / (days.at(-1) - days[0]) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const [unit, mark] = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K'], [1, '']].find(([u]) => hi >= u) || [1, ''], digits = Math.max(0, Math.ceil(-Math.log10(step / unit) - 1e-9)), tick = v => (v / unit).toFixed(digits) + mark;
@@ -334,6 +335,83 @@ async function pageFind(q = '', kid = '') {
   same.sort(order); near.sort(order); draw();
 }
 const found = {}; // 전체 검색에서 찾은 유저 (프로필을 처음 열 때 씀)
+
+// ── 연맹 현황 ──────────────────────────
+// 줄과 날짜별 기록의 모양은 scripts/ally.py 에 적혀 있다
+const badge = n => flag(n && `/assets/icons/alliance_badge_${n}.png`);
+const Y = { q: '', kid: '', sort: 'power', size: 24, page: 1 };
+const YSORT = { power: '전투력 높은 순', count: '인원 많은 순', avg: '평균 전투력 높은 순', gain: '전투력 많이 오른 순', loss: '전투력 많이 내린 순' };
+const dayOf = d => Date.parse(d) / 864e5;
+function allyRow([kid, aid, tag, name, fl, count, line]) {
+  const at = line.flatMap((v, i) => v == null ? [] : i), a = at[0], b = at.at(-1), power = line[b] * 1e6, gain = b > a ? power - line[a] * 1e6 : null;
+  return { kid, aid, tag, name, fl, count, line, power, avg: count && Math.round(power / count), days: b - a, gain, loss: gain && -gain };
+}
+// 왕국 파일의 기록에서 최근 8일을 목록과 같은 모양으로 꺼낸다
+const allyRows = (kid, t) => { const end = dayOf(t.days.at(-1)); return Object.entries(t.a).filter(([, a]) => a[3].at(-1) != null).map(([aid, a]) => { const line = Array(8).fill(null); t.days.forEach((d, i) => { const k = 7 - end + dayOf(d); if (k >= 0) line[k] = a[3][i]; }); return allyRow([kid, aid, a[0], a[1], a[2], a[4].at(-1), line]); }); };
+function spark(line) {
+  const p = line.flatMap((v, i) => v == null ? [] : [[i, v]]); if (p.length < 2) return '';
+  const lo = Math.min(...p.map(r => r[1])), hi = Math.max(...p.map(r => r[1])), mid = (lo + hi) / 2, half = Math.max(hi - lo, hi * .03) / 2, x0 = p[0][0], w = p.at(-1)[0] - x0;
+  return `<svg class="spk" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p.map(([x, v]) => `${((x - x0) / w * 100).toFixed(1)},${(15 - (v - mid) / half * 12).toFixed(1)}`).join(' ')}"/></svg>`;
+}
+const signed = v => (v > 0 ? '+' : '') + fmt(v);
+const allyCard = (a, rank) => `<a class="kc yc" href="#/k/${a.kid}/a/${a.aid}"><span class="yh">${badge(a.fl)}<span><b>[${esc(a.tag)}] ${esc(a.name)}</b><small>왕국 #${esc(a.kid)}${rank ? ` · ${U.r(rank.toLocaleString())}` : ''}</small></span></span><dl><div><dt>전투력</dt><dd>${fmt(a.power)}</dd></div><div><dt>${a.days ? U.chg(a.days) : '변화'}</dt><dd>${signed(a.gain)}</dd></div><div><dt>인원</dt><dd>${a.count ? U.p(a.count) : '–'}</dd></div><div><dt>평균 전투력</dt><dd>${fmt(a.avg)}</dd></div></dl>${spark(a.line)}</a>`;
+async function pageAlly() {
+  const my = seq, [K, T] = await Promise.all([kingdoms(), get('ally.json')]);
+  if (my !== seq) return;
+  if (!T) { main.innerHTML = `<section class="hero"><h1>연맹 현황</h1></section>${none('아직 데이터가 없습니다.')}`; return; }
+  T.list ??= T.rows.map(allyRow); T.rank ??= new Map(T.list.map((a, i) => [a.aid, i + 1]));
+  main.innerHTML = `<section class="hero"><h1>연맹 현황</h1><p>${U.allyAll(T.count.toLocaleString(), T.kingdoms.toLocaleString())}</p></section>
+  <section class="uf kf yf"><h2>연맹 찾기</h2><div class="bar-f"><input id="q" type="search" placeholder="연맹 태그 또는 이름" value="${esc(Y.q)}" aria-label="연맹 태그 또는 이름" autocomplete="off"><input id="kid" inputmode="numeric" placeholder="왕국 번호 (선택)" value="${esc(Y.kid)}" aria-label="왕국 번호, 안 적어도 됩니다"><select id="sort" aria-label="정렬 기준">${opts(YSORT, Y.sort)}</select><select id="size" aria-label="한 번에 볼 개수">${opts({ 12: '12개', 24: '24개', 48: '48개', 96: '96개' }, Y.size)}</select></div></section><div id="res"></div>
+  ${none('전투력은 지도에 있는 연맹원의 전투력을 더한 값이라 게임 속 연맹 전투력과 조금 다를 수 있습니다.')}`;
+  let turn = 0, rows = [];
+  const draw = () => {
+    const pages = Math.max(1, Math.ceil(rows.length / Y.size)); Y.page = Math.min(Y.page, pages);
+    $('#res').innerHTML = rows.length ? `<div class="kgrid">${rows.slice((Y.page - 1) * Y.size, Y.page * Y.size).map(a => allyCard(a, T.rank.get(+a.aid))).join('')}</div><div class="pager"><button class="btn" data-g="-1"${Y.page < 2 ? ' disabled' : ''}>이전</button><span>${Y.page} / ${pages}</span><button class="btn" data-g="1"${Y.page >= pages ? ' disabled' : ''}>다음</button></div>` : none('맞는 연맹이 없습니다.');
+    if (K.by[Y.kid]) $('#res').insertAdjacentHTML('beforeend', `<p><a class="btn" href="#/k/${Y.kid}/alliances">${U.allyOf(Y.kid)}</a></p>`);
+    $('#res').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { Y.page += +b.dataset.g; draw(); scrollTo(0, 0); });
+  };
+  const find = async () => {
+    const t = ++turn, want = nameWords(Y.q).join(''), c = [...want], kid = Y.kid;
+    let list = T.list;
+    if (kid) { const f = K.by[kid] && await get(`ally/${kid}.json`); list = f ? allyRows(kid, f) : (K.by[kid] && (await get(`k/${kid}.json`))?.al || []).map(([aid, tag, name, p]) => T.list[T.rank.get(aid) - 1] || allyRow([kid, aid, tag, name, '', null, [p / 1e6]])); }
+    else if (c.length > 1) list = (await get(`search/a/${(c[0].codePointAt(0) * 31 + c[1].codePointAt(0)) % 256}.json`) || []).map(allyRow);
+    if (t !== turn || my !== seq) return;
+    const same = a => a.tag?.toLowerCase() === Y.q.toLowerCase().replace(/[[\]\s]/g, '');
+    if (want) list = list.filter(a => { const w = nameWords(`${a.tag} ${a.name}`); return w.some((_, i) => w.slice(i).join('').startsWith(want)); });
+    rows = [...list].sort((a, b) => (want ? same(b) - same(a) : 0) || (b[Y.sort] ?? -Infinity) - (a[Y.sort] ?? -Infinity) || b.power - a.power);
+    draw();
+  };
+  const go = () => find().catch(() => { if (my === seq) $('#res').innerHTML = none('데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'); });
+  let timer;
+  for (const k of ['q', 'kid', 'sort', 'size']) $('#' + k).oninput = e => { const v = e.target.value; Y[k] = k === 'size' ? +v : k === 'kid' ? v.replace(/\D/g, '') : v.trim(); Y.page = 1; clearTimeout(timer); timer = setTimeout(go, k === 'q' || k === 'kid' ? 250 : 0); };
+  await go();
+}
+// 연맹 화면에 이어 붙이는 날짜별 변화, 모집 정보, 곰 사냥 시각. 늦게 오는 것이 있어 따로따로 채운다
+const langName = s => { // 원본은 영어 이름으로 준다
+  if (s === 'All languages') return '모든 언어';
+  const en = new Intl.DisplayNames('en', { type: 'language' }), c = ['en', 'ko', 'ja', 'zh-Hans', 'zh-Hant', 'de', 'fr', 'es', 'pt', 'ru', 'tr', 'it', 'pl', 'th', 'id', 'ar', 'vi', 'nl', 'uk', 'ms', 'sv', 'cs', 'ro', 'hu', 'el', 'fa', 'hi'].find(c => en.of(c) === s);
+  return c ? new Intl.DisplayNames(LOC, { type: 'language' }).of(c) : s;
+};
+async function bears(W, aid) {
+  const T = await get(`terr/${W.kid}.json`), DAY = 86400, now = Date.now() / 1000;
+  const B = T?.ts > now - DAY * 2 ? { ts: T.ts, t: T.t.filter(r => T.a[r[2]]).map(r => [T.a[r[2]][0], r[3], r[5]]) } : REFRESH && await fetch(`${REFRESH}/x/b/${W.kid}`).then(r => r.ok ? r.json() : null);
+  // 자료를 받은 때에 이미 지난 시각이면 사냥을 쉬는 연맹이다. 사냥은 이틀마다 같은 시각에 열린다
+  return (B?.t || []).filter(r => String(r[0]) === aid && r[2] > B.ts).map(([, type, at]) => [type === 19 ? 2 : 1, at + Math.max(0, Math.ceil((now - at) / DAY / 2)) * DAY * 2]).sort((a, b) => a[1] - b[1]);
+}
+function allyExtra(W, aid) {
+  const put = (id, job, html) => Promise.resolve(job).then(v => { const el = $(id); if (el && v && location.hash.includes(`/a/${aid}`)) html(el, v); }).catch(() => { });
+  put('#yd', get(`ally/${W.kid}.json`), (el, t) => {
+    const a = t.a[aid], pts = k => t.days.flatMap((d, i) => a?.[k][i] == null ? [] : { x: Date.parse(d), v: a[k][i] * (k === 3 ? 1e6 : 1) }), p = pts(3), last = p.at(-1);
+    el.innerHTML = '<section class="card"><h2>전투력 추이</h2><div></div></section><section class="card"><h2>인원 추이</h2><div></div></section>';
+    chart(el.children[0].lastChild, [{ pts: p }]); chart(el.children[1].lastChild, [{ pts: pts(4) }], 1);
+    $('#yt').insertAdjacentHTML('beforeend', [1, 7, 30].map(n => { const b = p.findLast(q => q.x <= last.x - n * 864e5); return b && last.x - b.x < (n + 2) * 864e5 ? tile(U.chg((last.x - b.x) / 864e5), signed(last.v - b.v)) : ''; }).join(''));
+  });
+  put('#yj', REFRESH && fetch(`${REFRESH}/x/a/${aid}`).then(r => r.ok ? r.json() : null), (el, r) => {
+    const JOIN = { Open: '바로 가입', 'Apply Only': '승인 필요' };
+    if (r.join) el.innerHTML = `<section class="card"><h2>모집 정보</h2><dl class="tiles">${[['가입 방식', JOIN[r.join] || esc(r.join)], ['언어', r.lang && esc(langName(r.lang))], ['최소 용광로', r.lv && furnace(r.lv)], ['최소 전투력', r.pw && fmt(r.pw)], ['빈자리', r.max && r.n != null && U.p(Math.max(0, r.max - r.n))]].filter(x => x[1]).map(x => tile(...x)).join('')}</dl>${r.about ? `<p class="about" dir="auto">${esc(r.about)}</p>` : ''}</section>`;
+  });
+  put('#yb', bears(W, aid), (el, b) => { if (b.length) el.innerHTML = `<section class="card"><h2>🐻 다음 곰 사냥</h2><dl class="tiles">${b.map(([n, at]) => tile(U.trap(n), when(at * 1000))).join('')}</dl></section>`; });
+}
 
 // ── 2. 전체 순위 ──────────────────────────
 async function pageTop() {
@@ -517,8 +595,9 @@ function pageAlliance(W, aid) {
   const ms = a.members, fac = W.fs.filter(f => f.owner?.aid === a.aid).length, sel = W.alliances.filter(x => x !== a && x.members.length);
   main.innerHTML = `<section class="hero"><a class="back" href="#/k/${W.kid}/alliances">← 왕국 #${W.kid}</a><div class="who">${flag(a.flag, 'xl')}<div><h1>[${esc(a.abbr)}] ${esc(a.name)}</h1><p>${a.leader ? `맹주 ${esc(a.leader)}, ` : ''}왕국 #${W.kid}</p></div></div></section>
   <div class="acts">${ms.length ? '<button class="btn" id="csv">엑셀(CSV)로 저장</button>' : ''}${W.map ? `<a class="btn" href="#/k/${W.kid}/map/a${a.aid}">지도에서 보기</a>` : ''}${sel.length && ms.length ? `<select id="vs" aria-label="비교할 연맹"><option value="">다른 연맹과 비교</option>${sel.map(x => `<option value="${x.aid}">[${esc(x.abbr)}] ${esc(x.name)}</option>`).join('')}</select>` : ''}</div><div id="vr"></div>
-  <section class="card"><dl class="tiles">${tile('연맹 전투력', fmt(a.power))}${tile('멤버', a.count ? U.p(a.count) : '–')}${ms.length ? tile('평균 전투력', fmt(avg(ms, 'p'))) + tile('처치 합계', ms.some(m => m.k) ? fmt(sum(ms, 'k')) : '–') + tile('FC8 이상', U.p(ms.filter(m => m.f >= 70).length)) : ''}${W.fs.length ? tile('보유 시설', U.c(fac)) : ''}</dl></section>
+  <section class="card"><dl class="tiles" id="yt">${tile('연맹 전투력', fmt(a.power))}${tile('멤버', a.count ? U.p(a.count) : '–')}${ms.length ? tile('평균 전투력', fmt(avg(ms, 'p'))) + tile('상위 10명 전투력', fmt(sum(ms.slice(0, 10), 'p'))) + tile('처치 합계', ms.some(m => m.k) ? fmt(sum(ms, 'k')) : '–') + tile('FC8 이상', U.p(ms.filter(m => m.f >= 70).length)) : ''}${W.fs.length ? tile('보유 시설', U.c(fac)) : ''}</dl></section><div class="two" id="yd"></div><div id="yj"></div><div id="yb"></div>
   <section class="card"><h2>연맹원</h2>${ms.map((m, i) => `<a class="li" href="#/p/${W.kid}/${m.c}"><span class="no">${i + 1}</span>${face(m.v)}<span class="nm"><b>${esc(m.n)}</b><small>${esc(m.r || '')} 용광로 ${furnace(m.f)}, 처치 ${fmt(m.k)}</small></span><span class="val">${fmt(m.p)}</span></a>`).join('') || none('이 연맹의 명단은 수집하지 않았습니다.')}</section>`;
+  allyExtra(W, aid);
   if ($('#csv')) $('#csv').onclick = () => {
     const c = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     const t = [['순위', '닉네임', '영주 ID', '계급', '전투력', '용광로', '처치'], ...ms.map((m, i) => [i + 1, m.n, m.c, m.r, m.p, m.f, m.k])].map(r => r.map(c).join(',')).join('\r\n');
@@ -1117,13 +1196,13 @@ function calcSvs(S, head, note) {
 let seq = 0, last = '';
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : pg === 'top' || pg === 'analysis' || pg === 'cal' || pg === 'calc' ? pg : '')));
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : ['ally', 'top', 'analysis', 'cal', 'calc'].includes(pg) ? pg : '')));
   const key = pg === 'analysis' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };
@@ -1133,7 +1212,7 @@ const LANGS = { ko: '\uD55C\uAD6D\uC5B4', en: 'English', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '전체 순위', '비교', '일정', '계산기', '데이터 분석'][i]; });
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '연맹 현황', '전체 순위', '비교', '일정', '계산기', '데이터 분석'][i]; });
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
 $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch { } location.reload(); };

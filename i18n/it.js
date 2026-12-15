@@ -15,6 +15,7 @@ const U = {
   needTop: n => `Le altre statistiche appaiono quando il giocatore entra nei primi ${n} del suo stato.`,
   gearSum: (v, r) => `Potenza equipaggiamento <b>${v}</b>, #${r} nello stato`, charmSum: (v, r) => `Potenza talismani <b>${v}</b>, #${r} nello stato`,
   members: n => `${n} membri`,
+  allyAll: (n, k) => `Registro quotidiano di ${n} alleanze in ${k} stati.`, chg: n => `Variazione (${n} g)`, allyOf: k => `Vedi tutte le alleanze di #${k}`,
   evOut: (a, k) => `ha lasciato [${a}] per lo stato #${k}`, evLeft: a => `è uscito dalla lista di [${a}]`, evNew: a => `nuovo in [${a}]`,
   evMove: (a, b) => `passato da [${a}] → [${b}]`, evName: n => `prima ${n}`,
   backTo: k => `Torna allo stato #${k}`, searchIn: k => `Nickname o ID capo nello stato #${k}`,

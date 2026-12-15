@@ -15,6 +15,7 @@ const U = {
   needTop: n => `進入本王國前 ${n} 名後顯示其他數據。`,
   gearSum: (v, r) => `裝備戰力 <b>${v}</b>,王國第 ${r} 名`, charmSum: (v, r) => `寶石戰力 <b>${v}</b>,王國第 ${r} 名`,
   members: n => `${n} 名成員`,
+  allyAll: (n, k) => `每天記錄 ${k} 個王國的 ${n} 個聯盟。`, chg: n => `${n} 日變化`, allyOf: k => `查看 #${k} 的所有聯盟`,
   evOut: (a, k) => `離開 [${a}],前往 #${k} 王國`, evLeft: a => `離開 [${a}] 名單`, evNew: a => `新加入 [${a}]`,
   evMove: (a, b) => `從 [${a}] → [${b}]`, evName: n => `原名 ${n}`,
   backTo: k => `返回 #${k} 王國`, searchIn: k => `#${k} 王國內的暱稱或領主 ID`,

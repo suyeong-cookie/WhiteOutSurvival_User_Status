@@ -15,6 +15,7 @@ const U = {
   needTop: n => `Other stats appear once the player is in the kingdom's top ${n}.`,
   gearSum: (v, r) => `Gear power <b>${v}</b>, #${r} in kingdom`, charmSum: (v, r) => `Charm power <b>${v}</b>, #${r} in kingdom`,
   members: n => `${n} members`,
+  allyAll: (n, k) => `Tracking ${n} alliances in ${k} kingdoms every day.`, chg: n => `${n}-day change`, allyOf: k => `See all alliances in #${k}`,
   evOut: (a, k) => `left [${a}] for Kingdom #${k}`, evLeft: a => `left the [${a}] roster`, evNew: a => `new in [${a}]`,
   evMove: (a, b) => `moved [${a}] → [${b}]`, evName: n => `was ${n}`,
   backTo: k => `Back to Kingdom #${k}`, searchIn: k => `Nickname or Chief ID in Kingdom #${k}`,

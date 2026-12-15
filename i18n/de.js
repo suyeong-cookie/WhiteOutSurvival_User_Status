@@ -15,6 +15,7 @@ const U = {
   needTop: n => `Weitere Werte erscheinen, sobald der Spieler in den Top ${n} seiner Region ist.`,
   gearSum: (v, r) => `Ausrüstungsmacht <b>${v}</b>, #${r} in der Region`, charmSum: (v, r) => `Talisman-Macht <b>${v}</b>, #${r} in der Region`,
   members: n => `${n} Mitglieder`,
+  allyAll: (n, k) => `Täglich erfasst: ${n} Allianzen in ${k} Regionen.`, chg: n => `Änderung (${n} T.)`, allyOf: k => `Alle Allianzen in #${k} ansehen`,
   evOut: (a, k) => `hat [${a}] verlassen, jetzt Region #${k}`, evLeft: a => `nicht mehr in der Liste von [${a}]`, evNew: a => `neu in [${a}]`,
   evMove: (a, b) => `wechselte [${a}] → [${b}]`, evName: n => `früher ${n}`,
   backTo: k => `Zurück zu Region #${k}`, searchIn: k => `Name oder Häuptlings-ID in Region #${k}`,

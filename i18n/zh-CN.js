@@ -15,6 +15,7 @@ const U = {
   needTop: n => `进入本王国前 ${n} 名后显示其他数据。`,
   gearSum: (v, r) => `装备战力 <b>${v}</b>,王国第 ${r} 名`, charmSum: (v, r) => `宝石战力 <b>${v}</b>,王国第 ${r} 名`,
   members: n => `${n} 名成员`,
+  allyAll: (n, k) => `每天记录 ${k} 个王国的 ${n} 个联盟。`, chg: n => `${n} 日变化`, allyOf: k => `查看 #${k} 的所有联盟`,
   evOut: (a, k) => `离开 [${a}],前往 #${k} 王国`, evLeft: a => `离开 [${a}] 名单`, evNew: a => `新加入 [${a}]`,
   evMove: (a, b) => `从 [${a}] → [${b}]`, evName: n => `原名 ${n}`,
   backTo: k => `返回 #${k} 王国`, searchIn: k => `#${k} 王国内的昵称或领主 ID`,

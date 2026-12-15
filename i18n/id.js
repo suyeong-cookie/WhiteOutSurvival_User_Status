@@ -15,6 +15,7 @@ const U = {
   needTop: n => `Data lainnya muncul saat pemain masuk top ${n} wilayahnya.`,
   gearSum: (v, r) => `Kekuatan gear <b>${v}</b>, #${r} di wilayah`, charmSum: (v, r) => `Kekuatan jimat <b>${v}</b>, #${r} di wilayah`,
   members: n => `${n} anggota`,
+  allyAll: (n, k) => `Mencatat ${n} aliansi di ${k} wilayah setiap hari.`, chg: n => `Perubahan ${n} hari`, allyOf: k => `Lihat semua aliansi di #${k}`,
   evOut: (a, k) => `keluar dari [${a}] ke wilayah #${k}`, evLeft: a => `hilang dari daftar [${a}]`, evNew: a => `baru di [${a}]`,
   evMove: (a, b) => `pindah [${a}] → [${b}]`, evName: n => `sebelumnya ${n}`,
   backTo: k => `Kembali ke wilayah #${k}`, searchIn: k => `Nama atau ID pemimpin di wilayah #${k}`,

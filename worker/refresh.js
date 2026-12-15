@@ -47,18 +47,37 @@ const slimT = j => {
   const row = r => [r.uid, r.nick_name, r.alliance_abbr, r.power, r.stove_lv, r.avatar_url, r.direction === 'out' ? r.kid_to : r.kid_from, r.seen_at];
   return { season: (j.season || {}).label, live: j.live, totals: j.totals || null, in: (j.in || []).slice(0, 100).map(row), out: (j.out || []).slice(0, 100).map(row) };
 };
+// 곰 사냥 시각: [연맹 ID, 함정 종류, 다음 사냥]
+const slimB = j => ({ ts: j.ts, t: (j.t || []).filter(r => r[8] && j.a[r[2]]).map(r => [j.a[r[2]][0], r[3], r[8]]) });
 const slimS = j => (j.results || []).filter(r => r.fid && r.kid).map(r => [r.kid, r.fid, r.nick_name, r.alliance_abbr, r.power, r.avatar_url, r.uid, r.stove_lv]);
 async function site(kind, id) {
   const key = kind + id, now = Date.now(), hit = extra.get(key);
   if (hit && now - hit.at < 30 * 60e3) return hit.job;
-  const url = kind === 'p' ? `https://whiteoutstats.com/api/players/${id}` : kind === 't' ? `https://whiteoutstats.com/api/kingdoms/${id}/transfers` : kind === 's' ? `https://whiteoutstats.com/api/search?q=${encodeURIComponent(id)}&limit=100` : `https://whiteoutstats.com/api/kingdoms/${id}?players=1&alliances=1`;
+  const url = kind === 'p' ? `https://whiteoutstats.com/api/players/${id}` : kind === 't' ? `https://whiteoutstats.com/api/kingdoms/${id}/transfers` : kind === 'b' ? `https://whiteoutstats.com/api/map/alliance-layer?kid=${id}` : kind === 's' ? `https://whiteoutstats.com/api/search?q=${encodeURIComponent(id)}&limit=100` : `https://whiteoutstats.com/api/kingdoms/${id}?players=1&alliances=1`;
   const job = fetch(url, { headers: { 'User-Agent': 'wos-server-compare/1.0', Accept: 'application/json' } })
-    .then(r => r.ok ? r.json() : null).then(j => j ? { status: 200, text: JSON.stringify(kind === 'p' ? slimP(j) : kind === 's' ? slimS(j) : kind === 't' ? slimT(j) : slimK(j)) } : { status: 404, text: '{"error":"notfound"}' })
+    .then(r => r.ok ? r.json() : null).then(j => j ? { status: 200, text: JSON.stringify(kind === 'p' ? slimP(j) : kind === 's' ? slimS(j) : kind === 't' ? slimT(j) : kind === 'b' ? slimB(j) : slimK(j)) } : { status: 404, text: '{"error":"notfound"}' })
     .catch(() => ({ status: 502, text: '{"error":"api"}' }));
   if (extra.size > 500) extra.clear();
   extra.set(key, { at: now, job });
   const r = await job; if (r.status !== 200) extra.delete(key);
   return r;
+}
+
+// 연맹 모집 정보. 연맹원까지 1.5MB 라서 앞부분의 연맹 정보만 읽고 끊는다
+async function ally(id) {
+  const r = await fetch(`https://whiteoutstats.com/api/alliances/${id}`, { headers: { 'User-Agent': 'wos-server-compare/1.0', Accept: 'application/json' }, cf: { cacheTtl: 3600, cacheEverything: true } });
+  if (!r.ok) return { status: r.status === 404 ? 404 : 502, text: '{"error":"api"}' };
+  const body = r.body.getReader(), dec = new TextDecoder();
+  let s = '', end = -1;
+  while (end < 0 && s.length < 1e5) {
+    const { done, value } = await body.read();
+    if (done) break;
+    s += dec.decode(value, { stream: true });
+    end = s.search(/,\s*"members":\s*\[/);
+  }
+  body.cancel().catch(() => { });
+  const a = JSON.parse(end < 0 ? s : s.slice(0, end) + '}').alliance || {};
+  return { status: 200, text: JSON.stringify({ lang: a.language_label, join: a.public_label, lv: a.condition_level, pw: a.condition_power, n: a.count, max: a.member_max, leader: a.leader_name, about: a.manifesto }) };
 }
 
 export default {
@@ -72,8 +91,9 @@ export default {
     }
     if (req.headers.get('Origin') !== SITE) return reply({ error: 'origin' }, 403);
     if (req.method !== 'GET') return reply({ error: 'method' }, 405);
-    const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pkt])\/(\d{1,12})$/);
+    const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pktb])\/(\d{1,12})$/), al = path.match(/^\/x\/a\/(\d{5,12})$/);
     if (x) { const r = await site(x[1], x[2]); return reply(r.text, r.status); }
+    if (al) { const r = await ally(al[1]).catch(() => ({ status: 502, text: '{"error":"api"}' })); return reply(r.text, r.status); }
     const map = path.match(/^\/x\/m\/(\d{1,6})$/); // 왕국 전원: 공개 지도를 그대로 넘긴다 (30분 보관)
     if (map) {
       const now = Date.now(), ip = 'm' + (req.headers.get('CF-Connecting-IP') || ''), recent = (visitors.get(ip) || []).filter(t => now - t < 60e3);

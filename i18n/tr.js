@@ -15,6 +15,7 @@ const U = {
   needTop: n => `Diğer veriler oyuncu eyaletinin ilk ${n} listesine girince görünür.`,
   gearSum: (v, r) => `Donanım gücü <b>${v}</b>, eyalette #${r}`, charmSum: (v, r) => `Tılsım gücü <b>${v}</b>, eyalette #${r}`,
   members: n => `${n} üye`,
+  allyAll: (n, k) => `${k} eyaletteki ${n} ittifak her gün kaydediliyor.`, chg: n => `${n} günlük değişim`, allyOf: k => `#${k} içindeki tüm ittifaklar`,
   evOut: (a, k) => `[${a}] ittifakından ayrılıp #${k} eyaletine gitti`, evLeft: a => `[${a}] listesinden çıktı`, evNew: a => `[${a}] ittifakına yeni katıldı`,
   evMove: (a, b) => `[${a}] → [${b}] geçti`, evName: n => `eski adı ${n}`,
   backTo: k => `#${k} eyaletine dön`, searchIn: k => `#${k} eyaletinde takma ad veya Şef ID`,
