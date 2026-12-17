@@ -133,6 +133,14 @@ h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgu
 #sel,#arw{pointer-events:none}.mk.picked .cty image{filter:drop-shadow(0 0 .03px #fff) drop-shadow(0 0 .05px #35d4ff) drop-shadow(0 0 .12px #35d4ff)}@media(prefers-reduced-motion:no-preference){.pl{animation:pl 1.6s ease-out infinite}@keyframes pl{to{transform:scale(1.7);opacity:0}}.ar{animation:ar 1s ease-in-out infinite}@keyframes ar{50%{transform:translateY(-7px)}}}
 @media(max-width:760px){.gmap{grid-template-columns:minmax(0,1fr);height:auto}.finder{max-height:300px}.gmap .mapbox{height:66vh}.mini{width:92px!important}.hud{padding:9px 12px}}
 
+/* 전체 왕국 지도 */
+.atl{position:relative;height:clamp(440px,calc(100vh - 262px),780px);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#39458a,#161b3f 75%)}.atl canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.atl canvas:active{cursor:grabbing}
+.seek{position:absolute;z-index:2;top:16px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 28px));background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 8px 30px #0007;overflow:hidden;transition:opacity .3s,translate .3s}.seek>div:first-child{display:flex;align-items:center;gap:10px;padding:0 18px}.seek svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--sub);stroke-width:2.4;stroke-linecap:round}.seek input{flex:1;min-width:0;height:48px;border:0;background:none;color:inherit;font:inherit;font-size:16px;outline:none;padding:0}.seek:focus-within{outline:3px solid #ffd95e}
+#al{max-height:min(46vh,400px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);touch-action:pan-y}#al .fl:last-child{border-bottom:0}#al .fl.on{background:var(--hover)}#al .sub{margin:0;padding:12px 18px}#al .xy{text-align:right}#al .xy small{display:block;font-weight:400;color:var(--sub)}
+.fly .seek{opacity:0;translate:0 -30px;pointer-events:none}.atip{position:absolute;left:12px;bottom:14px;background:#10163ad9;color:#fff;border-radius:12px;padding:9px 14px;font-size:14px;pointer-events:none}.atip b{font-size:17px}.fly .zoom{display:none}.atl .zoom{top:auto;bottom:14px;right:12px}
+.ghost{position:fixed;z-index:5;pointer-events:none;border-radius:16px;transition:opacity .45s ease,transform .45s ease}
+@media(max-width:760px){.atl{height:clamp(400px,calc(100vh - 310px),640px);scroll-margin-top:118px}#al{max-height:300px}}
+
 /* 대결 화면 */
 .arena{border-radius:20px;overflow:hidden;background:#111331;color:#fff;box-shadow:0 10px 34px #0b0b2a55;border:2px solid #39407e}
 .vs-h{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:250px;background:linear-gradient(100deg,#3b64c9,#1d2f72 49.6%,#ffd84f 49.7% 50.3%,#7c1526 50.4%,#cf3a43)}

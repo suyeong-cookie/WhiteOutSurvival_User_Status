@@ -299,26 +299,37 @@ async function pageKingdoms() {
 // nameWords 와 색인 번호는 scripts/fetch.py 의 name_words, name_shards 와 같아야 한다
 const nameWords = s => { const n = String(s ?? '').normalize('NFKC').toLowerCase(); return n.match(/[\p{L}\p{N}]+/gu) || [n.replace(/\s+/g, '')]; };
 const findForm = (q = '', kid = '') => `<form class="uf" role="search"><h2>유저 찾기</h2><div><input id="uq" type="search" placeholder="닉네임 또는 영주 ID" value="${esc(q)}" aria-label="닉네임 또는 영주 ID" autocomplete="off"><input id="uk" inputmode="numeric" placeholder="왕국 번호 (선택)" value="${esc(kid)}" aria-label="왕국 번호, 안 적어도 됩니다"><button class="btn">찾기</button><button class="btn" name="map">지도에서 보기</button></div></form>`;
-const bindFind = () => { $('.uf').onsubmit = e => { e.preventDefault(); const q = $('#uq').value.trim(), k = $('#uk').value.replace(/\D/g, ''), map = e.submitter?.name === 'map'; if (q) location.hash = `#/find/${encodeURIComponent(q)}${k || map ? '/' + k : ''}${map ? '/map' : ''}`; else if (k) location.hash = `#/k/${k}/${map ? 'map' : 'players'}`; else $('#uq').focus(); }; };
+const bindFind = () => { $('.uf').onsubmit = e => { e.preventDefault(); const q = $('#uq').value.trim(), k = $('#uk').value.replace(/\D/g, ''), map = e.submitter?.name === 'map'; if (q) location.hash = `#/find/${encodeURIComponent(q)}${k || map ? '/' + k : ''}${map ? '/map' : ''}`; else if (k) location.hash = `#/k/${k}/${map ? 'map' : 'players'}`; else if (map) location.hash = '#/map'; else $('#uq').focus(); }; };
 const WAIT = '전체 유저에서 더 찾는 중…';
+// 찾은 유저 줄: [왕국, 영주 ID, 닉네임, 연맹, 전투력, 사진]
+const pRow = (W, m) => [+W.kid, m.c, m.n, W.al[m.a]?.abbr, m.p, m.v];
+function hits(q, kid) {
+  const h = { want: nameWords(q).join(''), isId: /^\d{4,}$/.test(q), same: [], near: [], byId: [] };
+  h.put = r => { const w = nameWords(r[2]), n = w.join(''); if (n === h.want) h.same.push(r); else if (kid ? n.includes(h.want) : w.some((_, i) => i < 4 && w.slice(i).join('').startsWith(h.want))) h.near.push(r); };
+  h.add = rows => { const have = new Set([...h.byId, ...h.same, ...h.near].map(r => +r[1])); for (const r of rows) { found[r[1]] = r; if (have.has(+r[1])) continue; have.add(+r[1]); if (h.isId && String(r[1]) === q) h.byId.push(r); else h.put(r); } };
+  return h;
+}
+// 모아 둔 색인에서 찾기
+async function seek(q, h) {
+  if (h.isId) { const k = (await get(`search/i/${+q % 256}.json`))?.[q]; if (k) { const W = await world(String(k)), m = W.by[q]; if (m) h.byId.push(pRow(W, m)); } }
+  const c = [...h.want]; for (const r of await get(`search/n/${(c[0].codePointAt(0) * 31 + (c[1]?.codePointAt(0) || 0)) % 256}.json`) || []) h.put(r);
+}
+// whiteoutstats 전체 검색 (한 번에 100명까지 준다). 안 되면 null
+const wide = q => fetch(`${REFRESH}/x/s?q=${encodeURIComponent(q)}`).then(r => r.ok ? r.json() : null).catch(() => null);
 async function pageFind(q = '', kid = '', as = '') {
   const my = seq, info = await get('search/info.json');
   if (my !== seq) return;
   main.innerHTML = `<section class="hero"><h1>유저 찾기</h1><p>${U.found((info?.count || 0).toLocaleString())}</p></section>${findForm(q, kid)}<div id="ur">${q ? none('찾는 중…') : none('닉네임이나 영주 ID를 적어 주세요. 왕국 번호를 알면 같이 적으면 더 빨리 찾습니다.')}</div>`;
   bindFind(); if (!q) return;
-  const want = nameWords(q).join(''), isId = /^\d{4,}$/.test(q), same = [], near = [], byId = [];
-  const row = (W, m) => [+W.kid, m.c, m.n, W.al[m.a]?.abbr, m.p, m.v];
-  const put = r => { const w = nameWords(r[2]), n = w.join(''); if (n === want) same.push(r); else if (kid ? n.includes(want) : w.some((_, i) => i < 4 && w.slice(i).join('').startsWith(want))) near.push(r); };
+  const h = hits(q, kid), { want, isId, same, near, byId, put } = h;
   if (kid) {
     const W = await world(kid); await loadAll(W); if (my !== seq) return;
-    for (const m of Object.values(W.by)) if (isId && String(m.c) === q) byId.push(row(W, m)); else put(row(W, m));
-  } else {
-    if (isId) { const k = (await get(`search/i/${+q % 256}.json`))?.[q]; if (k) { const W = await world(String(k)), m = W.by[q]; if (m) byId.push(row(W, m)); } }
-    const c = [...want]; for (const r of await get(`search/n/${(c[0].codePointAt(0) * 31 + (c[1]?.codePointAt(0) || 0)) % 256}.json`) || []) put(r);
-  }
+    for (const m of Object.values(W.by)) if (isId && String(m.c) === q) byId.push(pRow(W, m)); else put(pRow(W, m));
+  } else await seek(q, h);
   if (my !== seq) return;
   // '지도에서 보기'로 찾으면 누를 때 지도로 가고, 한 명뿐이면 바로 그 도시를 연다
-  const map = as === 'map', to = r => map ? `#/k/${r[0]}/map/p${r[1]}` : `#/p/${r[0]}/${r[1]}`;
+  const map = as === 'map'; if (map) for (const r of [...byId, ...same, ...near]) found[r[1]] ??= r;
+  const to = r => map ? `#/k/${r[0]}/map/p${r[1]}` : `#/p/${r[0]}/${r[1]}`;
   const jump = () => { const hit = [byId, same, near].find(l => l.length); if (!map || hit?.length !== 1) return false; location.replace(to(hit[0])); return true; };
   if ((kid || byId.length) && jump()) return;
   const order = (a, b) => a[0] - b[0] || (b[4] || 0) - (a[4] || 0); same.sort(order); near.sort(order); // 작은 왕국부터
@@ -331,11 +342,10 @@ async function pageFind(q = '', kid = '', as = '') {
   // 아직 모으지 못한 유저: whiteoutstats 전체 검색에서 더 찾는다 (한 번에 100명까지 준다)
   if (kid || !REFRESH || want.length < 2) return draw();
   note = WAIT; draw();
-  const more = await fetch(`${REFRESH}/x/s?q=${encodeURIComponent(q)}`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const more = await wide(q);
   if (my !== seq) return;
   note = !more ? '전체 검색이 잠시 되지 않아 모아 둔 유저만 나옵니다. 잠시 뒤에 다시 찾아 주세요.' : more.length >= 100 ? '같은 이름이 많아 일부만 나옵니다. 왕국 번호를 같이 적으면 그 왕국의 모든 유저 중에서 찾습니다.' : '';
-  const have = new Set([...byId, ...same, ...near].map(r => +r[1]));
-  for (const r of more || []) { found[r[1]] = r; if (have.has(+r[1])) continue; have.add(+r[1]); if (isId && String(r[1]) === q) byId.push(r); else put(r); }
+  h.add(more || []);
   if (!note && jump()) return;
   same.sort(order); near.sort(order); draw();
 }
@@ -773,6 +783,15 @@ const fcOf = f => f >= 35 ? Math.floor((f - 30) / 5) : 0;
 const shieldOf = m => m.sh * 1000 > Date.now();
 const left = s => { const m = Math.max(1, Math.round((s * 1000 - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return U.dur(d, h, m % 60); };
 const houses = {};
+// 멀리서 보이는 집. 조각 4개를 그림 한 장으로 묶어 빨리 그린다
+const house = c => houses[c] ??= URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -10 20 18" width="80" height="72"><ellipse cx="2" cy="4" rx="8" ry="3" fill="#5d6390" opacity=".4"/><path d="M-6 3v-6l6-5 6 5v6z" fill="${c}"/><path d="M-8-2 0-9l8 7-2 1-6-5-6 5z" fill="#fff"/><path d="M-1.5 3v-4h3v4z" fill="#ffd257"/></svg>`], { type: 'image/svg+xml' }));
+// 시설을 많이 가진 연맹 셋만 색을 준다
+function hues(W) {
+  const cnt = {}, col = {};
+  for (const f of W.fs) if (f.owner?.aid) cnt[f.owner.aid] = (cnt[f.owner.aid] || 0) + (+f.level || 1);
+  Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([aid], i) => col[aid] = ['#1f74d8', '#e0601f', '#008f73'][i]);
+  return col;
+}
 const DOME = '<g class="dome"><path d="M-1.4 .1A1.4 1.45 0 0 1 1.4 .1A1.4 .85 0 0 1-1.4 .1Z" fill="url(#dome)" stroke="#8fe6ff" stroke-width=".05"/><path d="M-1.1-.3A1.15 1.15 0 0 1-.35-1.05" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".08" stroke-linecap="round"/></g>';
 const pen = document.createElement('canvas').getContext('2d');
 const cityPic = m => `data/img/skin_icon_${m.sk || 6000010 + Math.min(8, fcOf(m.f))}.png`;
@@ -819,10 +838,7 @@ function territory(T, color) {
 }
 
 function kMap(W, head, focus = '') {
-  const cnt = {};
-  for (const f of W.fs) if (f.owner?.aid) cnt[f.owner.aid] = (cnt[f.owner.aid] || 0) + (+f.level || 1);
-  const col = {}; Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([aid], i) => col[aid] = ['#1f74d8', '#e0601f', '#008f73'][i]);
-  const color = aid => col[aid] || '#59617f';
+  const col = hues(W), color = aid => col[aid] || '#59617f';
   const placed = W.members.filter(m => m.x);
   const pts = [...[...W.fs, ...LANDMARK].filter(f => isNum(f.x)).map(f => ({ f, x: f.x, y: f.y, a: f.owner?.aid })), ...[...placed].reverse().map(m => ({ m, x: m.x, y: m.y, a: m.a }))].sort((a, b) => !a.m - !b.m ? (a.m ? 1 : -1) : (b.x + b.y) - (a.x + a.y));
   for (const o of pts) { const d = o.m ? 1 : o.f.landmark ? 0 : 1.5; o.X = o.x + d; o.Y = o.y + d; }
@@ -830,8 +846,6 @@ function kMap(W, head, focus = '') {
   const at = (x, y) => { const [X, Y] = proj(x, y); return `data-x="${X.toFixed(1)}" data-y="${Y.toFixed(1)}"`; };
   const plate = (text, aid, y, cls) => { const w = [...text].reduce((s, ch) => s + (ch.charCodeAt(0) > 255 ? 12 : 8), 0) + 26; return `<g class="${cls}" transform="translate(${-w / 2} ${y})"><rect width="${w}" height="18" rx="4" fill="#1b2238" fill-opacity=".86"/><path d="M2-2h16v21l-8-4-8 4z" fill="${color(aid)}"/>${W.al[aid]?.flag ? `<image href="${esc(pic(W.al[aid].flag))}" x="-1" y="-5" width="22" height="22"/>` : ''}<text x="22" y="13.5">${esc(text)}</text></g>`; };
   const artOf = f => f.art || `facility_${Math.min(4, Math.max(1, +f.level || 1))}`;
-  // 멀리서 보이는 집. 조각 4개를 그림 한 장으로 묶어 빨리 그린다
-  const house = c => houses[c] ??= URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-9 -10 20 18" width="80" height="72"><ellipse cx="2" cy="4" rx="8" ry="3" fill="#5d6390" opacity=".4"/><path d="M-6 3v-6l6-5 6 5v6z" fill="${c}"/><path d="M-8-2 0-9l8 7-2 1-6-5-6 5z" fill="#fff"/><path d="M-1.5 3v-4h3v4z" fill="#ffd257"/></svg>`], { type: 'image/svg+xml' }));
   const facTag = (o, i) => `<g class="mk" data-i="${i}">${bld(artOf(o.f))}<g class="low" data-f="${artFoot(artOf(o.f))}">${plate(o.f.landmark ? o.f.name : o.f.owner?.abbr || '빈 시설', o.a, -8, 'fp')}</g></g>`;
   const dotTag = (o, i) => `<image class="dot" data-i="${i}" href="${house(color(o.a))}" x="-9" y="-10" width="20" height="18"/>`;
   const cityTag = (o, i) => `<g class="mk" data-i="${i}"><g class="cty"><path d="M-1 0 0-.7 1 0 0 .7z" fill="${color(o.a)}" fill-opacity=".4" stroke="${color(o.a)}" stroke-width=".06"/><image href="${cityPic(o.m)}" x="-1.25" y="-1.1" width="2.5" height="1.86"/>${shieldOf(o.m) ? DOME : ''}</g></g>`;
@@ -991,10 +1005,206 @@ function kMap(W, head, focus = '') {
   find(); draw(); new ResizeObserver(() => { size(); lastK = 0; draw(); }).observe(svg);
   if (focus[0] === 'p') {
     const c = focus.slice(1), m = W.by[c];
-    if (m?.x) { go(m.x + 1, m.y + 1); pop(pts[idx.get(m)]); box.scrollIntoView({ block: 'center' }); }
-    else { $('#mq').value = m?.n || c; find(); } // 위치를 모르면 옆 목록에 그렇게 나온다
+    if (m?.x) { go(m.x + 1, m.y + 1); pop(pts[idx.get(m)]); }
+    else { // 오래 접속하지 않으면 도시가 지도에서 사라진다
+      const p = $('#pop'); p.hidden = false;
+      p.innerHTML = `${face(m?.v || found[c]?.[5])}<div class="nm"><b>${esc(m?.n || found[c]?.[2] || 'ID ' + c)}</b><small>지도에 도시가 없습니다. 오래 접속하지 않은 유저일 수 있습니다.</small></div><div class="pb"><a class="btn" href="#/p/${W.kid}/${esc(c)}">프로필</a></div><button class="px" aria-label="닫기">✕</button>`;
+      p.querySelector('.px').onclick = () => { p.hidden = true; };
+    }
+    box.scrollIntoView({ block: 'center' });
   }
   if (focus[0] === 'a') toHive();
+}
+
+// ── 7-2. 전체 왕국 지도 ──────────────────────
+// 왕국 하나가 마름모 한 칸. 가장 오래된 왕국이 가운데, 번호가 커질수록 바깥이다.
+// 칸 안의 무늬는 실제 도시 자리를 24×24 로 줄인 것 (scripts/atlas.py 가 만드는 atlas.json)
+const PITCH = 1270, GAP = (PITCH - 1200) / 2, DARK = [0, .42, .68, .9]; // DARK: 도시가 많은 칸일수록 진하게
+// 두 화면 [가운데 x, y, 너비] 사이를 멀리 보기·가까이 보기를 섞어 매끄럽게 잇는 길 (van Wijk, Nuij 2003)
+function flight([x0, y0, w0], [x1, y1, w1]) {
+  const R = 1.4, dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy);
+  if (d < 1e-3) { const S = Math.abs(Math.log(w1 / w0)) / R, g = w1 < w0 ? -1 : 1; return { S, at: s => [x0 + dx * (S ? s / S : 1), y0 + dy * (S ? s / S : 1), w0 * Math.exp(g * R * s)] }; }
+  const b = (w, g) => -Math.asinh((w1 * w1 - w0 * w0 + g * R ** 4 * d * d) / (2 * w * R * R * d)), r0 = b(w0, 1), r1 = b(w1, -1), c0 = Math.cosh(r0);
+  return { S: (r1 - r0) / R, at: s => { const u = w0 / (R * R * d) * (c0 * Math.tanh(R * s + r0) - Math.sinh(r0)); return [x0 + u * dx, y0 + u * dy, w0 * c0 / Math.cosh(R * s + r0)]; } };
+}
+const mixc = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = c => `rgb(${c})`;
+// 전투력 순위에 따른 칸 색: 1%는 금색, 그다음은 밝은 얼음색에서 어두운 파란색으로
+const tint = t => t < .01 ? [255, 210, 94] : t < .35 ? mixc([226, 240, 255], [150, 185, 242], (t - .01) / .34) : mixc([150, 185, 242], [84, 98, 176], (t - .35) / .65);
+// 캔버스에 그릴 그림. 아직 못 받았으면 null
+const pics = {}, photo = (src, done) => { const i = pics[src] ??= Object.assign(new Image(), { src }); if (done && !i.complete) i.addEventListener('load', done); return i.complete && i.naturalWidth ? i : null; };
+
+async function pageMap() {
+  const my = seq, [K, A] = await Promise.all([kingdoms(), get('atlas.json').catch(() => null)]);
+  if (my !== seq) return;
+  const kids = K.list.map(k => +k.kid).sort((a, b) => a - b), n = Math.ceil(Math.sqrt(kids.length)), full = n * PITCH, c0 = (n - 1) / 2;
+  const cells = Array.from({ length: n * n }, (_, i) => { const a = i % n - c0, b = Math.floor(i / n) - c0; return [i, Math.max(Math.abs(a), Math.abs(b)), Math.atan2(b, a)]; }).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(c => c[0]);
+  const owner = new Int32Array(n * n), spot = {}, hue = {}; kids.forEach((k, i) => { owner[cells[i]] = k; spot[k] = cells[i]; hue[k] = tint((K.by[k].rank - 1) / kids.length); });
+  const N = A?.n || 24, raw = A ? Uint8Array.from(atob(A.d), c => c.charCodeAt(0)) : null, row = Object.fromEntries((A?.k || []).map((k, i) => [k, i * N * N / 4]));
+  const dots = (k, i) => row[k] == null ? 0 : raw[row[k] + (i >> 2)] >> (i & 3) * 2 & 3;
+  const off = k => { const c = spot[k], x = c % n * PITCH + GAP, y = Math.floor(c / n) * PITCH + GAP; return [(x - y) / 2, -(x + y) / 2 * SQ]; };
+
+  main.innerHTML = `<section class="hero"><h1>전체 왕국 지도</h1><p>유저를 찾으면 그 도시까지 날아갑니다. 왕국을 누르면 그 왕국 지도가 열립니다.</p></section>
+  <div class="atl" id="ab"><canvas role="img" aria-label="전체 왕국 지도"></canvas>
+  <div class="seek"><div><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input id="aq" type="text" inputmode="search" enterkeyhint="search" placeholder="닉네임 또는 영주 ID" aria-label="닉네임 또는 영주 ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="al" aria-autocomplete="list"></div><div id="al" role="listbox" aria-label="유저 찾기" hidden></div></div>
+  <div class="atip" id="at" hidden></div><div class="zoom"><button data-z="0.5" aria-label="확대">+</button><button data-z="2" aria-label="축소">−</button><button data-z="0" aria-label="전체 보기">⟲</button></div></div>`;
+  const box = $('#ab'), cv = box.querySelector('canvas'), g = cv.getContext('2d'), inp = $('#aq'), drop = $('#al'), tip = $('#at');
+
+  // 멀리서 보는 전체 그림은 한 번만 그려 둔다
+  const side = n * (innerWidth < 760 ? 28 : 48), all = Object.assign(document.createElement('canvas'), { width: side, height: Math.round(side * SQ) });
+  { const a = all.getContext('2d'), im = a.createImageData(all.width, all.height), px = new Uint32Array(im.data.buffer), pal = {};
+    for (const k of kids) pal[k] = DARK.map(t => { const [r, G, b] = mixc(hue[k], [30, 40, 96], t); return (255 << 24 | b << 16 | G << 8 | r) >>> 0; });
+    for (let Y = 0, i = 0; Y < all.height; Y++) for (let X = 0; X < all.width; X++, i++) {
+      const u = (X + .5) / all.width * full - full / 2, v = full - (Y + .5) / all.height * full, x = v + u, y = v - u;
+      if (x < 0 || y < 0 || x >= full || y >= full) continue;
+      const a = Math.floor(x / PITCH), b = Math.floor(y / PITCH), k = owner[b * n + a], p = x - a * PITCH - GAP, q = y - b * PITCH - GAP;
+      if (k && p >= 0 && q >= 0 && p < 1200 && q < 1200) px[i] = pal[k][dots(k, Math.floor(q * N / 1200) * N + Math.floor(p * N / 1200))];
+    }
+    a.putImageData(im, 0, 0); }
+
+  let bw = 0, bh = 0, wait = 0, go = null; const home = [600, (1200 - full / 2) * SQ];
+  const BAR = 72, fit = () => Math.max(full * 1.05, full * SQ * 1.03 * bw / (bh - BAR)), cam = [...home, 0], center = () => { cam[2] = fit(); cam[0] = home[0]; cam[1] = home[1] - BAR / 2 * cam[2] / bw; }; // 검색창 자리를 비운다
+  const size = () => { bw = box.clientWidth; bh = box.clientHeight; const d = Math.min(2, devicePixelRatio || 1); cv.width = bw * d; cv.height = bh * d; };
+  const later = () => { wait ||= requestAnimationFrame(t => { wait = 0; if (cv.isConnected) frame(t); }); };
+  const land = new Path2D(LAND.map(poly).join('')), river = new Path2D(RIVER.map(r => poly(r).slice(0, -1)).join('')), dia = new Path2D(poly([[0, 0], [1200, 0], [1200, 1200], [0, 1200]]));
+  let gridP = ''; for (let v = 100; v < 1200; v += 100) gridP += `M${proj(v, 0)}L${proj(v, 1200)}M${proj(0, v)}L${proj(1200, v)}`; gridP = new Path2D(gridP);
+  // 도시 자리 무늬는 왕국마다 한 번만 만들어 둔다
+  const shape = {}, ink = Object.fromEntries(kids.map(k => [k, DARK.map(t => rgb(mixc(hue[k], [30, 40, 96], t)))]));
+  const towns = k => shape[k] ??= (() => { const s = 1200 / N, P = [0, 1, 2, 3].map(() => new Path2D()); for (let i = 0; i < N * N; i++) { const l = dots(k, i); if (!l) continue; const r = s * (.2 + l * .1), [X, Y] = proj((i % N + .5) * s, (Math.floor(i / N) + .5) * s), q = P[l]; q.moveTo(X - r, Y); q.lineTo(X, Y - r * SQ); q.lineTo(X + r, Y); q.lineTo(X, Y + r * SQ); } return P; })();
+  const sprites = {}, dot = c => { const i = photo(house(c)); if (!i) return null; return sprites[c] ??= (() => { const s = Object.assign(document.createElement('canvas'), { width: 80, height: 72 }); s.getContext('2d').drawImage(i, 0, 0, 80, 72); return s; })(); };
+  const art = (name, x, y, k, small) => { // 시설 그림. 크기 규칙은 왕국 지도(kMap)와 같다
+    const im = photo(`mapart/${name}.webp`); if (!im) return; const [w, h, ax, ay, px] = ART[name], s = px / w * small * (k < .09 ? Math.max(1, (UNITS[name] || 4.2) / k / px) : 1);
+    if (x > -200 && y > -200 && x < bw + 200 && y < bh + 200) g.drawImage(im, x - ax * s, y - ay * s, w * s, h * s);
+  };
+
+  const draw = () => {
+    const d = cv.width / bw, [cx, cy, w] = cam, k = w / bw, tp = 1200 / k, sx = X => (X - cx) / k + bw / 2, sy = Y => (Y - cy) / k + bh / 2;
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, bw, bh);
+    const near = Math.min(1, Math.max(0, (tp - 56) / 34));
+    if (near < 1) g.drawImage(all, sx(600 - full / 2), sy((1200 - full) * SQ), full / k, full * SQ / k);
+    if (!near) return;
+    // 화면에 들어온 왕국만 하나씩 그린다
+    const X0 = cx - w / 2 - 620, X1 = cx + w / 2 + 620, H = w * bh / bw / 2 + 440, day = Math.min(1, Math.max(0, (tp - 160) / 500)), list = [];
+    const u0 = X0 - 600, u1 = X1 - 600, v0 = 1200 - (cy + H) / SQ, v1 = 1200 - (cy - H) / SQ, clip = v => Math.min(n - 1, Math.max(0, Math.floor(v / PITCH)));
+    for (let j = clip(v0 - u1); j <= clip(v1 - u0); j++) for (let i = clip(v0 + u0); i <= clip(v1 + u1); i++) {
+      const kk = owner[j * n + i]; if (!kk) continue; const [ox, oy] = off(kk); if (ox + 600 < X0 || ox + 600 > X1 || oy + 420 < cy - H || oy + 420 > cy + H) continue; list.push([kk, ox, oy]);
+    }
+    g.globalAlpha = near;
+    for (const [kk, ox, oy] of list) {
+      const W = go?.kid === kk && go.W, base = mixc(hue[kk], [205, 209, 236], day);
+      g.setTransform(d / k, 0, 0, d / k, d * sx(ox), d * sy(oy)); g.fillStyle = rgb(base); g.fill(dia);
+      if (tp > 110) { g.save(); g.clip(dia); g.fillStyle = rgb(mixc(base, [120, 126, 178], .5)); g.fill(land); g.strokeStyle = '#6f90b8'; g.lineWidth = 4; g.stroke(river); if (tp > 400) { g.strokeStyle = '#ffffff47'; g.lineWidth = k; g.stroke(gridP); } g.restore(); }
+      if (W) continue;
+      const P = towns(kk); for (const l of [1, 2, 3]) { g.fillStyle = ink[kk][l]; g.fill(P[l]); }
+    }
+    g.setTransform(d, 0, 0, d, 0, 0);
+    const small = Math.min(1, Math.max(.35, .95 / k));
+    for (const [kk, ox, oy] of list) {
+      const W = go?.kid === kk && go.W, [X, Y] = [sx(ox + 600), sy(oy + 420)];
+      if (W) paintWorld(W, ox, oy, k, small, sx, sy); else if (tp > 110) art('castle', X, Y, k, Math.min(small, tp / 900));
+      if (tp > 64 && tp < 900) { g.globalAlpha = near * Math.min(1, (900 - tp) / 300); g.font = `800 ${Math.min(24, Math.max(11, tp * .12))}px Pretendard, system-ui, sans-serif`; g.textAlign = 'center'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = '#141b40'; g.fillStyle = '#fff'; const y = Y + tp * .24; g.strokeText('#' + kk, X, y); g.fillText('#' + kk, X, y); g.globalAlpha = near; }
+    }
+    if (go?.to) { // 찾아가는 도시
+      const x = sx(go.to[0]), y = sy(go.to[1]) - Math.max(12, 1.1 / k) - 4; g.beginPath(); for (const [a, b] of [[0, 0], [-10, -12], [-4, -12], [-4, -24], [4, -24], [4, -12], [10, -12]]) g.lineTo(x + a, y + b); g.closePath(); g.fillStyle = '#12b5f0'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.fill(); g.stroke();
+    }
+    g.globalAlpha = 1;
+  };
+  const paintWorld = (W, ox, oy, k, small, sx, sy) => {
+    const col = hues(W);
+    W.flat ??= [...[...W.fs, ...LANDMARK, { x: 600, y: 600, art: 'castle', landmark: true }].filter(f => isNum(f.x)).map(f => [f.x + (f.landmark ? 0 : 1.5), f.y + (f.landmark ? 0 : 1.5), f.art || `facility_${Math.min(4, Math.max(1, +f.level || 1))}`]), ...W.members.filter(m => m.x).map(m => [m.x + 1, m.y + 1, '', m]).sort((a, b) => b[0] + b[1] - a[0] - a[1])];
+    for (const [x, y, name, m] of W.flat) {
+      const [px, py] = proj(x, y), X = sx(ox + px), Y = sy(oy + py);
+      if (name) { art(name, X, Y, k, small); continue; }
+      if (X < -60 || Y < -60 || X > bw + 60 || Y > bh + 60) continue;
+      const im = k < .09 && photo(cityPic(m)), s = im || dot(col[m.a] || '#59617f'); if (!s) continue;
+      if (im) g.drawImage(im, X - 1.25 / k, Y - 1.1 / k, 2.5 / k, 1.86 / k); else g.drawImage(s, X - 9 * small, Y - 10 * small, 20 * small, 18 * small);
+    }
+  };
+
+  // 날아가기: 길을 따라 속도를 올렸다가 끝에서 줄인다. 도중에 도착지가 바뀌면 지금 자리에서 길만 다시 잡는다
+  const frame = t => {
+    if (go?.path) {
+      const dt = Math.min(.04, (t - (go.t || t)) / 1000); go.t = t;
+      const rest = go.path.S - go.s; go.v = Math.min(go.v + 5 * dt, 3.3, Math.sqrt(2 * 3.4 * Math.max(0, rest)) + .02); go.s = Math.min(go.path.S, go.s + go.v * dt);
+      const c = go.path.at(go.s); cam[0] = c[0]; cam[1] = c[1]; cam[2] = c[2];
+      draw(); if (go.s >= go.path.S && go.ready) return arrive(go.url);
+      return later();
+    }
+    cam[2] = Math.min(fit(), Math.max(1200 * bw / 420, cam[2])); const lim = full / 2; cam[0] = Math.min(600 + lim, Math.max(600 - lim, cam[0])); cam[1] = Math.min(home[1] + lim * SQ, Math.max(home[1] - lim * SQ, cam[1])); draw();
+  };
+  const arrive = url => { // 왕국 지도가 뒤에서 열리면 그 위로 겹쳐 사라진다
+    const r = cv.getBoundingClientRect(), t0 = performance.now(); go = null; cv.className = 'ghost'; Object.assign(cv.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.append(cv);
+    location.hash = url;
+    const fade = () => { const q = $('.gmap .world')?.getBoundingClientRect(); if (!q && performance.now() - t0 < 6000) return requestAnimationFrame(fade);
+      if (q) cv.style.transform = `translate(${q.left + q.width / 2 - r.left - r.width / 2}px,${q.top + q.height / 2 - r.top - r.height / 2}px)`; cv.style.opacity = 0; setTimeout(() => cv.remove(), 500); };
+    requestAnimationFrame(fade);
+  };
+  const fly = async (kid, c = '', name = '') => {
+    if (go) return; const url = `#/k/${kid}/map${c ? '/p' + c : ''}`;
+    if (!spot[kid] && spot[kid] !== 0 || matchMedia('(prefers-reduced-motion:reduce)').matches) { location.hash = url; return; }
+    const [ox, oy] = off(kid), mw = innerWidth <= 760 ? bw : bw - 314, r = bh / mw, me = go = { kid: +kid, url, s: 0, v: 0, path: null };
+    const head = to => { me.path = flight(cam, to); me.s = 0; later(); };
+    inp.blur(); open(false); box.classList.add('fly'); tip.hidden = false; tip.innerHTML = `<b>#${kid}</b> ${esc(name)}`;
+    head([ox + 600, oy + 420, (r > 1.1 ? 720 : Math.max(MW, MH / r) * 1.04) * bw / mw]);
+    try {
+      const W = await world(String(kid)), rest = loadAll(W);
+      const aim = () => { const m = c && W.by[c]; W.flat = null; if (!m?.x) return; const [X, Y] = proj(m.x + 1, m.y + 1), to = [ox + X, oy + Y];
+        if (me.to && Math.hypot(me.to[0] - to[0], me.to[1] - to[1]) < .01) return; me.to = to;
+        for (const o of W.members) if (o.x && Math.abs(o.x - m.x) < 24 && Math.abs(o.y - m.y) < 24) photo(cityPic(o));
+        head([...to, bw * .0165]); };
+      me.W = W; aim(); await rest; aim();
+    } catch (e) { console.error(e); }
+    me.ready = true; later();
+  };
+  for (const a of Object.keys(ART)) photo(`mapart/${a}.webp`, later);
+
+  // 찾는 동안 아래로 펼쳐지는 목록
+  let rows = [], on = 0, turn = 0, timer = 0, asked = null, enter = false; const wides = {};
+  const open = v => { drop.hidden = !v; inp.setAttribute('aria-expanded', v); };
+  const mark = i => { on = i; drop.querySelectorAll('.fl').forEach((b, j) => { b.classList.toggle('on', j === on); b.setAttribute('aria-selected', j === on); }); const b = drop.querySelector('.on'); if (b) { inp.setAttribute('aria-activedescendant', b.id); b.scrollIntoView({ block: 'nearest' }); } else inp.removeAttribute('aria-activedescendant'); };
+  const paint = (h, kid, note) => {
+    const strong = (a, b) => (b[4] || 0) - (a[4] || 0), first = r => nameWords(r[2]).join('').startsWith(h.want), key = rows[on]?.[1];
+    rows = [...(kid ? [[+kid]] : []), ...h.byId, ...h.same.sort(strong), ...h.near.sort((a, b) => first(b) - first(a) || strong(a, b))].slice(0, 100);
+    drop.innerHTML = rows.map((r, i) => `<button class="fl" type="button" role="option" tabindex="-1" id="ao${i}" data-i="${i}">${r[1] ? `${face(r[5])}<span class="nm"><b>${esc(r[2])}</b><small>${r[3] ? `[${esc(r[3])}] ` : ''}ID ${r[1]}</small></span><span class="xy">#${r[0]}<small>${r[4] ? fmt(r[4]) : ''}</small></span>` : `<span class="pinb">⌖</span><span class="nm"><b>#${r[0]}</b><small>왕국 지도</small></span><span class="xy"><small>${U.kRank(K.by[r[0]].rank.toLocaleString())}</small></span>`}</button>`).join('') + (note ? none(note) : rows.length ? '' : none('찾는 플레이어가 없습니다.'));
+    open(true); mark(Math.max(0, rows.findIndex(r => key && r[1] === key)));
+  };
+  const look = async () => {
+    clearTimeout(timer); const text = asked = inp.value.trim(), t = ++turn, q = enter || !inp.matches(':focus') ? text : text.replace(/(.)[ㄱ-ㅣ]$/, '$1'), kid = q.replace(/^#/, ''); // 아직 다 치지 않은 글자는 빼고 찾는다
+    if (!q) { rows = []; return open(false); }
+    const num = /^\d{1,5}$/.test(kid) && K.by[+kid] ? String(+kid) : '', h = hits(q, ''); if (!h.want) return;
+    await seek(q, h).catch(() => { }); if (t !== turn || !cv.isConnected) return;
+    const more = REFRESH && h.want.length > 1 && !num; paint(h, num, more ? WAIT : '');
+    if (more) timer = setTimeout(async () => { const r = wides[q] ??= await wide(q); if (t !== turn || !cv.isConnected) return; h.add(r || []); paint(h, num, r ? '' : '전체 검색이 잠시 되지 않아 모아 둔 유저만 나옵니다. 잠시 뒤에 다시 찾아 주세요.'); }, 500);
+  };
+  const choose = i => { const r = rows[i]; if (!r) return; if (r[1]) found[r[1]] ??= r; fly(r[0], r[1], r[2]); };
+  const submit = async () => { enter = true; if (asked !== inp.value.trim()) await look(); enter = false; choose(on); };
+  inp.oninput = () => { clearTimeout(timer); timer = setTimeout(look, 180); };
+  inp.onkeydown = e => {
+    if (e.key === 'Enter') { if (e.isComposing) enter = true; else { e.preventDefault(); submit(); } }
+    else if (e.key === 'Escape') open(false);
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && rows.length && !e.isComposing) { e.preventDefault(); open(true); mark((on + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length); }
+  };
+  inp.addEventListener('compositionend', () => { if (enter) submit(); }); inp.onfocus = () => { if (rows.length) open(true); if (innerWidth <= 760) box.scrollIntoView({ block: 'start', behavior: 'smooth' }); }; // 휴대폰은 화면 키보드가 목록을 가리지 않게 올린다
+  drop.onpointerdown = e => { if (e.pointerType === 'mouse') e.preventDefault(); }; // 누르는 동안 입력칸이 닫히지 않게
+  drop.onclick = e => { const b = e.target.closest('.fl'); if (b) choose(+b.dataset.i); };
+
+  // 끌기, 확대, 왕국 누르기
+  const zoom = (z, fx = .5, fy = .5) => { if (go) return; if (!z) { center(); return later(); } const o = cam[2], w = Math.min(fit(), Math.max(1200 * bw / 420, o * z)); cam[0] += (o - w) * (fx - .5); cam[1] += (o - w) * bh / bw * (fy - .5); cam[2] = w; later(); };
+  const under = e => { const r = cv.getBoundingClientRect(), k = cam[2] / bw, u = cam[0] + (e.clientX - r.left - bw / 2) * k - 600, v = 1200 - (cam[1] + (e.clientY - r.top - bh / 2) * k) / SQ, a = Math.floor((v + u) / PITCH), b = Math.floor((v - u) / PITCH); return a >= 0 && b >= 0 && a < n && b < n ? owner[b * n + a] : 0; };
+  box.querySelectorAll('[data-z]').forEach(b => b.onclick = () => zoom(+b.dataset.z));
+  cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(e.deltaY < 0 ? .8 : 1.25, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, { passive: false });
+  const ptr = new Map(); let moved = false, gap = 0, start = null; const spread = () => { const [a, b] = [...ptr.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  cv.onpointerdown = e => { inp.blur(); open(false); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) { moved = false; start = [e.clientX, e.clientY]; } else { moved = true; gap = spread(); } };
+  cv.onpointermove = e => {
+    if (go) return; const p = ptr.get(e.pointerId);
+    if (!p) { const k = e.pointerType === 'mouse' ? under(e) : 0; tip.hidden = !k; if (k) tip.innerHTML = `<b>#${k}</b> ${U.kRank(K.by[k].rank.toLocaleString())}`; return; }
+    if (ptr.size === 1) { if (!moved && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6) return; if (!moved) { moved = true; cv.setPointerCapture(e.pointerId); } const k = cam[2] / bw; cam[0] -= (e.clientX - p[0]) * k; cam[1] -= (e.clientY - p[1]) * k; }
+    ptr.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptr.size === 2) { const s = spread(), r = cv.getBoundingClientRect(), [a, b] = [...ptr.values()]; if (gap && s) zoom(gap / s, ((a[0] + b[0]) / 2 - r.left) / r.width, ((a[1] + b[1]) / 2 - r.top) / r.height); gap = s; } else later();
+  };
+  cv.onpointerup = cv.onpointercancel = cv.onpointerleave = e => { ptr.delete(e.pointerId); if (e.type === 'pointerleave' && !go) tip.hidden = true; };
+  cv.onclick = e => { const k = !moved && !go && under(e); if (k) fly(k); };
+  size(); center(); draw(); new ResizeObserver(() => { if (cv.parentNode !== box || !box.clientWidth || box.clientWidth === bw && box.clientHeight === bh) return; const whole = cam[2] >= fit() * .999; size(); if (whole && !go) center(); later(); }).observe(box);
+  if (matchMedia('(hover:hover)').matches) inp.focus({ preventScroll: true });
 }
 
 // ── 데이터 분석 ──────────────────────────
@@ -1211,7 +1421,7 @@ async function route() {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };
