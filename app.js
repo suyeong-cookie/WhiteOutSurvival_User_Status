@@ -298,10 +298,10 @@ async function pageKingdoms() {
 // ── 유저 찾기 ──────────────────────────
 // nameWords 와 색인 번호는 scripts/fetch.py 의 name_words, name_shards 와 같아야 한다
 const nameWords = s => { const n = String(s ?? '').normalize('NFKC').toLowerCase(); return n.match(/[\p{L}\p{N}]+/gu) || [n.replace(/\s+/g, '')]; };
-const findForm = (q = '', kid = '') => `<form class="uf" role="search"><h2>유저 찾기</h2><div><input id="uq" type="search" placeholder="닉네임 또는 영주 ID" value="${esc(q)}" aria-label="닉네임 또는 영주 ID" autocomplete="off"><input id="uk" inputmode="numeric" placeholder="왕국 번호 (선택)" value="${esc(kid)}" aria-label="왕국 번호, 안 적어도 됩니다"><button class="btn">찾기</button></div></form>`;
-const bindFind = () => { $('.uf').onsubmit = e => { e.preventDefault(); const q = $('#uq').value.trim(), k = $('#uk').value.replace(/\D/g, ''); if (q) location.hash = `#/find/${encodeURIComponent(q)}${k ? '/' + k : ''}`; else if (k) location.hash = `#/k/${k}/players`; else $('#uq').focus(); }; };
+const findForm = (q = '', kid = '') => `<form class="uf" role="search"><h2>유저 찾기</h2><div><input id="uq" type="search" placeholder="닉네임 또는 영주 ID" value="${esc(q)}" aria-label="닉네임 또는 영주 ID" autocomplete="off"><input id="uk" inputmode="numeric" placeholder="왕국 번호 (선택)" value="${esc(kid)}" aria-label="왕국 번호, 안 적어도 됩니다"><button class="btn">찾기</button><button class="btn" name="map">지도에서 보기</button></div></form>`;
+const bindFind = () => { $('.uf').onsubmit = e => { e.preventDefault(); const q = $('#uq').value.trim(), k = $('#uk').value.replace(/\D/g, ''), map = e.submitter?.name === 'map'; if (q) location.hash = `#/find/${encodeURIComponent(q)}${k || map ? '/' + k : ''}${map ? '/map' : ''}`; else if (k) location.hash = `#/k/${k}/${map ? 'map' : 'players'}`; else $('#uq').focus(); }; };
 const WAIT = '전체 유저에서 더 찾는 중…';
-async function pageFind(q = '', kid = '') {
+async function pageFind(q = '', kid = '', as = '') {
   const my = seq, info = await get('search/info.json');
   if (my !== seq) return;
   main.innerHTML = `<section class="hero"><h1>유저 찾기</h1><p>${U.found((info?.count || 0).toLocaleString())}</p></section>${findForm(q, kid)}<div id="ur">${q ? none('찾는 중…') : none('닉네임이나 영주 ID를 적어 주세요. 왕국 번호를 알면 같이 적으면 더 빨리 찾습니다.')}</div>`;
@@ -317,11 +317,15 @@ async function pageFind(q = '', kid = '') {
     const c = [...want]; for (const r of await get(`search/n/${(c[0].codePointAt(0) * 31 + (c[1]?.codePointAt(0) || 0)) % 256}.json`) || []) put(r);
   }
   if (my !== seq) return;
+  // '지도에서 보기'로 찾으면 누를 때 지도로 가고, 한 명뿐이면 바로 그 도시를 연다
+  const map = as === 'map', to = r => map ? `#/k/${r[0]}/map/p${r[1]}` : `#/p/${r[0]}/${r[1]}`;
+  const jump = () => { const hit = [byId, same, near].find(l => l.length); if (!map || hit?.length !== 1) return false; location.replace(to(hit[0])); return true; };
+  if ((kid || byId.length) && jump()) return;
   const order = (a, b) => a[0] - b[0] || (b[4] || 0) - (a[4] || 0); same.sort(order); near.sort(order); // 작은 왕국부터
-  const list = (t, rows, max) => rows.length ? `<section class="card"><h2>${t} ${U.p(rows.length.toLocaleString())}</h2>${rows.slice(0, max).map(r => `<a class="li ur" href="#/p/${r[0]}/${r[1]}"><span class="kno">#${r[0]}</span>${face(r[5])}<span class="nm"><b>${esc(r[2])}</b><small>${r[3] ? `[${esc(r[3])}] ` : ''}ID ${r[1]}</small></span><span class="val">${r[4] ? fmt(r[4]) : ''}</span></a>`).join('')}${rows.length > max ? `<div class="pager"><button class="btn" data-more>더 보기</button></div>` : ''}</section>` : '';
+  const list = (t, rows, max) => rows.length ? `<section class="card"><h2>${t} ${U.p(rows.length.toLocaleString())}</h2>${rows.slice(0, max).map(r => `<a class="li ur" href="${to(r)}"><span class="kno">#${r[0]}</span>${face(r[5])}<span class="nm"><b>${esc(r[2])}</b><small>${r[3] ? `[${esc(r[3])}] ` : ''}ID ${r[1]}</small></span><span class="val">${r[4] ? fmt(r[4]) : ''}</span></a>`).join('')}${rows.length > max ? `<div class="pager"><button class="btn" data-more>더 보기</button></div>` : ''}</section>` : '';
   let max = 50, note = '';
   const draw = () => {
-    $('#ur').innerHTML = (note && none(note)) + (list('영주 ID가 같은 유저', byId, max) + list('닉네임이 같은 유저', same, max) + list('비슷한 닉네임', near, max) || note !== WAIT && `<section class="card"><p style="margin:0"><b>찾지 못했습니다.</b> 닉네임을 앞 글자부터 정확히 적거나 왕국 번호를 같이 적어 보세요. 아직 수집하지 않은 유저일 수도 있습니다.</p></section>` || '');
+    $('#ur').innerHTML = (note && none(note)) + (map && byId.length + same.length + near.length ? none('유저를 누르면 지도에서 위치를 보여 줍니다.') : '') + (list('영주 ID가 같은 유저', byId, max) + list('닉네임이 같은 유저', same, max) + list('비슷한 닉네임', near, max) || note !== WAIT && `<section class="card"><p style="margin:0"><b>찾지 못했습니다.</b> 닉네임을 앞 글자부터 정확히 적거나 왕국 번호를 같이 적어 보세요. 아직 수집하지 않은 유저일 수도 있습니다.</p></section>` || '');
     $('#ur').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { max += 100; draw(); });
   };
   // 아직 모으지 못한 유저: whiteoutstats 전체 검색에서 더 찾는다 (한 번에 100명까지 준다)
@@ -332,6 +336,7 @@ async function pageFind(q = '', kid = '') {
   note = !more ? '전체 검색이 잠시 되지 않아 모아 둔 유저만 나옵니다. 잠시 뒤에 다시 찾아 주세요.' : more.length >= 100 ? '같은 이름이 많아 일부만 나옵니다. 왕국 번호를 같이 적으면 그 왕국의 모든 유저 중에서 찾습니다.' : '';
   const have = new Set([...byId, ...same, ...near].map(r => +r[1]));
   for (const r of more || []) { found[r[1]] = r; if (have.has(+r[1])) continue; have.add(+r[1]); if (isId && String(r[1]) === q) byId.push(r); else put(r); }
+  if (!note && jump()) return;
   same.sort(order); near.sort(order); draw();
 }
 const found = {}; // 전체 검색에서 찾은 유저 (프로필을 처음 열 때 씀)
@@ -750,8 +755,8 @@ async function pageVsp(A, B) {
 
 // ── 7. 지도 ─────────────────────────────
 
-// 마름모 지도: 왼쪽이 (0,0), X는 오른쪽 아래로, Y는 오른쪽 위로 커진다
-const SQ = .7, MW = 1200, MH = 1200 * SQ, proj = (x, y) => [(x + y) / 2, (600 + (x - y) / 2) * SQ];
+// 마름모 지도: 아래쪽이 (0,0), X는 오른쪽 위로, Y는 왼쪽 위로 커진다
+const SQ = .7, MW = 1200, MH = 1200 * SQ, proj = (x, y) => [600 + (x - y) / 2, (1200 - (x + y) / 2) * SQ];
 const ago = t => { if (!t) return ''; const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? U.ago(m, 'm') : m < 1440 ? U.ago(Math.floor(m / 60), 'h') : U.ago(Math.floor(m / 1440), 'd'); };
 const poly = p => p.map((q, i) => (i ? 'L' : 'M') + proj(...q).map(v => v.toFixed(1)).join(' ')).join('') + 'Z';
 const LAND = [ // 눈밭 무늬 (장식)
@@ -819,7 +824,7 @@ function kMap(W, head, focus = '') {
   const col = {}; Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([aid], i) => col[aid] = ['#1f74d8', '#e0601f', '#008f73'][i]);
   const color = aid => col[aid] || '#59617f';
   const placed = W.members.filter(m => m.x);
-  const pts = [...[...W.fs, ...LANDMARK].filter(f => isNum(f.x)).map(f => ({ f, x: f.x, y: f.y, a: f.owner?.aid })), ...[...placed].reverse().map(m => ({ m, x: m.x, y: m.y, a: m.a }))].sort((a, b) => !a.m - !b.m ? (a.m ? 1 : -1) : (a.x - a.y) - (b.x - b.y));
+  const pts = [...[...W.fs, ...LANDMARK].filter(f => isNum(f.x)).map(f => ({ f, x: f.x, y: f.y, a: f.owner?.aid })), ...[...placed].reverse().map(m => ({ m, x: m.x, y: m.y, a: m.a }))].sort((a, b) => !a.m - !b.m ? (a.m ? 1 : -1) : (b.x + b.y) - (a.x + a.y));
   for (const o of pts) { const d = o.m ? 1 : o.f.landmark ? 0 : 1.5; o.X = o.x + d; o.Y = o.y + d; }
   const idx = new Map(pts.map((o, i) => [o.m || o.f, i]));
   const at = (x, y) => { const [X, Y] = proj(x, y); return `data-x="${X.toFixed(1)}" data-y="${Y.toFixed(1)}"`; };
@@ -838,7 +843,7 @@ function kMap(W, head, focus = '') {
     return `<g class="mk"><g class="nmp"><g class="np"><rect x="${x.toFixed(1)}" y="-8" width="${w.toFixed(1)}" height="16" rx="3"/><text x="${(x + (f ? 16 : 6)).toFixed(1)}" y="4">${esc(s)}</text></g>${!f ? '' : n ? `<use class="lv" style="--x:${(x + 1).toFixed(1)}px" href="#fc${n}" x="-11.5" y="-12" width="23" height="24"/>` : `<g class="lv" style="--x:${(x + 1).toFixed(1)}px"><circle r="9.5"/><text class="no2" y="4">${o.m.f}</text></g>`}</g></g>`;
   };
   let grid = ''; for (let v = 100; v < 1200; v += 100) grid += `<path d="M${proj(v, 0)}L${proj(v, 1200)}M${proj(0, v)}L${proj(1200, v)}"/>`;
-  let axis = ''; for (let v = 200; v < 1200; v += 200) axis += `<g ${at(v, 0)}><text x="-8" y="14" text-anchor="end">X ${v}</text></g><g ${at(0, v)}><text x="-8" y="-4" text-anchor="end">Y ${v}</text></g>`;
+  let axis = ''; for (let v = 200; v < 1200; v += 200) axis += `<g ${at(v, 0)}><text x="8" y="14">X ${v}</text></g><g ${at(0, v)}><text x="-8" y="14" text-anchor="end">Y ${v}</text></g>`;
   // 멀리서는 연맹 본거지 이름표
   const med = a => [...a].sort((x, y) => x - y)[a.length >> 1];
   const hives = W.alliances.map(a => { const ms = placed.filter(m => m.a === a.aid); return ms.length >= 8 ? { a, n: ms.length, x: med(ms.map(m => m.x)), y: med(ms.map(m => m.y)) } : null; }).filter(Boolean).sort((a, b) => b.n - a.n);
@@ -879,7 +884,7 @@ function kMap(W, head, focus = '') {
   get(`terr/${W.kid}.json`).then(T => {
     if (!T?.a?.length || !svg.isConnected) return;
     const mk = (k, rows, f) => rows.filter(r => r[2] >= 0).map(r => ({ k, x: r[0], y: r[1], al: T.a[r[2]], name: WOBJ[k][0], ...f?.(r) }));
-    objs = [...mk('banner', T.b, r => ({ st: r[3] })), ...mk('hq', T.h), ...mk('trap', T.t, r => ({ name: U.trap(r[3] === 19 ? 2 : 1), ms: r[4], next: r[5] }))].sort((a, b) => (a.x - a.y) - (b.x - b.y));
+    objs = [...mk('banner', T.b, r => ({ st: r[3] })), ...mk('hq', T.h), ...mk('trap', T.t, r => ({ name: U.trap(r[3] === 19 ? 2 : 1), ms: r[4], next: r[5] }))].sort((a, b) => (b.x + b.y) - (a.x + a.y));
     $('#ter').innerHTML = territory(T, tcolor); $('#stl').hidden = false;
     find(); draw();
   }).catch(() => { });
@@ -984,7 +989,11 @@ function kMap(W, head, focus = '') {
   };
   svg.onclick = e => { const g = near && !e.target.closest('[data-w]') ? exact(e) || e.target.closest('.bld')?.closest('.mk') : e.target.closest('[data-i]'); if (g && !moved) { const o = pts[g.dataset.i]; if (o.m && !near) { go(o.X, o.Y); } else pin(o.X, o.Y); pop(o); } const w = e.target.closest('[data-w]'); if (w && !moved) { const o = objs[w.dataset.w]; pin(mid2(o), mid3(o)); pop(o); } };
   find(); draw(); new ResizeObserver(() => { size(); lastK = 0; draw(); }).observe(svg);
-  if (focus[0] === 'p' && W.by[focus.slice(1)]?.x) { const m = W.by[focus.slice(1)]; go(m.x + 1, m.y + 1); if (idx.has(m)) pop(pts[idx.get(m)]); }
+  if (focus[0] === 'p') {
+    const c = focus.slice(1), m = W.by[c];
+    if (m?.x) { go(m.x + 1, m.y + 1); pop(pts[idx.get(m)]); box.scrollIntoView({ block: 'center' }); }
+    else { $('#mq').value = m?.n || c; find(); } // 위치를 모르면 옆 목록에 그렇게 나온다
+  }
   if (focus[0] === 'a') toHive();
 }
 
