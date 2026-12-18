@@ -12,8 +12,8 @@
   },
   "verdict": { "yes": "Confermata", "no": "Non confermata", "part": "In parte confermata", "hold": "Incerta" },
   "top": [
-    ["{s_early}", "dei giocatori che hanno lasciato lo ha fatto entro due mesi", 14],
-    ["{q10}", "dei giocatori arrivati alla fornace 10 ha lasciato prima di superare il livello 14", 15],
+    ["{s_early}", "dei giocatori che hanno lasciato lo ha fatto entro due mesi", 13],
+    ["{q10}", "dei giocatori arrivati alla fornace 10 ha lasciato prima di superare il livello 14", 14],
     ["{l_power}", "della potenza di uno stato è dei giocatori free e light", 3],
     ["{f_x}x", "i combattimenti delle balene rispetto ai paganti di rango simile", 5]
   ],
@@ -37,7 +37,6 @@
     "moved": "Quota da altri stati", "serversH": "Stati", "yearTick": "{y}a", "months": "{a}–{b} mesi", "monthsUp": "{a}+ mesi",
     "count": { "older_only": "Solo da stati più vecchi", "both_ways": "Da stati più vecchi o più nuovi" },
     "langH": "Lingua", "lang": { "arab": "Arabo", "en": "Inglese", "ko": "Coreano", "fr": "Francese", "tr": "Turco", "zh_tw": "Cinese (trad.)", "de": "Tedesco", "ja": "Giapponese", "pl": "Polacco", "es": "Spagnolo", "ru": "Russo", "id": "Indonesiano", "pt": "Portoghese", "th": "Thailandese" },
-    "shield": "Uso dello scudo", "dist": "Distanza dal centro mappa (caselle)",
     "stayH": "Tempo dall’apertura", "day": "Dopo {d} giorni", "stay": "Ancora in gioco", "kingdom": "Stato {k}",
     "furH": "Fascia di fornace", "fur": { "1": "Sotto il livello 10", "10": "Livelli 10–14", "15": "Livelli 15–19", "20": "Livelli 20–24", "25": "Livelli 25–29", "30": "Dal livello 30 a FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 o superiore" }, "reached": "Giocatori che l’hanno raggiunta", "stopped": "Hanno lasciato in questa fascia",
     "left": "Quota che ha lasciato",
@@ -50,24 +49,24 @@
   },
   "topics": [
     {
-      "id": "pay", "name": "Giocatori paganti", "items": [1, 2, 3, 4, 13],
+      "id": "pay", "name": "Giocatori paganti", "items": [1, 2, 3, 4, 12],
       "head": "Come sono stati individuati i paganti",
       "note": "I dati sui pagamenti non sono pubblici, quindi la spesa è stata stimata da skin della città ed equipaggiamento. Per i primi 100 degli stati seguiti per intero guardiamo anche la skin di marcia: città base, pupazzo di neve o fungo con un’altra marcia conta come spesa bassa/media. Le quote si basano su {full_people} giocatori in {full_servers} stati."
     },
     {
-      "id": "whale", "name": "Balene", "items": [5, 6, 7, 8],
+      "id": "whale", "name": "Balene", "items": [5, 6, 7],
       "head": "Come sono state studiate le balene",
       "steps": [["Trovare le balene", "{whales} giocatori con una skin Sfera di Ghiaccio I–VI sono stati considerati balene."], ["Trovare giocatori simili", "Nello stesso stato sono stati scelti i tre paganti più vicini per rango."], ["Confrontarli", "Così si riducono le differenze dovute all’essere forti e si vede cosa è proprio delle balene."]],
-      "note": "Le ipotesi 5 e 6 usano questo metodo. Per la 7 e la 8 il metodo è indicato su ogni scheda."
+      "note": "Le ipotesi 5 e 6 usano questo metodo. Per la 7 il metodo è indicato sulla sua scheda."
     },
     {
-      "id": "churn", "name": "Abbandoni", "items": [14, 15, 16, 17, 18, 19],
+      "id": "churn", "name": "Abbandoni", "items": [13, 14, 15, 16, 17, 18],
       "head": "Come sono stati trovati i giocatori che hanno lasciato",
       "steps": [["Confrontare elenco e mappa", "Dopo una lunga assenza una città sparisce dalla mappa. Sono stati selezionati i giocatori presenti nell’elenco di un’alleanza ma non sulla mappa."], ["Verificare che funzioni", "Negli stati seguiti ogni giorno, {ck_off} di questi giocatori non si collegava da più di 7 giorni."], ["Confrontare giocatori simili", "I giocatori più deboli lasciano più spesso. Per eliminare questo effetto sono stati confrontati giocatori di potenza simile."]],
       "note": "Le ipotesi 14, 15 e 19 usano direttamente l’ultimo accesso."
     },
     {
-      "id": "kingdom", "name": "Stati", "items": [9, 10, 11, 12, 20, 21, 22],
+      "id": "kingdom", "name": "Stati", "items": [8, 9, 10, 11, 19, 20, 21],
       "head": "Come sono stati confrontati gli stati",
       "steps": [["Raggruppare stati simili", "La popolazione cambia molto con l’età, quindi sono stati raggruppati stati di età simile."], ["Confrontare le popolazioni", "In ogni fascia d’età le popolazioni sono state confrontate per numero di balene o distacco tra alleanze."], ["Stimare lo stato d’origine", "Gli ID dei governatori crescono nell’ordine di creazione degli account. Indicano più o meno in quale stato ha iniziato un giocatore."]]
     }
@@ -151,17 +150,6 @@
       "caution": "Non è ancora chiaro se le balene si siano spostate insieme o siano cresciute insieme competendo nello stesso stato."
     },
     {
-      "title": "Le balene usano più lo scudo e si raccolgono vicino al centro mappa", "verdict": "no", "sql": ["08_shield_place"],
-      "chart": "Uso dello scudo tra i giocatori in posizione 11–100",
-      "key": "L’uso dello scudo era simile: {sh_w} delle balene e {sh_p} dei paganti.",
-      "why": "Le balene hanno più da perdere, quindi ci si aspettava che usassero più spesso lo scudo e occupassero posti migliori.",
-      "how": "Uso dello scudo e distanza dal centro mappa sono stati confrontati tra i gruppi per i giocatori in posizione 11–100.",
-      "base": "{sh_n} giocatori",
-      "insight": "Scudi e posizione della città aiutano poco a riconoscere le balene. Dicono di più quanto combattono e il ruolo nell’alleanza.",
-      "result": "L’uso dello scudo era basso e simile per balene ({sh_w}), paganti ({sh_p}) e giocatori free e light ({sh_l}). Anche la distanza dal centro mappa era vicina: {d_w} caselle per le balene e {d_p} per i paganti.",
-      "caution": "Ogni stato è stato controllato in un solo momento della giornata. I risultati possono cambiare durante le battaglie."
-    },
-    {
       "title": "Gli stati con balene hanno più giocatori", "verdict": "yes", "sql": ["09_crowded"],
       "chart": "Popolazione mediana per età e numero di balene",
       "key": "Gli stati di 2–2,5 anni hanno {s0} giocatori senza balene e {s2} con due o più.",
@@ -179,7 +167,7 @@
       "why": "Se pochi giocatori sono troppo forti, ci si aspettava che gli altri si scoraggiassero e lasciassero.",
       "how": "È stata misurata la quota dei primi 5 sulla potenza dei primi 50 e sono state confrontate le popolazioni tra stati di età simile.",
       "base": "{cc_n} stati",
-      "insight": "Pochi giocatori dominanti non sembrano allontanare direttamente le persone. L’ipotesi 22 guarda al distacco tra alleanze.",
+      "insight": "Pochi giocatori dominanti non sembrano allontanare direttamente le persone. L’ipotesi 21 guarda al distacco tra alleanze.",
       "result": "La concentrazione è la quota dei primi 5 sulla potenza dei primi 50. In {q_more} fasce d’età su sei, gli stati più concentrati avevano più persone, non meno.",
       "caution": "Misura la concentrazione solo dentro i primi 50, non il distacco tra loro e tutti gli altri."
     },
@@ -236,7 +224,7 @@
       "base": "2 stati seguiti ogni giorno, {v_n} membri di alleanza",
       "insight": "Vanno aiutati per primi i giocatori ai livelli 10–19 il cui livello è fermo da giorni.",
       "result": "Dei giocatori arrivati alla fornace 10, {q10} hanno lasciato prima di superare il livello 14. La quota era {q15} ai livelli 15–19 e {q20} ai livelli 20–24. È scesa a {q30} una volta raggiunto il livello 30.",
-      "caution": "I giocatori di livello basso sono anche quelli che hanno iniziato da poco. Per sapere se la difficoltà li ha allontanati serve il tempo passato a ogni livello. Riguarda gli stessi due stati dell’ipotesi 14."
+      "caution": "I giocatori di livello basso sono anche quelli che hanno iniziato da poco. Per sapere se la difficoltà li ha allontanati serve il tempo passato a ogni livello. Riguarda gli stessi due stati dell’ipotesi 13."
     },
     {
       "title": "Chi è in alleanze deboli lascia più spesso", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
@@ -337,19 +325,19 @@
       "check": "Prima controllare nelle stagioni passate se c’è un legame tra differenza di balene e differenza di punteggio. Se c’è, provare il nuovo abbinamento su alcuni stati e confrontare differenze di punteggio e partecipazione."
     },
     {
-      "title": "Offerte su misura per lingua", "from": [13],
+      "title": "Offerte su misura per lingua", "from": [12],
       "what": "Proporre prima pacchetti di fascia media ai giocatori giapponesi e pacchetti costosi ai giocatori arabi.",
       "why": "Tra i giapponesi ci sono molti paganti ({ja_p}) e poche balene ({ja_w}). Gli arabi sono {ar_w} balene.",
       "check": "Fare test A/B dentro ogni lingua e confrontare tasso di acquisto e incasso per utente."
     },
     {
-      "title": "Aiuto per i giocatori bloccati alla fornace 10–19", "from": [14, 15],
+      "title": "Aiuto per i giocatori bloccati alla fornace 10–19", "from": [13, 14],
       "what": "Dare materiali da costruzione e acceleratori ai giocatori con fornace 10–19 il cui livello è fermo da più di tre giorni.",
       "why": "{q10} dei giocatori arrivati al livello 10 hanno lasciato prima di superare il 14, e {q15} di quelli arrivati al 15 prima di superare il 19.",
       "check": "Dividere il gruppo a caso e confrontare il tasso di accesso dopo 14 giorni e la quota che arriva al livello 20. Verificare che gli oggetti gratis non riducano gli acquisti."
     },
     {
-      "title": "Consigliare alleanze attive a chi è rimasto indietro", "from": [16, 19],
+      "title": "Consigliare alleanze attive a chi è rimasto indietro", "from": [15, 18],
       "what": "Quando metà o più di un’alleanza non si collega da più di 7 giorni, consigliare a chi resta alleanze attive della stessa lingua.",
       "why": "A parità di potenza, {a_low} dei giocatori nelle alleanze dal 10° posto in giù avevano lasciato, contro {a_lt} nelle prime 3.",
       "check": "Mostrare il consiglio a metà del gruppo scelta a caso e confrontare il tasso di accesso dopo 30 giorni. Le due metà partono uguali, quindi la differenza mostra l’effetto del consiglio."
@@ -359,7 +347,7 @@
     "Dati: raccolti automaticamente da questo sito dall’API di whiteoutstats.com e dai dati della mappa, aggiornati al {date}.",
     "Ambito: il conteggio delle balene usa tutti i {servers} stati. I confronti di potenza usano i {full_servers} stati in cui è nota la potenza di ogni giocatore. Equipaggiamento e lingua usano fino ai primi 50 giocatori degli stati con profili dettagliati.",
     "Chi conta come uscito: giocatori nell’elenco di un’alleanza la cui città è sparita dalla mappa. Negli stati seguiti, {ck_off} di loro non si collegava da più di 7 giorni, contro {ck_on} dei giocatori ancora sulla mappa. Tra i giocatori di vertice altrove, la quota era {ck_oth} su {ck_on_n} spariti.",
-    "Ambito degli abbandoni: le ipotesi 16, 17, 18 e 20 usano {ro_p} membri nei {ro_s} stati con elenchi di 10 o più alleanze. Le ipotesi 14, 15, 19 e 21 usano ultimi accessi e trasferimenti dei due stati seguiti ogni giorno.",
+    "Ambito degli abbandoni: le ipotesi 15, 16, 17 e 19 usano {ro_p} membri nei {ro_s} stati con elenchi di 10 o più alleanze. Le ipotesi 13, 14, 18 e 20 usano ultimi accessi e trasferimenti dei due stati seguiti ogni giorno.",
     "Confronto: i giocatori sono stati confrontati nello stesso stato, a ranghi simili o in stati di età simile, così che le differenze di potenza non nascondano il risultato.",
     "Intervalli di confidenza: gli stati sono stati ricampionati 1.000 volte, perché i giocatori dello stesso stato tendono ad assomigliarsi.",
     "Limiti: la spesa è stimata dalle skin e una sola istantanea non separa causa ed effetto.",

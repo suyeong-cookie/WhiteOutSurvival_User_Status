@@ -12,8 +12,8 @@
   },
   "verdict": { "yes": "Potwierdzona", "no": "Niepotwierdzona", "part": "Częściowo potwierdzona", "hold": "Nierozstrzygnięta" },
   "top": [
-    ["{s_early}", "graczy, którzy odeszli, zrobiło to w ciągu dwóch miesięcy", 14],
-    ["{q10}", "graczy, którzy doszli do pieca 10, odeszło przed przekroczeniem poziomu 14", 15],
+    ["{s_early}", "graczy, którzy odeszli, zrobiło to w ciągu dwóch miesięcy", 13],
+    ["{q10}", "graczy, którzy doszli do pieca 10, odeszło przed przekroczeniem poziomu 14", 14],
     ["{l_power}", "siły państwa należy do graczy darmowych i lekko płacących", 3],
     ["{f_x}x", "tyle walczą wieloryby co płacący o podobnej pozycji", 5]
   ],
@@ -37,7 +37,6 @@
     "moved": "Udział z innych państw", "serversH": "Państwa", "yearTick": "{y} l.", "months": "{a}–{b} mies.", "monthsUp": "{a}+ mies.",
     "count": { "older_only": "Tylko ze starszych państw", "both_ways": "Ze starszych lub nowszych" },
     "langH": "Język", "lang": { "arab": "Arabski", "en": "Angielski", "ko": "Koreański", "fr": "Francuski", "tr": "Turecki", "zh_tw": "Chiński (trad.)", "de": "Niemiecki", "ja": "Japoński", "pl": "Polski", "es": "Hiszpański", "ru": "Rosyjski", "id": "Indonezyjski", "pt": "Portugalski", "th": "Tajski" },
-    "shield": "Użycie tarczy", "dist": "Odległość od środka mapy (pola)",
     "stayH": "Czas od otwarcia", "day": "Po {d} dniach", "stay": "Wciąż grają", "kingdom": "Państwo {k}",
     "furH": "Przedział pieca", "fur": { "1": "Poniżej poziomu 10", "10": "Poziomy 10–14", "15": "Poziomy 15–19", "20": "Poziomy 20–24", "25": "Poziomy 25–29", "30": "Od poziomu 30 do FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 lub wyżej" }, "reached": "Gracze, którzy go osiągnęli", "stopped": "Odeszli w tym przedziale",
     "left": "Udział odchodzących",
@@ -50,24 +49,24 @@
   },
   "topics": [
     {
-      "id": "pay", "name": "Płacący gracze", "items": [1, 2, 3, 4, 13],
+      "id": "pay", "name": "Płacący gracze", "items": [1, 2, 3, 4, 12],
       "head": "Jak rozpoznano płacących graczy",
       "note": "Dane o płatnościach nie są publiczne, więc wydatki oszacowano na podstawie wyglądu miasta i ekwipunku. W pełni śledzonych państwach sprawdzamy też skórkę marszu top 100: podstawowe miasto, bałwan lub grzyb z inną skórką marszu liczy się jako mały/średni wydatek. Udziały liczono dla {full_people} graczy w {full_servers} państwach."
     },
     {
-      "id": "whale", "name": "Wieloryby", "items": [5, 6, 7, 8],
+      "id": "whale", "name": "Wieloryby", "items": [5, 6, 7],
       "head": "Jak badano wieloryby",
       "steps": [["Znaleźć wieloryby", "{whales} graczy z wyglądem Lodowa Sfera I–VI uznano za wieloryby."], ["Znaleźć podobnych graczy", "W tym samym państwie wybrano trzech płacących o najbliższej pozycji."], ["Porównać ich", "To zmniejsza różnice wynikające z samej siły i pokazuje, co jest typowe dla wielorybów."]],
-      "note": "Hipotezy 5 i 6 używają tej metody. Dla 7 i 8 metoda jest opisana na każdej karcie."
+      "note": "Hipotezy 5 i 6 używają tej metody. Dla 7 metoda jest opisana na jej karcie."
     },
     {
-      "id": "churn", "name": "Odejścia", "items": [14, 15, 16, 17, 18, 19],
+      "id": "churn", "name": "Odejścia", "items": [13, 14, 15, 16, 17, 18],
       "head": "Jak znaleziono graczy, którzy odeszli",
       "steps": [["Porównać listę i mapę", "Po długiej nieobecności miasto znika z mapy. Wybrano graczy, którzy są na liście sojuszu, ale nie ma ich na mapie."], ["Sprawdzić, czy to działa", "W państwach śledzonych codziennie {ck_off} z tych graczy nie logowało się od ponad 7 dni."], ["Porównać podobnych graczy", "Słabsi gracze odchodzą częściej. Aby usunąć ten efekt, porównano graczy o podobnej sile."]],
       "note": "Hipotezy 14, 15 i 19 używają bezpośrednio czasu ostatniego logowania."
     },
     {
-      "id": "kingdom", "name": "Państwa", "items": [9, 10, 11, 12, 20, 21, 22],
+      "id": "kingdom", "name": "Państwa", "items": [8, 9, 10, 11, 19, 20, 21],
       "head": "Jak porównano państwa",
       "steps": [["Pogrupować podobne państwa", "Liczba graczy bardzo zależy od wieku, więc pogrupowano państwa w podobnym wieku."], ["Porównać liczebność", "W każdej grupie wiekowej porównano liczbę graczy według liczby wielorybów lub przewagi sojuszy."], ["Oszacować, gdzie gracz zaczynał", "ID wodzów rosną w kolejności tworzenia kont. Pokazują mniej więcej, w którym państwie gracz zaczynał."]]
     }
@@ -151,17 +150,6 @@
       "caution": "Nie jest jeszcze jasne, czy wieloryby przeniosły się razem, czy urosły razem, rywalizując w tym samym państwie."
     },
     {
-      "title": "Wieloryby częściej używają tarczy i skupiają się przy środku mapy", "verdict": "no", "sql": ["08_shield_place"],
-      "chart": "Użycie tarczy wśród graczy z miejsc 11–100",
-      "key": "Użycie tarczy było podobne: {sh_w} wielorybów i {sh_p} płacących.",
-      "why": "Wieloryby mają więcej do stracenia, więc spodziewano się, że częściej używają tarczy i zajmują lepsze miejsca.",
-      "how": "Porównano użycie tarczy i odległość od środka mapy między grupami dla graczy z miejsc 11–100.",
-      "base": "{sh_n} graczy",
-      "insight": "Tarcze i położenie miasta niewiele mówią o wielorybach. Więcej mówi to, ile walczą, i ich rola w sojuszu.",
-      "result": "Użycie tarczy było niskie i podobne u wielorybów ({sh_w}), płacących ({sh_p}) oraz darmowych i lekko płacących ({sh_l}). Odległość od środka mapy też była zbliżona: {d_w} pól u wielorybów i {d_p} u płacących.",
-      "caution": "Każde państwo sprawdzono w jednym momencie dnia. Podczas bitew wyniki mogą być inne."
-    },
-    {
       "title": "Państwa z wielorybami mają więcej graczy", "verdict": "yes", "sql": ["09_crowded"],
       "chart": "Mediana liczby graczy według wieku i liczby wielorybów",
       "key": "Państwa w wieku 2–2,5 roku mają {s0} graczy bez wielorybów i {s2} z dwoma lub więcej.",
@@ -179,7 +167,7 @@
       "why": "Jeśli kilku graczy jest zbyt silnych, spodziewano się, że inni się zniechęcą i odejdą.",
       "how": "Zmierzono udział top 5 w sile top 50 i porównano liczbę graczy w państwach w podobnym wieku.",
       "base": "{cc_n} państw",
-      "insight": "Kilku dominujących graczy nie wydaje się bezpośrednio odpychać ludzi. Hipoteza 22 bada różnice między sojuszami.",
+      "insight": "Kilku dominujących graczy nie wydaje się bezpośrednio odpychać ludzi. Hipoteza 21 bada różnice między sojuszami.",
       "result": "Skupienie to udział top 5 w sile top 50. W {q_more} z sześciu grup wiekowych najbardziej skupione państwa miały więcej ludzi, a nie mniej.",
       "caution": "Mierzy to skupienie tylko w top 50, a nie różnicę między nimi a resztą."
     },
@@ -236,7 +224,7 @@
       "base": "2 państwa śledzone codziennie, {v_n} członków sojuszy",
       "insight": "W pierwszej kolejności warto pomóc graczom na poziomach 10–19, których poziom stoi od kilku dni.",
       "result": "Spośród graczy, którzy doszli do pieca 10, {q10} odeszło przed przekroczeniem poziomu 14. Udział wynosił {q15} na poziomach 15–19 i {q20} na poziomach 20–24. Spadł do {q30} po osiągnięciu poziomu 30.",
-      "caution": "Gracze na niskich poziomach to też ci, którzy niedawno zaczęli. Aby wiedzieć, czy odeszli przez trudność, potrzebny jest czas spędzony na każdym poziomie. Dotyczy tych samych dwóch państw co hipoteza 14."
+      "caution": "Gracze na niskich poziomach to też ci, którzy niedawno zaczęli. Aby wiedzieć, czy odeszli przez trudność, potrzebny jest czas spędzony na każdym poziomie. Dotyczy tych samych dwóch państw co hipoteza 13."
     },
     {
       "title": "Gracze w słabych sojuszach odchodzą częściej", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
@@ -337,19 +325,19 @@
       "check": "Najpierw sprawdzić w poprzednich sezonach, czy różnica wielorybów wiąże się z różnicą wyników. Jeśli tak, wypróbować nowe dobieranie na części państw i porównać różnice wyników i udział."
     },
     {
-      "title": "Oferty dopasowane do języka", "from": [13],
+      "title": "Oferty dopasowane do języka", "from": [12],
       "what": "Zaczynać od pakietów ze średniej półki dla graczy japońskich i od drogich pakietów dla graczy arabskich.",
       "why": "Wśród Japończyków jest wielu płacących ({ja_p}) i mało wielorybów ({ja_w}). Gracze arabscy to {ar_w} wielorybów.",
       "check": "Przeprowadzić testy A/B w ramach każdego języka i porównać odsetek zakupów oraz przychód na użytkownika."
     },
     {
-      "title": "Pomoc dla graczy utkniętych na piecu 10–19", "from": [14, 15],
+      "title": "Pomoc dla graczy utkniętych na piecu 10–19", "from": [13, 14],
       "what": "Dawać materiały budowlane i przyspieszenia graczom z piecem 10–19, których poziom stoi od ponad trzech dni.",
       "why": "{q10} graczy, którzy doszli do poziomu 10, odeszło przed przekroczeniem 14, a {q15} tych, którzy doszli do 15, przed przekroczeniem 19.",
       "check": "Losowo podzielić grupę i porównać odsetek logowań po 14 dniach oraz udział osiągających poziom 20. Upewnić się, że darmowe przedmioty nie zmniejszają zakupów."
     },
     {
-      "title": "Polecanie aktywnych sojuszy pozostawionym graczom", "from": [16, 19],
+      "title": "Polecanie aktywnych sojuszy pozostawionym graczom", "from": [15, 18],
       "what": "Gdy połowa lub więcej sojuszu nie loguje się od ponad 7 dni, polecać pozostałym aktywne sojusze w tym samym języku.",
       "why": "Przy podobnej sile odeszło {a_low} graczy w sojuszach od 10. miejsca w dół, wobec {a_lt} w top 3.",
       "check": "Pokazać polecenie losowej połowie grupy i porównać odsetek logowań po 30 dniach. Obie połowy startują tak samo, więc różnica pokazuje efekt polecenia."
@@ -359,7 +347,7 @@
     "Dane: zbierane automatycznie przez tę stronę z API whiteoutstats.com i danych mapy, stan na {date}.",
     "Zakres: liczby wielorybów obejmują wszystkie {servers} państw. Porównania siły obejmują {full_servers} państw, w których znana jest siła każdego gracza. Ekwipunek i język obejmują do top 50 graczy państw ze szczegółowymi profilami.",
     "Kto liczy się jako odchodzący: gracze z listy sojuszu, których miasto zniknęło z mapy. W śledzonych państwach {ck_off} z nich nie logowało się od ponad 7 dni, wobec {ck_on} graczy wciąż na mapie. Wśród czołowych graczy gdzie indziej udział wynosił {ck_oth} z {ck_on_n}, którzy zniknęli.",
-    "Zakres odejść: hipotezy 16, 17, 18 i 20 obejmują {ro_p} członków w {ro_s} państwach z listami 10 lub więcej sojuszy. Hipotezy 14, 15, 19 i 21 używają czasów ostatniego logowania i danych o przeprowadzkach z dwóch państw śledzonych codziennie.",
+    "Zakres odejść: hipotezy 15, 16, 17 i 19 obejmują {ro_p} członków w {ro_s} państwach z listami 10 lub więcej sojuszy. Hipotezy 13, 14, 18 i 20 używają czasów ostatniego logowania i danych o przeprowadzkach z dwóch państw śledzonych codziennie.",
     "Porównanie: graczy porównywano w tym samym państwie, na podobnych pozycjach lub w państwach w podobnym wieku, aby różnice siły nie ukryły wyniku.",
     "Przedziały ufności: państwa losowano ponownie 1000 razy, bo gracze z tego samego państwa są do siebie podobni.",
     "Ograniczenia: wydatki szacowano na podstawie wyglądów, a pojedyncza migawka nie oddziela przyczyny od skutku.",

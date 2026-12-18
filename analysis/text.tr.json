@@ -12,8 +12,8 @@
   },
   "verdict": { "yes": "Doğru", "no": "Yanlış", "part": "Kısmen doğru", "hold": "Karar verilmedi" },
   "top": [
-    ["{s_early}", "oyunu bırakanlar içinde ilk iki ayda bırakanların oranı", 14],
-    ["{q10}", "fırını seviye 10 olanlar içinde 14. seviyeyi geçemeden bırakanların oranı", 15],
+    ["{s_early}", "oyunu bırakanlar içinde ilk iki ayda bırakanların oranı", 13],
+    ["{q10}", "fırını seviye 10 olanlar içinde 14. seviyeyi geçemeden bırakanların oranı", 14],
     ["{l_power}", "eyalet gücünde F2P ve az harcayanların payı", 3],
     ["{f_x} kat", "balinaların savaşma miktarı, benzer sıradaki harcama yapanlara göre", 5]
   ],
@@ -37,7 +37,6 @@
     "moved": "Taşınanların oranı", "serversH": "Eyalet", "yearTick": "{y} yıl", "months": "{a}–{b} ay", "monthsUp": "{a}+ ay",
     "count": { "older_only": "Yalnızca daha eski eyaletlerden", "both_ways": "Daha eski ve daha yeni eyaletlerden" },
     "langH": "Dil", "lang": { "arab": "Arapça", "en": "İngilizce", "ko": "Korece", "fr": "Fransızca", "tr": "Türkçe", "zh_tw": "Çince (gel.)", "de": "Almanca", "ja": "Japonca", "pl": "Lehçe", "es": "İspanyolca", "ru": "Rusça", "id": "Endonezce", "pt": "Portekizce", "th": "Tayca" },
-    "shield": "Kalkan kullanımı", "dist": "Harita merkezine uzaklık (kare)",
     "stayH": "Açılıştan sonra", "day": "{d}. gün", "stay": "Hâlâ oyunda", "kingdom": "Eyalet {k}",
     "furH": "Fırın aralığı", "fur": { "1": "Seviye 10 altı", "10": "Seviye 10–14", "15": "Seviye 15–19", "20": "Seviye 20–24", "25": "Seviye 25–29", "30": "Seviye 30 – FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6+" }, "reached": "Aralığa ulaşan", "stopped": "Aralıkta bırakan",
     "left": "Bırakma oranı",
@@ -50,24 +49,24 @@
   },
   "topics": [
     {
-      "id": "pay", "name": "Harcama yapan oyuncular", "items": [1, 2, 3, 4, 13],
+      "id": "pay", "name": "Harcama yapan oyuncular", "items": [1, 2, 3, 4, 12],
       "head": "Harcama yapan oyuncular nasıl belirlendi",
       "note": "Ödeme kayıtları herkese açık değil. Tam izlenen bölgelerde ilk 100 için yürüyüş görünümüne de bakıyoruz: temel, kardan adam veya mantar şehir ile başka bir yürüyüş görünümü düşük/orta harcama sayılır. Bu yüzden harcama düzeyi şehir görünümü ve donanımla tahmin edildi. Oranlar {full_servers} eyaletteki {full_people} oyuncuya dayanıyor."
     },
     {
-      "id": "whale", "name": "Balinalar", "items": [5, 6, 7, 8],
+      "id": "whale", "name": "Balinalar", "items": [5, 6, 7],
       "head": "Balinalar nasıl incelendi",
       "steps": [["Balinaları bulma", "Don Küresi I–VI görünümü kullanan {whales} oyuncu balina sayıldı."], ["Benzer oyuncuları bulma", "Aynı eyalette sırası en yakın olan üç harcama yapan oyuncu bulundu."], ["Farkları karşılaştırma", "Böylece yalnızca güçlü olmaktan gelen farklar azaltıldı ve balinalara özgü bir özellik olup olmadığına bakıldı."]],
-      "note": "Bu yöntem hipotez 5 ve 6 için kullanıldı. Hipotez 7 ve 8 için yöntem kendi kartında yazıyor."
+      "note": "Bu yöntem hipotez 5 ve 6 için kullanıldı. Hipotez 7 için yöntem kendi kartında yazıyor."
     },
     {
-      "id": "churn", "name": "Oyunu bırakma", "items": [14, 15, 16, 17, 18, 19],
+      "id": "churn", "name": "Oyunu bırakma", "items": [13, 14, 15, 16, 17, 18],
       "head": "Oyunu bırakanlar nasıl bulundu",
       "steps": [["Listeyi haritayla karşılaştırma", "Uzun süre giriş yapılmazsa şehir haritadan silinir. İttifak listesinde olup haritada olmayan oyuncular bulundu."], ["Doğruluğunu kontrol etme", "Her gün takip edilen eyaletlerde bu oyuncular arasında 7 günden uzun süredir giriş yapmayanların oranı {ck_off} çıktı."], ["Benzer oyuncuları karşılaştırma", "Zayıf oyuncular oyunu daha çok bırakıyor. Bu etkiyi ayırmak için gücü benzer oyuncular karşılaştırıldı."]],
       "note": "Hipotez 14, 15 ve 19 için doğrudan son giriş zamanı kullanıldı."
     },
     {
-      "id": "kingdom", "name": "Eyaletler", "items": [9, 10, 11, 12, 20, 21, 22],
+      "id": "kingdom", "name": "Eyaletler", "items": [8, 9, 10, 11, 19, 20, 21],
       "head": "Eyaletler nasıl karşılaştırıldı",
       "steps": [["Benzer eyaletleri gruplama", "Eyaletlerin oyuncu sayısı yaşa göre çok değişiyor. Bu yüzden yaşı yakın eyaletler bir araya getirildi."], ["Oyuncu sayılarını karşılaştırma", "Aynı yaştaki eyaletlerde oyuncu sayısının balina sayısına veya ittifaklar arasındaki farka göre değişip değişmediğine bakıldı."], ["Başlangıç eyaletini tahmin etme", "Şef ID, hesapların açılış sırasına göre büyür. Bu numarayla oyuncunun ilk başladığı eyalet tahmin edildi."]]
     }
@@ -151,17 +150,6 @@
       "caution": "Balinaların birlikte mi taşındığı, yoksa aynı eyalette rekabet ederek mi çoğaldığı henüz bilinmiyor."
     },
     {
-      "title": "Balinalar daha sık kalkan açar ve harita merkezinde toplanır", "verdict": "no", "sql": ["08_shield_place"],
-      "chart": "Eyalette 11–100. sıradaki oyuncuların kalkan kullanımı",
-      "key": "Kalkan açma oranı balinalarda {sh_w}, harcama yapanlarda {sh_p}. İki oran birbirine yakın.",
-      "why": "Balinaların kaybedecek çok şeyi var. Bu yüzden şehirlerini daha sık korumaları ve iyi yerleri almaları bekleniyordu.",
-      "how": "11–100. sıradaki oyuncuların kalkan kullanımı ve harita merkezine uzaklığı gruplara göre karşılaştırıldı.",
-      "base": "{sh_n} oyuncu",
-      "insight": "Kalkana veya şehrin yerine bakarak balinaları ayırt etmek zor. Ne kadar savaştıkları ve ittifaktaki görevleri daha belirgin özellikler.",
-      "result": "Kalkan açma oranı balinalarda {sh_w}, harcama yapanlarda {sh_p}, F2P ve az harcayanlarda {sh_l}. Hepsi düşük ve birbirine yakın. Harita merkezine uzaklık da pek farklı değil: balinalarda {d_w} kare, harcama yapanlarda {d_p} kare.",
-      "caution": "Değerler günün tek bir anına ait. Savaş sırasında farklı olabilir."
-    },
-    {
       "title": "Balina olan eyaletlerde daha çok oyuncu vardır", "verdict": "yes", "sql": ["09_crowded"],
       "chart": "Eyalet yaşına ve balina sayısına göre oyuncu sayısı (medyan)",
       "key": "2–2.5 yıllık eyaletlerde balina yoksa {s0} oyuncu, iki veya daha çok balina varsa {s2} oyuncu var.",
@@ -179,7 +167,7 @@
       "why": "Birkaç kişi aşırı güçlüyse diğer oyuncuların hevesini kaybedip oyunu bırakması bekleniyordu.",
       "how": "En güçlü 50 oyuncunun gücü içinde ilk 5 oyuncunun payı hesaplandı. Yaşı yakın eyaletlerin oyuncu sayıları karşılaştırıldı.",
       "base": "{cc_n} eyalet",
-      "insight": "Birkaç güçlü oyuncunun baskınlığı doğrudan oyuncu kaybına yol açmıyor gibi görünüyor. İttifaklar arasındaki fark hipotez 22’de incelendi.",
+      "insight": "Birkaç güçlü oyuncunun baskınlığı doğrudan oyuncu kaybına yol açmıyor gibi görünüyor. İttifaklar arasındaki fark hipotez 21’de incelendi.",
       "result": "Yoğunlaşma, ilk 5 oyuncunun ilk 50 oyuncunun gücündeki payıyla ölçüldü. Altı yaş grubunun {q_more} tanesinde yoğunlaşmanın en yüksek olduğu eyaletlerde oyuncu sayısı tam tersine daha fazlaydı.",
       "caution": "Yalnızca ilk 50 içindeki yoğunlaşma ölçüldü. Üst sıralarla diğer oyuncular arasındaki fark hesaba katılmadı."
     },
@@ -236,7 +224,7 @@
       "base": "Her gün takip edilen 2 eyalet, {v_n} ittifak üyesi",
       "insight": "Önce 10–19. seviyede olup seviyesi günlerdir değişmeyen oyunculara yardım edilmeli.",
       "result": "Fırın seviyesi 10 olanlar içinde 14. seviyeyi geçemeden bırakanların oranı {q10}. Bu oran 15–19. seviyede {q15}, 20–24. seviyede {q20}. 30. seviyeye ulaştıktan sonra oran {q30} düzeyine iniyor, yani çok düşüyor.",
-      "caution": "Seviyesi düşük oyuncular aynı zamanda yeni başlamış oyunculardır. Zorluk yüzünden bırakıp bırakmadıklarını anlamak için her seviyede ne kadar kaldıkları bilinmeli. Sonuç, hipotez 14 ile aynı 2 eyalete ait."
+      "caution": "Seviyesi düşük oyuncular aynı zamanda yeni başlamış oyunculardır. Zorluk yüzünden bırakıp bırakmadıklarını anlamak için her seviyede ne kadar kaldıkları bilinmeli. Sonuç, hipotez 13 ile aynı 2 eyalete ait."
     },
     {
       "title": "Zayıf ittifaktaki oyuncular oyunu daha çok bırakır", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
@@ -337,19 +325,19 @@
       "check": "Önce geçmiş sezon kayıtlarıyla balina sayısı farkı ile puan farkı arasında ilişki olup olmadığına bakılır. İlişki varsa yeni yöntem yalnızca bazı eyaletlerde uygulanır, puan farkı ve katılım oranı karşılaştırılır."
     },
     {
-      "title": "Dile göre ürün düzeni", "from": [13],
+      "title": "Dile göre ürün düzeni", "from": [12],
       "what": "Japonca kullananlara önce orta fiyatlı, Arapça kullananlara önce yüksek fiyatlı ürünler gösterilir.",
       "why": "Japonca kullananlarda harcama yapanların oranı yüksek ({ja_p}), balina oranı düşük ({ja_w}). Arapça kullananlarda balina oranı {ar_w}.",
       "check": "Her dilin içinde A/B testi yapılır. Satın alma oranı ve oyuncu başına ödeme tutarı karşılaştırılır."
     },
     {
-      "title": "Fırını 10–19. seviyede takılan oyunculara yardım", "from": [14, 15],
+      "title": "Fırını 10–19. seviyede takılan oyunculara yardım", "from": [13, 14],
       "what": "Fırını 10–19. seviyede olup seviyesi 3 günden uzun süredir değişmeyen oyunculara inşaat malzemesi ve hızlandırma verilir.",
       "why": "10. seviyeye ulaşanlar içinde 14. seviyeyi geçemeden bırakanların oranı {q10}. 15. seviyeye ulaşanlar içinde 19. seviyeyi geçemeden bırakanların oranı {q15}.",
       "check": "Hedef oyuncular rastgele ikiye ayrılır. 14 gün sonraki giriş oranı ve 20. seviyeye ulaşma oranı karşılaştırılır. Dağıtılan eşyalar yüzünden ödemelerin azalıp azalmadığına da bakılır."
     },
     {
-      "title": "Üyesi azalan ittifaklardaki oyunculara aktif ittifak önerme", "from": [16, 19],
+      "title": "Üyesi azalan ittifaklardaki oyunculara aktif ittifak önerme", "from": [15, 18],
       "what": "Bir ittifakın en az yarısı 7 günden uzun süredir giriş yapmıyorsa kalan oyunculara aynı dili kullanan aktif ittifaklar önerilir.",
       "why": "Güçleri benzer olsa da bırakma oranı 10. ve daha alt sıradaki ittifaklarda {a_low}, ilk 3 ittifakta {a_lt}.",
       "check": "Öneri, hedef oyuncuların rastgele seçilen yarısına gösterilir ve 30 gün sonraki giriş oranı karşılaştırılır. Rastgele ayrılınca iki yarının koşulları aynı olur ve önerinin etkisi görülebilir."
@@ -359,7 +347,7 @@
     "Veri: whiteoutstats.com API ve harita verileri bu site tarafından otomatik olarak toplandı. Veri tarihi: {date}.",
     "Kapsam: balinaların sayısı ve dağılımı için {servers} eyaletin tümü, güç karşılaştırmaları için tüm oyuncularının gücü bilinen {full_servers} eyalet kullanıldı. Donanım ve dil karşılaştırmasında, ayrıntılı bilgisi alınan eyaletlerin en fazla ilk 50 oyuncusu kullanıldı.",
     "Kim oyunu bırakmış sayıldı: ittifak listesinde olup şehri haritadan silinen oyuncular. Takip edilen eyaletlerde 7 günden uzun süredir giriş yapmayanların oranı haritadan silinenlerde {ck_off}, haritada kalanlarda {ck_on}. Diğer eyaletlerin üst sıralarında haritadan silinen {ck_on_n} oyuncuda ise bu oran {ck_oth}.",
-    "Bırakma karşılaştırmasının kapsamı: hipotez 16, 17, 18 ve 20 için 10 veya daha çok ittifakın listesi alınan {ro_s} eyaletten {ro_p} ittifak üyesi kullanıldı. Hipotez 14, 15, 19 ve 21 için her gün takip edilen 2 eyaletin son giriş zamanları ve taşınma kayıtları kullanıldı.",
+    "Bırakma karşılaştırmasının kapsamı: hipotez 15, 16, 17 ve 19 için 10 veya daha çok ittifakın listesi alınan {ro_s} eyaletten {ro_p} ittifak üyesi kullanıldı. Hipotez 13, 14, 18 ve 20 için her gün takip edilen 2 eyaletin son giriş zamanları ve taşınma kayıtları kullanıldı.",
     "Karşılaştırma yöntemi: güç farkı sonucu gizlemesin diye aynı eyaletteki, benzer sıradaki veya yaşı yakın eyaletlerdeki oyuncular karşılaştırıldı.",
     "Güven aralığı: aynı eyaletteki oyuncular birbirine benzer. Bu yüzden örnekler eyalet düzeyinde 1,000 kez yeniden çekildi.",
     "Sınırlar: ödeme kaydı olmadığı için harcama düzeyi görünümle tahmin edildi. Veri tek bir ana ait, bu yüzden neden ile sonuç ayırt edilemiyor.",

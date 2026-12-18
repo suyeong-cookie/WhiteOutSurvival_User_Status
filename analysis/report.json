@@ -396,32 +396,6 @@
    "random": 0
   }
  ],
- "08_shield_place": [
-  {
-   "grp": "light",
-   "people": 11078,
-   "shield": 0.0015,
-   "dist": 178.362
-  },
-  {
-   "grp": "payer",
-   "people": 11906,
-   "shield": 0.0007,
-   "dist": 179.3293
-  },
-  {
-   "grp": "unknown",
-   "people": 3759,
-   "shield": 0.0029,
-   "dist": 179.0028
-  },
-  {
-   "grp": "whale",
-   "people": 437,
-   "shield": 0.0046,
-   "dist": 175.1485
-  }
- ],
  "09_crowded": [
   {
    "age_band": 1,

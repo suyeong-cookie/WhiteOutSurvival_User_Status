@@ -12,8 +12,8 @@
   },
   "verdict": { "yes": "Supported", "no": "Not supported", "part": "Partly supported", "hold": "Undecided" },
   "top": [
-    ["{s_early}", "of players who left did so within two months", 14],
-    ["{q10}", "of players who reached furnace level 10 left before passing level 14", 15],
+    ["{s_early}", "of players who left did so within two months", 13],
+    ["{q10}", "of players who reached furnace level 10 left before passing level 14", 14],
     ["{l_power}", "of kingdom power is held by free to light players", 3],
     ["{f_x}x", "as much fighting by whales as by payers of similar rank", 5]
   ],
@@ -37,7 +37,6 @@
     "moved": "Share from other kingdoms", "serversH": "Kingdoms", "yearTick": "{y}y", "months": "{a}–{b} months", "monthsUp": "{a}+ months",
     "count": { "older_only": "From older kingdoms only", "both_ways": "From older or newer" },
     "langH": "Language", "lang": { "arab": "Arabic", "en": "English", "ko": "Korean", "fr": "French", "tr": "Turkish", "zh_tw": "Chinese (Trad.)", "de": "German", "ja": "Japanese", "pl": "Polish", "es": "Spanish", "ru": "Russian", "id": "Indonesian", "pt": "Portuguese", "th": "Thai" },
-    "shield": "Shield use", "dist": "Distance to map center (tiles)",
     "stayH": "Time since opening", "day": "After {d} days", "stay": "Still playing", "kingdom": "Kingdom {k}",
     "furH": "Furnace range", "fur": { "1": "Below level 10", "10": "Levels 10–14", "15": "Levels 15–19", "20": "Levels 20–24", "25": "Levels 25–29", "30": "Level 30 to FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 or higher" }, "reached": "Players who reached it", "stopped": "Left within it",
     "left": "Share who left",
@@ -50,24 +49,24 @@
   },
   "topics": [
     {
-      "id": "pay", "name": "Paying players", "items": [1, 2, 3, 4, 13],
+      "id": "pay", "name": "Paying players", "items": [1, 2, 3, 4, 12],
       "head": "How paying players were identified",
       "note": "Payment records are not public, so spending was estimated from city skins and gear. For the top 100 in fully tracked kingdoms we also check march skins: a basic, snowman or mushroom city with any other march skin counts as a light/mid spender. Shares are based on {full_people} players in {full_servers} kingdoms."
     },
     {
-      "id": "whale", "name": "Whales", "items": [5, 6, 7, 8],
+      "id": "whale", "name": "Whales", "items": [5, 6, 7],
       "head": "How whales were studied",
       "steps": [["Find the whales", "{whales} players wearing a Frost Sphere I–VI skin were classed as whales."], ["Find similar players", "The three payers closest in rank were found in the same kingdom."], ["Compare them", "This reduces differences that come from being strong and shows what is specific to whales."]],
-      "note": "Hypotheses 5 and 6 use this method. For 7 and 8, the method is on each card."
+      "note": "Hypotheses 5 and 6 use this method. For 7, the method is on its card."
     },
     {
-      "id": "churn", "name": "Churn", "items": [14, 15, 16, 17, 18, 19],
+      "id": "churn", "name": "Churn", "items": [13, 14, 15, 16, 17, 18],
       "head": "How players who left were found",
       "steps": [["Compare roster and map", "A city disappears from the map after a long absence. Players on an alliance roster but not on the map were picked out."], ["Check that it works", "In the kingdoms tracked daily, {ck_off} of these players had not logged in for more than 7 days."], ["Compare similar players", "Weaker players leave more often. To remove that effect, players of similar power were compared."]],
       "note": "Hypotheses 14, 15 and 19 use the last login time directly."
     },
     {
-      "id": "kingdom", "name": "Kingdoms", "items": [9, 10, 11, 12, 20, 21, 22],
+      "id": "kingdom", "name": "Kingdoms", "items": [8, 9, 10, 11, 19, 20, 21],
       "head": "How kingdoms were compared",
       "steps": [["Group similar kingdoms", "Population differs greatly with age, so kingdoms of similar age were grouped."], ["Compare populations", "Within each age group, populations were compared by number of whales or alliance gap."], ["Estimate where players started", "Chief IDs grow in the order accounts are created. They show roughly which kingdom a player started in."]]
     }
@@ -151,17 +150,6 @@
       "caution": "It is not yet clear whether whales moved together or grew together by competing in the same kingdom."
     },
     {
-      "title": "Whales shield more often and gather near the map center", "verdict": "no", "sql": ["08_shield_place"],
-      "chart": "Shield use among players ranked 11–100",
-      "key": "Shield use was similar: {sh_w} of whales and {sh_p} of payers.",
-      "why": "Whales have more to lose, so they were expected to shield more often and hold better spots.",
-      "how": "Shield use and distance to the map center were compared across groups for players ranked 11–100.",
-      "base": "{sh_n} players",
-      "insight": "Shields and city location do little to identify whales. How much they fight and their alliance role say more.",
-      "result": "Shield use was low and similar for whales ({sh_w}), payers ({sh_p}) and free to light players ({sh_l}). Distance to the map center was also close: {d_w} tiles for whales and {d_p} for payers.",
-      "caution": "Each kingdom was checked at one moment in the day. Results may differ during battles."
-    },
-    {
       "title": "Kingdoms with whales have more players", "verdict": "yes", "sql": ["09_crowded"],
       "chart": "Median kingdom population by age and number of whales",
       "key": "Kingdoms aged 2–2.5 years have {s0} players without whales and {s2} with two or more.",
@@ -179,7 +167,7 @@
       "why": "If a few players are far too strong, others were expected to lose heart and leave.",
       "how": "The top 5 players' share of the top 50's power was measured, and populations were compared among kingdoms of similar age.",
       "base": "{cc_n} kingdoms",
-      "insight": "A few dominant players do not seem to drive people away directly. Hypothesis 22 looks at gaps between alliances.",
+      "insight": "A few dominant players do not seem to drive people away directly. Hypothesis 21 looks at gaps between alliances.",
       "result": "Concentration is the top 5 players' share of the top 50's power. In {q_more} of six age bands, the most concentrated kingdoms had more people, not fewer.",
       "caution": "This measures concentration within the top 50 only, not the gap between them and everyone else."
     },
@@ -236,7 +224,7 @@
       "base": "2 kingdoms tracked daily, {v_n} alliance members",
       "insight": "Players whose level has not moved for days at levels 10–19 should be helped first.",
       "result": "Of the players who reached furnace level 10, {q10} left before passing level 14. The share was {q15} at levels 15–19 and {q20} at levels 20–24. It fell to {q30} once players reached level 30.",
-      "caution": "Low-level players are also players who started recently. Knowing whether difficulty drove them away requires the time spent at each level. This covers the same two kingdoms as hypothesis 14."
+      "caution": "Low-level players are also players who started recently. Knowing whether difficulty drove them away requires the time spent at each level. This covers the same two kingdoms as hypothesis 13."
     },
     {
       "title": "Players in weak alliances leave more often", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
@@ -337,19 +325,19 @@
       "check": "First check past seasons for a link between whale gap and score gap. If there is one, try the new pairing on some kingdoms and compare score gaps and participation."
     },
     {
-      "title": "Offers tailored by language", "from": [13],
+      "title": "Offers tailored by language", "from": [12],
       "what": "Lead with mid-priced packs for Japanese players and high-priced packs for Arabic players.",
       "why": "Japanese players include many payers ({ja_p}) and few whales ({ja_w}). Arabic players are {ar_w} whales.",
       "check": "Run A/B tests within each language and compare purchase rate and revenue per user."
     },
     {
-      "title": "Help for players stuck at furnace levels 10–19", "from": [14, 15],
+      "title": "Help for players stuck at furnace levels 10–19", "from": [13, 14],
       "what": "Give building materials and speedups to players at furnace levels 10–19 whose level has not moved for more than three days.",
       "why": "{q10} of players who reached level 10 left before passing level 14, and {q15} of those who reached level 15 left before passing level 19.",
       "check": "Split the group at random and compare login rate after 14 days and the share reaching level 20. Make sure the free items do not reduce purchases."
     },
     {
-      "title": "Recommend active alliances to players left behind", "from": [16, 19],
+      "title": "Recommend active alliances to players left behind", "from": [15, 18],
       "what": "When half or more of an alliance has not logged in for more than 7 days, recommend active alliances that share the language to those who remain.",
       "why": "At similar power, {a_low} of players in alliances ranked 10th or lower had left, against {a_lt} in the top 3.",
       "check": "Show the recommendation to a random half of the group and compare login rate after 30 days. Both halves start out alike, so the difference shows the effect of the recommendation."
@@ -359,7 +347,7 @@
     "Data: collected automatically by this site from the whiteoutstats.com API and map data, as of {date}.",
     "Scope: whale counts use all {servers} kingdoms. Power comparisons use the {full_servers} kingdoms where every player's power is known. Gear and language use up to the top 50 players of kingdoms with detailed profiles.",
     "Who counts as having left: players on an alliance roster whose city has disappeared from the map. In the tracked kingdoms, {ck_off} of them had not logged in for more than 7 days, against {ck_on} of players still on the map. Among top players elsewhere, the share was {ck_oth} of {ck_on_n} who had disappeared.",
-    "Churn scope: hypotheses 16, 17, 18 and 20 use {ro_p} members in the {ro_s} kingdoms with rosters for 10 or more alliances. Hypotheses 14, 15, 19 and 21 use last login times and transfer records from the two kingdoms tracked daily.",
+    "Churn scope: hypotheses 15, 16, 17 and 19 use {ro_p} members in the {ro_s} kingdoms with rosters for 10 or more alliances. Hypotheses 13, 14, 18 and 20 use last login times and transfer records from the two kingdoms tracked daily.",
     "Comparison: players were compared within the same kingdom, at similar ranks or in kingdoms of similar age, so that power differences do not hide the result.",
     "Confidence intervals: kingdoms were resampled 1,000 times, since players in the same kingdom tend to be alike.",
     "Limits: spending is estimated from skins, and a single snapshot cannot separate cause from effect.",

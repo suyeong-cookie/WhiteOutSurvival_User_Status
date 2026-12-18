@@ -12,8 +12,8 @@
   },
   "verdict": { "yes": "Se cumple", "no": "No se cumple", "part": "Se cumple en parte", "hold": "Sin conclusión" },
   "top": [
-    ["{s_early}", "de los jugadores que abandonaron lo hicieron en los dos primeros meses", 14],
-    ["{q10}", "de los jugadores que llegaron al nivel 10 del horno abandonaron sin pasar del 14", 15],
+    ["{s_early}", "de los jugadores que abandonaron lo hicieron en los dos primeros meses", 13],
+    ["{q10}", "de los jugadores que llegaron al nivel 10 del horno abandonaron sin pasar del 14", 14],
     ["{l_power}", "del poder de la región está en manos de jugadores con poco o ningún gasto", 3],
     ["{f_x}×", "la actividad de combate de las ballenas frente a la de los jugadores de pago de puesto similar", 5]
   ],
@@ -37,7 +37,6 @@
     "moved": "% venido de otra región", "serversH": "Regiones", "yearTick": "año {y}", "months": "{a}–{b} meses", "monthsUp": "{a} meses o más",
     "count": { "older_only": "Solo de regiones más antiguas", "both_ways": "De más antiguas y más nuevas" },
     "langH": "Idioma", "lang": { "arab": "Árabe", "en": "Inglés", "ko": "Coreano", "fr": "Francés", "tr": "Turco", "zh_tw": "Chino (trad.)", "de": "Alemán", "ja": "Japonés", "pl": "Polaco", "es": "Español", "ru": "Ruso", "id": "Indonesio", "pt": "Portugués", "th": "Tailandés" },
-    "shield": "Uso del escudo", "dist": "Distancia al centro del mapa (casillas)",
     "stayH": "Días desde la apertura", "day": "Día {d}", "stay": "Seguían jugando", "kingdom": "Región {k}",
     "furH": "Tramo del horno", "fur": { "1": "Antes del nivel 10", "10": "Niveles 10–14", "15": "Niveles 15–19", "20": "Niveles 20–24", "25": "Niveles 25–29", "30": "Nivel 30 a FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 o más" }, "reached": "Llegaron al tramo", "stopped": "Abandonaron en él",
     "left": "% de abandono",
@@ -50,24 +49,24 @@
   },
   "topics": [
     {
-      "id": "pay", "name": "Jugadores de pago", "items": [1, 2, 3, 4, 13],
+      "id": "pay", "name": "Jugadores de pago", "items": [1, 2, 3, 4, 12],
       "head": "Cómo se distinguió a los jugadores de pago",
       "note": "Los registros de pago no son públicos, así que el nivel de gasto se estimó a partir del aspecto de colonia y del equipo. En los reinos seguidos por completo también miramos la marcha del top 100: una ciudad básica, de muñeco de nieve o de seta con otra marcha cuenta como gasto bajo/medio. Los porcentajes se calcularon con {full_people} jugadores de {full_servers} regiones."
     },
     {
-      "id": "whale", "name": "Ballenas", "items": [5, 6, 7, 8],
+      "id": "whale", "name": "Ballenas", "items": [5, 6, 7],
       "head": "Cómo se analizó a las ballenas",
       "steps": [["Encontrar a las ballenas", "Se clasificó como ballenas a los {whales} jugadores con un aspecto Esfera Helada I–VI."], ["Encontrar jugadores similares", "Se buscó a los 3 jugadores de pago con el puesto más cercano en la misma región."], ["Comparar las diferencias", "Así se reducen las diferencias que se deben a ser un jugador fuerte, y se ve si hay rasgos propios de las ballenas."]],
-      "note": "Las hipótesis 5 y 6 usan este método. En las hipótesis 7 y 8, el método se explica en cada tarjeta."
+      "note": "Las hipótesis 5 y 6 usan este método. En la hipótesis 7, el método se explica en su tarjeta."
     },
     {
-      "id": "churn", "name": "Abandono", "items": [14, 15, 16, 17, 18, 19],
+      "id": "churn", "name": "Abandono", "items": [13, 14, 15, 16, 17, 18],
       "head": "Cómo se identificó a los jugadores que abandonaron",
       "steps": [["Comparar la lista y el mapa", "Si un jugador pasa mucho tiempo sin conectarse, su colonia desaparece del mapa. Se buscó a los jugadores que están en la lista de una alianza pero no en el mapa."], ["Comprobar que funciona", "En las regiones con seguimiento diario, el {ck_off} de estos jugadores llevaba más de 7 días sin conectarse."], ["Comparar jugadores similares", "Los jugadores más débiles abandonan más. Para quitar ese efecto, se comparó a jugadores de poder similar."]],
       "note": "Las hipótesis 14, 15 y 19 usan directamente la hora de la última conexión."
     },
     {
-      "id": "kingdom", "name": "Regiones", "items": [9, 10, 11, 12, 20, 21, 22],
+      "id": "kingdom", "name": "Regiones", "items": [8, 9, 10, 11, 19, 20, 21],
       "head": "Cómo se compararon las regiones",
       "steps": [["Agrupar regiones similares", "La población de una región cambia mucho según su edad. Por eso se agruparon las regiones de edad similar."], ["Comparar la población", "Entre regiones de la misma edad, se analizó si la población cambia según el número de ballenas o la diferencia entre alianzas."], ["Estimar la región de origen", "Los ID de jefe aumentan en el orden en que se crean las cuentas. Con ese número se estimó en qué región empezó cada jugador."]]
     }
@@ -151,17 +150,6 @@
       "caution": "Todavía no se sabe si las ballenas cambiaron de región juntas o si aumentaron juntas al competir dentro de la misma región."
     },
     {
-      "title": "Las ballenas activan más el escudo y se reúnen en el centro del mapa", "verdict": "no", "sql": ["08_shield_place"],
-      "chart": "Uso del escudo, puestos 11–100 de cada región",
-      "key": "El uso del escudo fue similar: {sh_w} de las ballenas y {sh_p} de los jugadores de pago.",
-      "why": "Las ballenas tienen mucho que perder, así que se esperaba que protegieran más su colonia y ocuparan buenas posiciones.",
-      "how": "Se comparó por grupos el uso del escudo y la distancia al centro del mapa de los jugadores en los puestos 11–100 de su región.",
-      "base": "{sh_n} jugadores",
-      "insight": "Es difícil distinguir a las ballenas por el escudo o por la ubicación de la colonia. Cuánto luchan y su cargo en la alianza son rasgos más claros.",
-      "result": "El uso del escudo fue bajo y similar en todos: {sh_w} de las ballenas, {sh_p} de los jugadores de pago y {sh_l} de los jugadores con poco o ningún gasto. La distancia al centro del mapa tampoco fue muy distinta: {d_w} casillas en las ballenas y {d_p} en los jugadores de pago.",
-      "caution": "Son valores tomados en un solo momento del día. Pueden ser distintos en las horas de combate."
-    },
-    {
       "title": "Las regiones con ballenas tienen más jugadores", "verdict": "yes", "sql": ["09_crowded"],
       "chart": "Población de la región según su edad y sus ballenas (mediana)",
       "key": "Las regiones de 2–2.5 años tienen {s0} jugadores si no hay ballenas y {s2} si hay 2 o más.",
@@ -179,7 +167,7 @@
       "why": "Se esperaba que, si unos pocos eran demasiado fuertes, los demás perdieran las ganas y abandonaran.",
       "how": "Se calculó qué parte del poder del top 50 tiene el top 5 y se comparó la población entre regiones de edad similar.",
       "base": "{cc_n} regiones",
-      "insight": "El dominio de unos pocos jugadores fuertes no parece llevar directamente a una pérdida de jugadores. La diferencia entre alianzas se analiza en la hipótesis 22.",
+      "insight": "El dominio de unos pocos jugadores fuertes no parece llevar directamente a una pérdida de jugadores. La diferencia entre alianzas se analiza en la hipótesis 21.",
       "result": "La concentración se midió como la parte del poder del top 50 que tiene el top 5. En {q_more} de los 6 tramos de edad, las regiones con mayor concentración tenían más jugadores, no menos.",
       "caution": "Solo se midió la concentración dentro del top 50. No se tuvo en cuenta la diferencia entre esos jugadores y los demás."
     },
@@ -236,7 +224,7 @@
       "base": "2 regiones con seguimiento diario, {v_n} miembros de alianza",
       "insight": "Conviene ayudar primero a los jugadores de los niveles 10–19 que llevan varios días sin subir de nivel.",
       "result": "El {q10} de los jugadores que llegaron al nivel 10 del horno abandonó sin pasar del 14. En los niveles 15–19 abandonó el {q15}, y en los niveles 20–24, el {q20}. Una vez alcanzado el nivel 30, el porcentaje baja mucho, hasta el {q30}.",
-      "caution": "Los jugadores de nivel bajo también son jugadores que empezaron hace poco. Para saber si abandonaron por la dificultad hace falta el tiempo que pasaron en cada nivel. Son resultados de las mismas 2 regiones que en la hipótesis 14."
+      "caution": "Los jugadores de nivel bajo también son jugadores que empezaron hace poco. Para saber si abandonaron por la dificultad hace falta el tiempo que pasaron en cada nivel. Son resultados de las mismas 2 regiones que en la hipótesis 13."
     },
     {
       "title": "Los jugadores de alianzas débiles abandonan más", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
@@ -337,19 +325,19 @@
       "check": "Primero, ver en los registros de temporadas pasadas si la diferencia de ballenas se relaciona con la diferencia de puntos. Si hay relación, aplicar el nuevo método solo en algunas regiones y comparar la diferencia de puntos y la participación."
     },
     {
-      "title": "Ofertas distintas según el idioma", "from": [13],
+      "title": "Ofertas distintas según el idioma", "from": [12],
       "what": "Mostrar primero ofertas de precio medio a los jugadores de habla japonesa y ofertas de precio alto a los de habla árabe.",
       "why": "Entre los jugadores de habla japonesa hay muchos jugadores de pago ({ja_p}) y pocas ballenas ({ja_w}). Entre los de habla árabe, las ballenas son el {ar_w}.",
       "check": "Hacer pruebas A/B dentro de cada idioma y comparar la tasa de compra y el gasto por jugador."
     },
     {
-      "title": "Ayuda para jugadores estancados en los niveles 10–19 del horno", "from": [14, 15],
+      "title": "Ayuda para jugadores estancados en los niveles 10–19 del horno", "from": [13, 14],
       "what": "Dar materiales de construcción y aceleradores a los jugadores de los niveles 10–19 del horno que llevan más de 3 días sin subir de nivel.",
       "why": "El {q10} de los jugadores que llegaron al nivel 10 abandonó sin pasar del 14, y el {q15} de los que llegaron al nivel 15 abandonó sin pasar del 19.",
       "check": "Dividir al azar en dos a los jugadores elegidos y comparar a los 14 días la tasa de conexión y la tasa de llegada al nivel 20. Comprobar también que las compras no bajen por los objetos regalados."
     },
     {
-      "title": "Recomendar alianzas activas a los jugadores cuya alianza ha perdido miembros", "from": [16, 19],
+      "title": "Recomendar alianzas activas a los jugadores cuya alianza ha perdido miembros", "from": [15, 18],
       "what": "Si la mitad o más de los miembros de una alianza llevan más de 7 días sin conectarse, recomendar a los que quedan alianzas activas de su mismo idioma.",
       "why": "Con un poder similar, abandonó el {a_low} de los jugadores de alianzas del puesto 10 o inferior y el {a_lt} de los de alianzas del top 3.",
       "check": "Mostrar la recomendación solo a una mitad elegida al azar y comparar la tasa de conexión a los 30 días. Al dividir al azar, las dos mitades parten de las mismas condiciones y se puede ver el efecto de la recomendación."
@@ -359,7 +347,7 @@
     "Datos: este sitio los recopila automáticamente de la API de whiteoutstats.com y de los datos del mapa. Son datos del {date}.",
     "Alcance: para el número y el reparto de las ballenas se usaron las {servers} regiones. Para comparar el poder se usaron las {full_servers} regiones donde se conoce el poder de todos los jugadores. El equipo y el idioma se compararon entre los primeros puestos, hasta 50 jugadores por región, en las regiones con información detallada.",
     "Criterio de abandono: se contó como abandono que un jugador esté en la lista de una alianza pero su colonia haya desaparecido del mapa. En las regiones con seguimiento, el {ck_off} de los desaparecidos llevaba más de 7 días sin conectarse, frente a solo el {ck_on} de los que seguían en el mapa. En los primeros puestos de otras regiones, fue el {ck_oth} de los {ck_on_n} desaparecidos.",
-    "Alcance de la comparación de abandono: las hipótesis 16, 17, 18 y 20 usan {ro_p} miembros de las {ro_s} regiones con listas de 10 alianzas o más. Las hipótesis 14, 15, 19 y 21 usan la última conexión y los registros de traslado de las 2 regiones con seguimiento diario.",
+    "Alcance de la comparación de abandono: las hipótesis 15, 16, 17 y 19 usan {ro_p} miembros de las {ro_s} regiones con listas de 10 alianzas o más. Las hipótesis 13, 14, 18 y 20 usan la última conexión y los registros de traslado de las 2 regiones con seguimiento diario.",
     "Método de comparación: para que las diferencias de poder no oculten el resultado, se comparó dentro de la misma región, entre puestos similares o entre regiones de edad similar.",
     "Intervalos de confianza: como los jugadores de una misma región se parecen entre sí, se calcularon repitiendo 1,000 veces el muestreo por regiones.",
     "Límites: no hay registros de pago, así que el nivel de gasto se estimó con los aspectos. Además, son datos de un solo momento y no permiten separar causa y efecto.",

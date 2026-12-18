@@ -12,8 +12,8 @@
   },
   "verdict": { "yes": "Confirmée", "no": "Infirmée", "part": "Confirmée en partie", "hold": "Non tranchée" },
   "top": [
-    ["{s_early}", "des joueurs partis ont quitté le jeu dans les deux premiers mois", 14],
-    ["{q10}", "des joueurs arrivés au niveau 10 de fournaise sont partis sans dépasser le niveau 14", 15],
+    ["{s_early}", "des joueurs partis ont quitté le jeu dans les deux premiers mois", 13],
+    ["{q10}", "des joueurs arrivés au niveau 10 de fournaise sont partis sans dépasser le niveau 14", 14],
     ["{l_power}", "de la puissance de la région appartient aux joueurs peu ou pas payeurs", 3],
     ["×{f_x}", "pour l’activité de combat des baleines par rapport aux joueurs payeurs de rang proche", 5]
   ],
@@ -37,7 +37,6 @@
     "moved": "% venus d’une autre région", "serversH": "Régions", "yearTick": "année {y}", "months": "{a}–{b} mois", "monthsUp": "{a} mois ou plus",
     "count": { "older_only": "De régions plus anciennes seulement", "both_ways": "De plus anciennes et plus récentes" },
     "langH": "Langue", "lang": { "arab": "Arabe", "en": "Anglais", "ko": "Coréen", "fr": "Français", "tr": "Turc", "zh_tw": "Chinois (trad.)", "de": "Allemand", "ja": "Japonais", "pl": "Polonais", "es": "Espagnol", "ru": "Russe", "id": "Indonésien", "pt": "Portugais", "th": "Thaï" },
-    "shield": "Usage du bouclier", "dist": "Distance au centre de la carte (cases)",
     "stayH": "Jours depuis l’ouverture", "day": "Jour {d}", "stay": "Encore présents", "kingdom": "Région {k}",
     "furH": "Tranche de fournaise", "fur": { "1": "Avant le niveau 10", "10": "Niveaux 10–14", "15": "Niveaux 15–19", "20": "Niveaux 20–24", "25": "Niveaux 25–29", "30": "Niveau 30 à FC1", "40": "FC2–FC3", "50": "FC4–FC5", "60": "FC6 ou plus" }, "reached": "Arrivés à cette tranche", "stopped": "Partis dans cette tranche",
     "left": "Taux de départ",
@@ -50,24 +49,24 @@
   },
   "topics": [
     {
-      "id": "pay", "name": "Joueurs payeurs", "items": [1, 2, 3, 4, 13],
+      "id": "pay", "name": "Joueurs payeurs", "items": [1, 2, 3, 4, 12],
       "head": "Comment les joueurs payeurs ont été distingués",
       "note": "Les historiques de paiement ne sont pas publics. Pour le top 100 des régions suivies en entier, on regarde aussi l’apparence de marche : une ville de base, bonhomme de neige ou champignon avec une autre marche compte comme petite/moyenne dépense. Le niveau de dépense a donc été estimé d’après l’apparence de ville et l’équipement. Les pourcentages portent sur {full_people} joueurs de {full_servers} régions."
     },
     {
-      "id": "whale", "name": "Baleines", "items": [5, 6, 7, 8],
+      "id": "whale", "name": "Baleines", "items": [5, 6, 7],
       "head": "Comment les baleines ont été analysées",
       "steps": [["Repérer les baleines", "Les {whales} joueurs portant une apparence Sphère de givre I–VI ont été classés comme baleines."], ["Trouver des joueurs semblables", "Les 3 joueurs payeurs au rang le plus proche ont été cherchés dans la même région."], ["Comparer les écarts", "Cela réduit les écarts dus au simple fait d’être un joueur fort et montre s’il existe des traits propres aux baleines."]],
-      "note": "Les hypothèses 5 et 6 utilisent cette méthode. Pour les hypothèses 7 et 8, la méthode est indiquée sur chaque fiche."
+      "note": "Les hypothèses 5 et 6 utilisent cette méthode. Pour l’hypothèse 7, la méthode est indiquée sur sa fiche."
     },
     {
-      "id": "churn", "name": "Départs", "items": [14, 15, 16, 17, 18, 19],
+      "id": "churn", "name": "Départs", "items": [13, 14, 15, 16, 17, 18],
       "head": "Comment les joueurs partis ont été repérés",
       "steps": [["Comparer la liste et la carte", "Quand un joueur ne se connecte plus pendant longtemps, sa ville disparaît de la carte. Les joueurs présents dans la liste d’une alliance mais absents de la carte ont été relevés."], ["Vérifier que cela marche", "Dans les régions suivies chaque jour, {ck_off} de ces joueurs ne s’étaient pas connectés depuis plus de 7 jours."], ["Comparer des joueurs semblables", "Plus un joueur est faible, plus il part souvent. Pour écarter cet effet, la comparaison porte sur des joueurs de puissance proche."]],
       "note": "Les hypothèses 14, 15 et 19 utilisent directement l’heure de la dernière connexion."
     },
     {
-      "id": "kingdom", "name": "Régions", "items": [9, 10, 11, 12, 20, 21, 22],
+      "id": "kingdom", "name": "Régions", "items": [8, 9, 10, 11, 19, 20, 21],
       "head": "Comment les régions ont été comparées",
       "steps": [["Regrouper les régions semblables", "La population d’une région change beaucoup avec son âge. Les régions d’âge proche ont donc été regroupées."], ["Comparer les populations", "Parmi les régions du même âge, on a regardé si la population varie selon le nombre de baleines ou l’écart entre alliances."], ["Estimer la région de départ", "Les ID de chef augmentent dans l’ordre de création des comptes. Ce numéro a servi à estimer la région où chaque joueur a commencé."]]
     }
@@ -151,17 +150,6 @@
       "caution": "On ne sait pas encore si les baleines ont changé de région ensemble ou si leur nombre a augmenté par la concurrence au sein d’une même région."
     },
     {
-      "title": "Les baleines activent plus souvent leur bouclier et se rassemblent au centre de la carte", "verdict": "no", "sql": ["08_shield_place"],
-      "chart": "Usage du bouclier, rangs 11–100 de chaque région",
-      "key": "L’usage du bouclier était proche : {sh_w} des baleines et {sh_p} des joueurs payeurs.",
-      "why": "Les baleines ont beaucoup à perdre. On s’attendait donc à ce qu’elles protègent plus souvent leur ville et occupent de bons emplacements.",
-      "how": "L’usage du bouclier et la distance au centre de la carte ont été comparés par groupe, pour les joueurs des rangs 11–100 de chaque région.",
-      "base": "{sh_n} joueurs",
-      "insight": "Le bouclier et l’emplacement de la ville permettent mal de reconnaître les baleines. Leur activité de combat et leur poste dans l’alliance sont des traits plus nets.",
-      "result": "L’usage du bouclier était faible et proche dans tous les groupes : {sh_w} des baleines, {sh_p} des joueurs payeurs et {sh_l} des joueurs peu ou pas payeurs. La distance au centre de la carte changeait peu elle aussi : {d_w} cases pour les baleines et {d_p} pour les joueurs payeurs.",
-      "caution": "Ces valeurs ont été relevées à un seul moment de la journée. Elles peuvent être différentes aux heures de combat."
-    },
-    {
       "title": "Les régions avec des baleines ont plus de joueurs", "verdict": "yes", "sql": ["09_crowded"],
       "chart": "Population de la région selon son âge et ses baleines (médiane)",
       "key": "Les régions de 2–2.5 ans comptent {s0} joueurs sans baleine et {s2} avec 2 baleines ou plus.",
@@ -179,7 +167,7 @@
       "why": "On s’attendait à ce que, face à quelques joueurs trop forts, les autres se découragent et partent.",
       "how": "La part du top 5 dans la puissance du top 50 a été calculée, et la population a été comparée entre régions d’âge proche.",
       "base": "{cc_n} régions",
-      "insight": "La domination de quelques joueurs forts ne semble pas entraîner directement une baisse du nombre de joueurs. L’écart entre alliances est étudié dans l’hypothèse 22.",
+      "insight": "La domination de quelques joueurs forts ne semble pas entraîner directement une baisse du nombre de joueurs. L’écart entre alliances est étudié dans l’hypothèse 21.",
       "result": "La concentration a été mesurée par la part du top 5 dans la puissance du top 50. Dans {q_more} des 6 tranches d’âge, les régions les plus concentrées avaient plus de joueurs, et non moins.",
       "caution": "Seule la concentration à l’intérieur du top 50 a été mesurée. L’écart entre ces joueurs et les autres n’a pas été pris en compte."
     },
@@ -236,7 +224,7 @@
       "base": "2 régions suivies chaque jour, {v_n} membres d’alliance",
       "insight": "Il faut aider en premier les joueurs des niveaux 10–19 dont le niveau n’a pas bougé depuis plusieurs jours.",
       "result": "{q10} des joueurs arrivés au niveau 10 de fournaise sont partis sans dépasser le niveau 14. Aux niveaux 15–19, {q15} sont partis, et aux niveaux 20–24, {q20}. Une fois le niveau 30 atteint, la part baisse nettement, à {q30}.",
-      "caution": "Les joueurs de bas niveau sont aussi des joueurs qui ont commencé récemment. Pour savoir si la difficulté les a fait partir, il faut connaître le temps passé à chaque niveau. Ces résultats portent sur les 2 mêmes régions que l’hypothèse 14."
+      "caution": "Les joueurs de bas niveau sont aussi des joueurs qui ont commencé récemment. Pour savoir si la difficulté les a fait partir, il faut connaître le temps passé à chaque niveau. Ces résultats portent sur les 2 mêmes régions que l’hypothèse 13."
     },
     {
       "title": "Les joueurs d’alliances faibles partent plus souvent", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
@@ -337,19 +325,19 @@
       "check": "Vérifier d’abord, avec les données des saisons passées, si l’écart de baleines est lié à l’écart de points. Si c’est le cas, appliquer la nouvelle méthode à quelques régions seulement et comparer l’écart de points et la participation."
     },
     {
-      "title": "Des offres différentes selon la langue", "from": [13],
+      "title": "Des offres différentes selon la langue", "from": [12],
       "what": "Montrer d’abord des offres à prix moyen aux joueurs de langue japonaise et des offres à prix élevé à ceux de langue arabe.",
       "why": "Chez les joueurs de langue japonaise, les joueurs payeurs sont nombreux ({ja_p}) et les baleines rares ({ja_w}). Chez ceux de langue arabe, la part de baleines est de {ar_w}.",
       "check": "Faire des tests A/B au sein de chaque langue et comparer le taux d’achat et la dépense par joueur."
     },
     {
-      "title": "Aide aux joueurs bloqués aux niveaux 10–19 de fournaise", "from": [14, 15],
+      "title": "Aide aux joueurs bloqués aux niveaux 10–19 de fournaise", "from": [13, 14],
       "what": "Donner des matériaux de construction et des accélérateurs aux joueurs des niveaux 10–19 de fournaise dont le niveau n’a pas bougé depuis plus de 3 jours.",
       "why": "{q10} des joueurs arrivés au niveau 10 sont partis sans dépasser le niveau 14, et {q15} de ceux arrivés au niveau 15 sont partis sans dépasser le niveau 19.",
       "check": "Répartir au hasard les joueurs concernés en deux moitiés, puis comparer après 14 jours le taux de connexion et le taux d’arrivée au niveau 20. Vérifier aussi que les objets offerts ne font pas baisser les achats."
     },
     {
-      "title": "Recommander des alliances actives aux joueurs dont l’alliance a perdu des membres", "from": [16, 19],
+      "title": "Recommander des alliances actives aux joueurs dont l’alliance a perdu des membres", "from": [15, 18],
       "what": "Quand la moitié ou plus des membres d’une alliance ne se sont pas connectés depuis plus de 7 jours, recommander aux joueurs restants des alliances actives de même langue.",
       "why": "À puissance proche, {a_low} des joueurs d’alliances du rang 10 ou au-delà sont partis, contre {a_lt} des joueurs d’alliances du top 3.",
       "check": "Ne montrer la recommandation qu’à une moitié des joueurs, choisie au hasard, et comparer le taux de connexion après 30 jours. Avec une répartition au hasard, les deux moitiés partent des mêmes conditions, ce qui permet de voir l’effet de la recommandation."
@@ -359,7 +347,7 @@
     "Données : elles sont collectées automatiquement par ce site depuis l’API de whiteoutstats.com et les données de la carte. Date des données : {date}.",
     "Périmètre : le nombre et la répartition des baleines portent sur l’ensemble des {servers} régions. Les comparaisons de puissance portent sur les {full_servers} régions où la puissance de tous les joueurs est connue. L’équipement et la langue ont été comparés chez les joueurs les mieux classés, jusqu’à 50 par région, dans les régions dont les profils détaillés sont disponibles.",
     "Critère de départ : un joueur est compté comme parti s’il figure dans la liste d’une alliance mais que sa ville a disparu de la carte. Dans les régions suivies, {ck_off} des joueurs disparus ne s’étaient pas connectés depuis plus de 7 jours, contre seulement {ck_on} de ceux restés sur la carte. Chez les joueurs bien classés des autres régions, c’était le cas de {ck_oth} des {ck_on_n} joueurs disparus.",
-    "Périmètre de la comparaison des départs : les hypothèses 16, 17, 18 et 20 utilisent {ro_p} membres des {ro_s} régions dont on a la liste de 10 alliances ou plus. Les hypothèses 14, 15, 19 et 21 utilisent la dernière connexion et les données de transfert des 2 régions suivies chaque jour.",
+    "Périmètre de la comparaison des départs : les hypothèses 15, 16, 17 et 19 utilisent {ro_p} membres des {ro_s} régions dont on a la liste de 10 alliances ou plus. Les hypothèses 13, 14, 18 et 20 utilisent la dernière connexion et les données de transfert des 2 régions suivies chaque jour.",
     "Méthode de comparaison : pour que les écarts de puissance ne cachent pas le résultat, la comparaison a été faite au sein d’une même région, entre rangs proches ou entre régions d’âge proche.",
     "Intervalles de confiance : les joueurs d’une même région se ressemblent. Le calcul a donc répété 1,000 fois un tirage par région.",
     "Limites : faute d’historiques de paiement, le niveau de dépense a été estimé d’après les apparences. Les données viennent d’un seul moment et ne permettent pas de séparer la cause de l’effet.",
