@@ -545,5 +545,10 @@
 "🔒 이 영주가 장비를 비공개로 설정했습니다.": "🔒 Bu şef donanımını gizliyor.",
 "전체 왕국 지도": "Tüm krallıkların haritası",
 "유저를 찾으면 그 도시까지 날아갑니다. 왕국을 누르면 그 왕국 지도가 열립니다.": "Bir oyuncu bul ve şehrine uç. Haritasını açmak için bir krallığa dokun.",
-"지도에 도시가 없습니다. 오래 접속하지 않은 유저일 수 있습니다.": "Haritada şehir yok. Bu oyuncu uzun süredir aktif olmayabilir."
+"지도에 도시가 없습니다. 오래 접속하지 않은 유저일 수 있습니다.": "Haritada şehir yok. Bu oyuncu uzun süredir aktif olmayabilir.",
+"전투력 낮은 순": "En düşük güç",
+"인원 적은 순": "En az üye",
+"평균 전투력 낮은 순": "En düşük ortalama güç",
+"쪽 번호": "Sayfa numarası",
+"전체 연맹을 불러오는 중…": "Tüm ittifaklar yükleniyor…"
 }

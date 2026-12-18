@@ -545,5 +545,10 @@
 "🔒 이 영주가 장비를 비공개로 설정했습니다.": "🔒 Ce chef cache son équipement.",
 "전체 왕국 지도": "Carte de tous les royaumes",
 "유저를 찾으면 그 도시까지 날아갑니다. 왕국을 누르면 그 왕국 지도가 열립니다.": "Trouvez un joueur et volez jusqu’à sa ville. Touchez un royaume pour ouvrir sa carte.",
-"지도에 도시가 없습니다. 오래 접속하지 않은 유저일 수 있습니다.": "Aucune ville sur la carte. Ce joueur est peut-être inactif depuis longtemps."
+"지도에 도시가 없습니다. 오래 접속하지 않은 유저일 수 있습니다.": "Aucune ville sur la carte. Ce joueur est peut-être inactif depuis longtemps.",
+"전투력 낮은 순": "Puissance croissante",
+"인원 적은 순": "Moins de membres",
+"평균 전투력 낮은 순": "Puissance moyenne croissante",
+"쪽 번호": "Numéro de page",
+"전체 연맹을 불러오는 중…": "Chargement de toutes les alliances…"
 }

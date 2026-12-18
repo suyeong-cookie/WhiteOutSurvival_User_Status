@@ -81,5 +81,20 @@ class AllyTest(unittest.TestCase):
         self.assertEqual([r[:2] for r in json.loads((self.data / "ally.json").read_text())["rows"]], [[4, 1]])
 
 
+    def test_full_list_parts(self):
+        ally.record(self.data, "5", "2026-12-15", game_map(*[(a, f"A{a}", 5, a * 1e9) for a in range(1, 6)]))
+        old = ally.PART
+        self.addCleanup(setattr, ally, "PART", old)
+        ally.PART = 2
+        ally.build(self.data, self.out, "2026-12-15", lambda s: {0})
+        part = lambda i: json.loads((self.data / "ally" / "list" / f"{i}.json").read_text())
+        self.assertEqual(json.loads((self.data / "ally.json").read_text())["parts"], 3)
+        self.assertEqual([[r[1] for r in part(i)] for i in range(3)], [[5, 4], [3, 2], [1]])  # 전투력 순서대로 나눈다
+        ally.PART = 5  # 나눈 파일 수가 줄면 남은 뒤쪽 파일을 지운다
+        ally.build(self.data, self.out, "2026-12-15", lambda s: {0})
+        self.assertEqual(sorted(f.name for f in (self.data / "ally" / "list").iterdir()), ["0.json"])
+        self.assertEqual(self.read()["a"]["1"][0], "A1")  # 왕국 기록 파일은 그대로다
+
+
 if __name__ == "__main__":
     unittest.main()

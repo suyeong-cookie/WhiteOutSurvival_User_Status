@@ -3,7 +3,7 @@
 매일 받는 지도의 도시 목록에서 연맹원 전투력을 더하므로 API 호출을 쓰지 않는다.
   days  기록한 날짜 (최근 30일)
   a     {연맹 ID: [태그, 이름, 깃발 번호, [날짜별 전투력(백만 단위)], [날짜별 인원]]}
-'연맹 현황' 화면이 읽는 data/ally.json 과 태그·이름으로 찾는 색인 search/a/ 도 여기서 만든다.
+'연맹 현황' 화면이 읽는 data/ally.json(상위 목록), 전체 목록 data/ally/list/<번호>.json, 태그·이름으로 찾는 색인 search/a/ 도 여기서 만든다.
   rows  [왕국, 연맹 ID, 태그, 이름, 깃발 번호, 인원, [전투력]]. 전투력의 마지막 칸이 days 의 마지막 날이다
 """
 import json
@@ -15,7 +15,8 @@ FOLLOW = 60    # 한 번 기록한 연맹은 이 순위 안에 있는 동안 계
 SMALL = 3      # 이보다 적은 연맹은 기록하지 않는다
 KEEP = 30      # 보관 일수
 SHOW = 8       # 목록에 보여 줄 일수 (오늘과 지난 7일)
-LIST = 3000    # 목록에 넣을 연맹 수. 나머지는 왕국 번호나 태그로 찾는다
+LIST = 3000    # 처음 화면에 쓰는 상위 목록(ally.json)의 연맹 수
+PART = 5000    # 전체 목록을 이 개수씩 전투력 순서로 나눠 data/ally/list/<번호>.json 에 둔다
 
 
 def load(path, default):
@@ -123,7 +124,13 @@ def build(data, search, today, shards):
                 rows.append([int(f.stem), aid, tag, name, flag_no(flag), count, [millions(power)]])
     last = lambda r: next(v for v in reversed(r[6]) if v is not None)
     rows.sort(key=lambda r: (-last(r), r[0], r[1]))
-    dump(data / "ally.json", {"days": days, "count": len(rows), "kingdoms": len({r[0] for r in rows}), "rows": rows[:LIST]})
+    parts = -(-len(rows) // PART)
+    for i in range(parts):
+        dump(data / "ally" / "list" / f"{i}.json", rows[i * PART:(i + 1) * PART])
+    for f in (data / "ally" / "list").glob("*.json"):  # 연맹이 줄어 남은 뒤쪽 파일
+        if int(f.stem) >= parts:
+            f.unlink()
+    dump(data / "ally.json", {"days": days, "count": len(rows), "kingdoms": len({r[0] for r in rows}), "parts": parts, "rows": rows[:LIST]})
     found = {}
     for r in rows:
         for i in shards(f"{r[2]} {r[3]}"):

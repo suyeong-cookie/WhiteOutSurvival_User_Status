@@ -355,7 +355,7 @@ const found = {}; // 전체 검색에서 찾은 유저 (프로필을 처음 열 
 // 줄과 날짜별 기록의 모양은 scripts/ally.py 에 적혀 있다
 const badge = n => flag(n && `/assets/icons/alliance_badge_${n}.png`);
 const Y = { q: '', kid: '', sort: 'power', size: 24, page: 1 };
-const YSORT = { power: '전투력 높은 순', count: '인원 많은 순', avg: '평균 전투력 높은 순', gain: '전투력 많이 오른 순', loss: '전투력 많이 내린 순' };
+const YSORT = { power: '전투력 높은 순', power_lo: '전투력 낮은 순', count: '인원 많은 순', count_lo: '인원 적은 순', avg: '평균 전투력 높은 순', avg_lo: '평균 전투력 낮은 순', gain: '전투력 많이 오른 순', loss: '전투력 많이 내린 순' };
 const dayOf = d => Date.parse(d) / 864e5;
 function allyRow([kid, aid, tag, name, fl, count, line]) {
   const at = line.flatMap((v, i) => v == null ? [] : i), a = at[0], b = at.at(-1), power = line[b] * 1e6, gain = b > a ? power - line[a] * 1e6 : null;
@@ -370,30 +370,41 @@ function spark(line) {
 }
 const signed = v => (v > 0 ? '+' : '') + fmt(v);
 const allyCard = (a, rank) => `<a class="kc yc" href="#/k/${a.kid}/a/${a.aid}"><span class="yh">${badge(a.fl)}<span><b>[${esc(a.tag)}] ${esc(a.name)}</b><small>왕국 #${esc(a.kid)}${rank ? ` · ${U.r(rank.toLocaleString())}` : ''}</small></span></span><dl><div><dt>전투력</dt><dd>${fmt(a.power)}</dd></div><div><dt>${a.days ? U.chg(a.days) : '변화'}</dt><dd>${signed(a.gain)}</dd></div><div><dt>인원</dt><dd>${a.count ? U.p(a.count) : '–'}</dd></div><div><dt>평균 전투력</dt><dd>${fmt(a.avg)}</dd></div></dl>${spark(a.line)}</a>`;
+// 처음에는 상위 목록(ally.json)만 받고, 그 밖의 쪽이나 다른 정렬이 필요할 때 전체 목록(ally/list/)을 한 번 받는다
+const allyIndex = (T, list) => { T.list = list; T.rank = new Map(list.map((a, i) => [+a.aid, i + 1])); };
+const allyFull = T => T.full ??= Promise.all(Array.from({ length: T.parts || 0 }, (_, i) => get(`ally/list/${i}.json`))).then(p => {
+  if (!T.parts || p.some(x => !x)) { T.full = null; return; } // 나눈 파일이 아직 없으면 상위 목록만 쓴다
+  allyIndex(T, p.flat().map(allyRow)); T.whole = true;
+});
 async function pageAlly() {
   const my = seq, [K, T] = await Promise.all([kingdoms(), get('ally.json')]);
   if (my !== seq) return;
   if (!T) { main.innerHTML = `<section class="hero"><h1>연맹 현황</h1></section>${none('아직 데이터가 없습니다.')}`; return; }
-  T.list ??= T.rows.map(allyRow); T.rank ??= new Map(T.list.map((a, i) => [a.aid, i + 1]));
+  if (!T.list) allyIndex(T, T.rows.map(allyRow));
   main.innerHTML = `<section class="hero"><h1>연맹 현황</h1><p>${U.allyAll(T.count.toLocaleString(), T.kingdoms.toLocaleString())}</p></section>
   <section class="uf kf yf"><h2>연맹 찾기</h2><div class="bar-f"><input id="q" type="search" placeholder="연맹 태그 또는 이름" value="${esc(Y.q)}" aria-label="연맹 태그 또는 이름" autocomplete="off"><input id="kid" inputmode="numeric" placeholder="왕국 번호 (선택)" value="${esc(Y.kid)}" aria-label="왕국 번호, 안 적어도 됩니다"><select id="sort" aria-label="정렬 기준">${opts(YSORT, Y.sort)}</select><select id="size" aria-label="한 번에 볼 개수">${opts({ 12: '12개', 24: '24개', 48: '48개', 96: '96개' }, Y.size)}</select></div></section><div id="res"></div>
   ${none('전투력은 지도에 있는 연맹원의 전투력을 더한 값이라 게임 속 연맹 전투력과 조금 다를 수 있습니다.')}`;
-  let turn = 0, rows = [];
+  let turn = 0, rows = [], total = 0; // total: 상위 목록만 받았을 때 쪽 수를 셀 전체 연맹 수
   const draw = () => {
-    const pages = Math.max(1, Math.ceil(rows.length / Y.size)); Y.page = Math.min(Y.page, pages);
-    $('#res').innerHTML = rows.length ? `<div class="kgrid">${rows.slice((Y.page - 1) * Y.size, Y.page * Y.size).map(a => allyCard(a, T.rank.get(+a.aid))).join('')}</div><div class="pager"><button class="btn" data-g="-1"${Y.page < 2 ? ' disabled' : ''}>이전</button><span>${Y.page} / ${pages}</span><button class="btn" data-g="1"${Y.page >= pages ? ' disabled' : ''}>다음</button></div>` : none('맞는 연맹이 없습니다.');
+    const pages = Math.max(1, Math.ceil(Math.max(rows.length, total) / Y.size)); Y.page = Math.max(1, Math.min(Y.page, pages));
+    $('#res').innerHTML = rows.length ? `<div class="kgrid">${rows.slice((Y.page - 1) * Y.size, Y.page * Y.size).map(a => allyCard(a, T.rank.get(+a.aid))).join('')}</div><div class="pager"><button class="btn" data-g="-1"${Y.page < 2 ? ' disabled' : ''}>이전</button><span><input id="pg" type="number" min="1" max="${pages}" value="${Y.page}" aria-label="쪽 번호"> / ${pages.toLocaleString()}</span><button class="btn" data-g="1"${Y.page >= pages ? ' disabled' : ''}>다음</button></div>` : none('맞는 연맹이 없습니다.');
     if (K.by[Y.kid]) $('#res').insertAdjacentHTML('beforeend', `<p><a class="btn" href="#/k/${Y.kid}/alliances">${U.allyOf(Y.kid)}</a></p>`);
-    $('#res').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { Y.page += +b.dataset.g; draw(); scrollTo(0, 0); });
+    const turnTo = n => { Y.page = n; (Y.page * Y.size > rows.length ? go : draw)(); scrollTo(0, 0); };
+    $('#res').querySelectorAll('[data-g]').forEach(b => b.onclick = () => turnTo(Y.page + +b.dataset.g));
+    const pg = $('#pg'); if (pg) pg.onchange = () => turnTo(Math.max(1, Math.min(pages, parseInt(pg.value) || 1)));
   };
   const find = async () => {
-    const t = ++turn, want = nameWords(Y.q).join(''), c = [...want], kid = Y.kid;
+    const t = ++turn, want = nameWords(Y.q).join(''), c = [...want], kid = Y.kid, [key, lo] = Y.sort.split('_');
     let list = T.list;
     if (kid) { const f = K.by[kid] && await get(`ally/${kid}.json`); list = f ? allyRows(kid, f) : (K.by[kid] && (await get(`k/${kid}.json`))?.al || []).map(([aid, tag, name, p]) => T.list[T.rank.get(aid) - 1] || allyRow([kid, aid, tag, name, '', null, [p / 1e6]])); }
     else if (c.length > 1) list = (await get(`search/a/${(c[0].codePointAt(0) * 31 + c[1].codePointAt(0)) % 256}.json`) || []).map(allyRow);
+    else if (!T.whole && T.parts && (Y.sort !== 'power' || c.length || Y.page * Y.size > T.list.length)) { $('#res').innerHTML = none('전체 연맹을 불러오는 중…'); await allyFull(T); list = T.list; }
     if (t !== turn || my !== seq) return;
+    total = !kid && !want && !T.whole && Y.sort === 'power' ? T.count : 0;
     const same = a => a.tag?.toLowerCase() === Y.q.toLowerCase().replace(/[[\]\s]/g, '');
     if (want) list = list.filter(a => { const w = nameWords(`${a.tag} ${a.name}`); return w.some((_, i) => w.slice(i).join('').startsWith(want)); });
-    rows = [...list].sort((a, b) => (want ? same(b) - same(a) : 0) || (b[Y.sort] ?? -Infinity) - (a[Y.sort] ?? -Infinity) || b.power - a.power);
+    // 값이 없는 연맹은 높은 순이든 낮은 순이든 맨 뒤에 둔다
+    rows = [...list].sort((a, b) => (want ? same(b) - same(a) : 0) || (a[key] == null) - (b[key] == null) || (lo ? a[key] - b[key] : b[key] - a[key]) || (lo ? -1 : 1) * ((T.rank.get(+a.aid) ?? 1e9) - (T.rank.get(+b.aid) ?? 1e9)));
     draw();
   };
   const go = () => find().catch(() => { if (my === seq) $('#res').innerHTML = none('데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'); });
