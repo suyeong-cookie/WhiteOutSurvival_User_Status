@@ -224,7 +224,7 @@
       "base": "2 wilayah dipantau harian, {v_n} anggota aliansi",
       "insight": "Pemain level 10–19 yang levelnya tidak bergerak selama beberapa hari sebaiknya dibantu lebih dulu.",
       "result": "Dari pemain yang mencapai tungku 10, {q10} berhenti sebelum melewati level 14. Porsinya {q15} di level 15–19 dan {q20} di level 20–24. Turun ke {q30} setelah pemain mencapai level 30.",
-      "caution": "Pemain level rendah juga pemain yang baru mulai. Untuk tahu apakah kesulitan membuat mereka pergi, perlu data lama waktu di tiap level. Ini memakai dua wilayah yang sama dengan hipotesis 13."
+      "caution": "Pemain level rendah juga pemain yang baru mulai. Untuk tahu apakah kesulitan membuat mereka pergi, perlu data lama waktu di tiap level. Ini memakai dua wilayah yang sama dengan hipotesis 13. Pemain yang berhenti bisa saja mencakup akun farm atau karakter yang dibuat sebentar untuk pindah wilayah."
     },
     {
       "title": "Pemain di aliansi lemah lebih sering berhenti", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

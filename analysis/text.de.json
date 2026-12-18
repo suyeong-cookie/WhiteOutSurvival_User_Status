@@ -224,7 +224,7 @@
       "base": "2 täglich verfolgte Regionen, {v_n} Allianzmitglieder",
       "insight": "Zuerst sollte man Spielern auf Stufe 10–19 helfen, deren Stufe seit Tagen gleich ist.",
       "result": "{q10} der Spieler, die Ofenstufe 10 erreichten, stiegen aus, bevor sie über Stufe 14 kamen. Auf Stufe 15–19 waren es {q15} und auf Stufe 20–24 dann {q20}. Ab Stufe 30 sinkt der Anteil deutlich auf {q30}.",
-      "caution": "Spieler mit niedriger Stufe haben auch erst vor Kurzem begonnen. Ob sie wegen der Schwierigkeit ausstiegen, lässt sich nur klären, wenn die Verweildauer auf jeder Stufe bekannt ist. Das Ergebnis stammt aus denselben 2 Regionen wie Hypothese 13."
+      "caution": "Spieler mit niedriger Stufe haben auch erst vor Kurzem begonnen. Ob sie wegen der Schwierigkeit ausstiegen, lässt sich nur klären, wenn die Verweildauer auf jeder Stufe bekannt ist. Das Ergebnis stammt aus denselben 2 Regionen wie Hypothese 13. Unter den ausgestiegenen Spielern können auch Farm-Accounts oder kurz für einen Umzug erstellte Charaktere sein."
     },
     {
       "title": "Spieler in schwachen Allianzen steigen öfter aus", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

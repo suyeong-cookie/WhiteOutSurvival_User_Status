@@ -224,7 +224,7 @@
       "base": "2 stati seguiti ogni giorno, {v_n} membri di alleanza",
       "insight": "Vanno aiutati per primi i giocatori ai livelli 10–19 il cui livello è fermo da giorni.",
       "result": "Dei giocatori arrivati alla fornace 10, {q10} hanno lasciato prima di superare il livello 14. La quota era {q15} ai livelli 15–19 e {q20} ai livelli 20–24. È scesa a {q30} una volta raggiunto il livello 30.",
-      "caution": "I giocatori di livello basso sono anche quelli che hanno iniziato da poco. Per sapere se la difficoltà li ha allontanati serve il tempo passato a ogni livello. Riguarda gli stessi due stati dell’ipotesi 13."
+      "caution": "I giocatori di livello basso sono anche quelli che hanno iniziato da poco. Per sapere se la difficoltà li ha allontanati serve il tempo passato a ogni livello. Riguarda gli stessi due stati dell’ipotesi 13. Tra chi ha lasciato possono esserci account farm o personaggi creati per poco tempo per un trasferimento."
     },
     {
       "title": "Chi è in alleanze deboli lascia più spesso", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

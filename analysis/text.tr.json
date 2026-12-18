@@ -224,7 +224,7 @@
       "base": "Her gün takip edilen 2 eyalet, {v_n} ittifak üyesi",
       "insight": "Önce 10–19. seviyede olup seviyesi günlerdir değişmeyen oyunculara yardım edilmeli.",
       "result": "Fırın seviyesi 10 olanlar içinde 14. seviyeyi geçemeden bırakanların oranı {q10}. Bu oran 15–19. seviyede {q15}, 20–24. seviyede {q20}. 30. seviyeye ulaştıktan sonra oran {q30} düzeyine iniyor, yani çok düşüyor.",
-      "caution": "Seviyesi düşük oyuncular aynı zamanda yeni başlamış oyunculardır. Zorluk yüzünden bırakıp bırakmadıklarını anlamak için her seviyede ne kadar kaldıkları bilinmeli. Sonuç, hipotez 13 ile aynı 2 eyalete ait."
+      "caution": "Seviyesi düşük oyuncular aynı zamanda yeni başlamış oyunculardır. Zorluk yüzünden bırakıp bırakmadıklarını anlamak için her seviyede ne kadar kaldıkları bilinmeli. Sonuç, hipotez 13 ile aynı 2 eyalete ait. Bırakan oyuncuların arasında çiftlik hesapları veya taşınmak için kısa süreliğine açılmış karakterler olabilir."
     },
     {
       "title": "Zayıf ittifaktaki oyuncular oyunu daha çok bırakır", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

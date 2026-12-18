@@ -224,7 +224,7 @@
       "base": "2 kingdoms tracked daily, {v_n} alliance members",
       "insight": "Players whose level has not moved for days at levels 10–19 should be helped first.",
       "result": "Of the players who reached furnace level 10, {q10} left before passing level 14. The share was {q15} at levels 15–19 and {q20} at levels 20–24. It fell to {q30} once players reached level 30.",
-      "caution": "Low-level players are also players who started recently. Knowing whether difficulty drove them away requires the time spent at each level. This covers the same two kingdoms as hypothesis 13."
+      "caution": "Low-level players are also players who started recently. Knowing whether difficulty drove them away requires the time spent at each level. This covers the same two kingdoms as hypothesis 13. Some of the players who left may be farm accounts or characters made briefly for a transfer."
     },
     {
       "title": "Players in weak alliances leave more often", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

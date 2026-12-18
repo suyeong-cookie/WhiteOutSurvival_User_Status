@@ -224,7 +224,7 @@
       "base": "2 régions suivies chaque jour, {v_n} membres d’alliance",
       "insight": "Il faut aider en premier les joueurs des niveaux 10–19 dont le niveau n’a pas bougé depuis plusieurs jours.",
       "result": "{q10} des joueurs arrivés au niveau 10 de fournaise sont partis sans dépasser le niveau 14. Aux niveaux 15–19, {q15} sont partis, et aux niveaux 20–24, {q20}. Une fois le niveau 30 atteint, la part baisse nettement, à {q30}.",
-      "caution": "Les joueurs de bas niveau sont aussi des joueurs qui ont commencé récemment. Pour savoir si la difficulté les a fait partir, il faut connaître le temps passé à chaque niveau. Ces résultats portent sur les 2 mêmes régions que l’hypothèse 13."
+      "caution": "Les joueurs de bas niveau sont aussi des joueurs qui ont commencé récemment. Pour savoir si la difficulté les a fait partir, il faut connaître le temps passé à chaque niveau. Ces résultats portent sur les 2 mêmes régions que l’hypothèse 13. Parmi les joueurs partis, il peut y avoir des comptes fermes ou des personnages créés brièvement pour un transfert."
     },
     {
       "title": "Les joueurs d’alliances faibles partent plus souvent", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

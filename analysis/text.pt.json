@@ -224,7 +224,7 @@
       "base": "2 estados acompanhados diariamente, {v_n} membros de alianças",
       "insight": "É preciso ajudar primeiro os jogadores dos níveis 10–19 que estão há vários dias sem subir de nível.",
       "result": "{q10} dos jogadores que chegaram ao nível 10 da fornalha abandonaram sem passar do 14. Nos níveis 15–19, {q15} abandonaram, e nos níveis 20–24, {q20}. Depois de chegar ao nível 30, a porcentagem cai muito, para {q30}.",
-      "caution": "Jogadores de nível baixo também são jogadores que começaram há pouco tempo. Para saber se abandonaram por causa da dificuldade, é preciso o tempo que passaram em cada nível. São resultados dos mesmos 2 estados da hipótese 13."
+      "caution": "Jogadores de nível baixo também são jogadores que começaram há pouco tempo. Para saber se abandonaram por causa da dificuldade, é preciso o tempo que passaram em cada nível. São resultados dos mesmos 2 estados da hipótese 13. Entre os jogadores que saíram pode haver contas fazenda ou personagens criados por pouco tempo para uma transferência."
     },
     {
       "title": "Jogadores de alianças fracas abandonam mais", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

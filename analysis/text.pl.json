@@ -224,7 +224,7 @@
       "base": "2 państwa śledzone codziennie, {v_n} członków sojuszy",
       "insight": "W pierwszej kolejności warto pomóc graczom na poziomach 10–19, których poziom stoi od kilku dni.",
       "result": "Spośród graczy, którzy doszli do pieca 10, {q10} odeszło przed przekroczeniem poziomu 14. Udział wynosił {q15} na poziomach 15–19 i {q20} na poziomach 20–24. Spadł do {q30} po osiągnięciu poziomu 30.",
-      "caution": "Gracze na niskich poziomach to też ci, którzy niedawno zaczęli. Aby wiedzieć, czy odeszli przez trudność, potrzebny jest czas spędzony na każdym poziomie. Dotyczy tych samych dwóch państw co hipoteza 13."
+      "caution": "Gracze na niskich poziomach to też ci, którzy niedawno zaczęli. Aby wiedzieć, czy odeszli przez trudność, potrzebny jest czas spędzony na każdym poziomie. Dotyczy tych samych dwóch państw co hipoteza 13. Wśród graczy, którzy odeszli, mogą być konta farmy lub postacie utworzone na krótko na potrzeby przeprowadzki."
     },
     {
       "title": "Gracze w słabych sojuszach odchodzą częściej", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],

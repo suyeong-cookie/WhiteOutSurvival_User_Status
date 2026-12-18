@@ -224,7 +224,7 @@
       "base": "2 regiones con seguimiento diario, {v_n} miembros de alianza",
       "insight": "Conviene ayudar primero a los jugadores de los niveles 10–19 que llevan varios días sin subir de nivel.",
       "result": "El {q10} de los jugadores que llegaron al nivel 10 del horno abandonó sin pasar del 14. En los niveles 15–19 abandonó el {q15}, y en los niveles 20–24, el {q20}. Una vez alcanzado el nivel 30, el porcentaje baja mucho, hasta el {q30}.",
-      "caution": "Los jugadores de nivel bajo también son jugadores que empezaron hace poco. Para saber si abandonaron por la dificultad hace falta el tiempo que pasaron en cada nivel. Son resultados de las mismas 2 regiones que en la hipótesis 13."
+      "caution": "Los jugadores de nivel bajo también son jugadores que empezaron hace poco. Para saber si abandonaron por la dificultad hace falta el tiempo que pasaron en cada nivel. Son resultados de las mismas 2 regiones que en la hipótesis 13. Entre los jugadores que se fueron puede haber cuentas granja o personajes creados por poco tiempo para un traslado."
     },
     {
       "title": "Los jugadores de alianzas débiles abandonan más", "verdict": "part", "sql": ["16_alliance_mid", "16_alliance_low"],
