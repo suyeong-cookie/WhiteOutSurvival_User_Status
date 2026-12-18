@@ -642,7 +642,7 @@ const sum = (a, k) => a.reduce((s, m) => s + (m[k] || 0), 0), avg = (a, k) => a.
 const REFRESH = '';
 const fresh = {};
 const FERR = { quota: '오늘 쓸 수 있는 새로고침을 다 썼습니다. 오전 9시 이후에 다시 눌러주세요.', busy: '요청이 많습니다. 1분 뒤에 다시 눌러주세요.', notfound: '이 플레이어를 찾지 못했습니다.', pending: '게임에서 아직 찾는 중입니다. 잠시 뒤에 다시 눌러주세요.' };
-async function refresh(kid, c) {
+async function refresh(kid, c, auto) { // auto: 프로필을 열 때 저절로 부른 것
   if (fresh[c]) return;
   const W = await world(kid), m = W.by[c], t0 = Date.now(), here = () => location.hash.startsWith(`#/p/${kid}/${c}`);
   const say = s => { fresh[c] = s; const b = here() && $('#fb'); if (b) { b.hidden = false; b.innerHTML = s; } };
@@ -664,9 +664,9 @@ async function refresh(kid, c) {
       for (const q of w.ranks?.leaderboards || []) { const b = LB[q.name]; if (b && q.state_rank) m.ranks[b] = [q.state_rank, q.value]; }
       msg = w.refresh === 'cooldown' ? '조금 전에 갱신된 정보입니다. 영웅과 장비는 2시간에 한 번만 갱신됩니다.' : w.fresh === false ? '게임에서 늦게 답해 저장된 정보를 보여드립니다. 잠시 뒤에 다시 눌러주세요.' : '☑ 최신 정보로 업데이트되었습니다.';
     }
-  } catch (e) { msg = FERR[e.message] || '불러오지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; }
+  } catch (e) { msg = auto ? '' : FERR[e.message] || '불러오지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; } // 저절로 부른 것이 실패하면 조용히 둔다(새로고침 버튼은 그대로)
   clearInterval(timer); delete fresh[c];
-  if (here()) { await route(); const b = here() && $('#fb'); if (b) { b.hidden = false; b.textContent = msg; } }
+  if (here()) { await route(); const b = here() && $('#fb'); if (b && msg) { b.hidden = false; b.textContent = msg; } }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-fresh]'); if (b) refresh(location.hash.split('/')[2], b.dataset.fresh); });
 
@@ -726,8 +726,8 @@ async function pagePlayer(kid, c, tab = '') {
     if (my !== seq) return;
     if (d) { const q = d.player || {}; m.w = d; if (!m.x) { m.x = q.x; m.y = q.y; } m.v ||= q.avatar_url; m.f ??= q.furnace_level; m.k ??= q.kills; m.r ||= q.alliance?.rank_label; }
   }
-  // 전체 순위 100명인데 영웅·장비를 아직 못 받았으면 열 때 바로 불러온다
-  if (!m.w && REFRESH && !fresh[c] && !m.tried && (await get('top.json'))?.players.some(p => String(p[0]) === kid && String(p[1]) === c)) { if (my !== seq) return; m.tried = 1; setTimeout(() => refresh(kid, c)); }
+  // 영웅·장비를 아직 못 받은 플레이어는 열 때 한 번 바로 불러온다. 하루 호출이 적게 남으면 중간 서버가 막아 매일 수집 몫을 지킨다
+  if (!m.w && REFRESH && !fresh[c] && !m.tried) { m.tried = 1; setTimeout(() => refresh(kid, c, true)); }
   for (const r of m.w?.ranks?.leaderboards || []) { const b = LB[r.name]; if (b && r.state_rank && !m.ranks[b]) m.ranks[b] = [r.state_rank, r.value]; }
   const a = W.al[m.a], base = `#/p/${kid}/${c}`, w = m.w, p = w?.player || {};
   const act = (tag, icon, text) => `<${tag} class="act"><span>${icon}</span>${text}</a>`;
@@ -1467,9 +1467,15 @@ function calcSvs(S, head, note) {
 
 // ── 주소와 테마 ───────────────────────────
 let seq = 0, last = '';
+// 메뉴의 주황색 표시. 왕국·연맹·플레이어처럼 메뉴에 없는 화면은 들어오기 전에 있던 메뉴를 그대로 둔다(연맹 현황 → 연맹 → 연맹원)
+const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', analysis: 'analysis', cal: 'cal', calc: 'calc' };
+let menu = null;
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + (pg === 'vs' || pg === 'vsp' ? 'vs' : ['ally', 'top', 'analysis', 'cal', 'calc'].includes(pg) ? pg : '')));
+  if (menu === null) try { menu = sessionStorage.menu ?? null; } catch { } // 새로고침해도 이어 간다
+  menu = pg in MENU ? MENU[pg] : menu ?? (pg === 'k' && r[1] === 'a' ? 'ally' : ''); // 링크로 바로 연 연맹 화면은 연맹 현황
+  try { sessionStorage.menu = menu; } catch { }
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + menu));
   const key = pg === 'analysis' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
