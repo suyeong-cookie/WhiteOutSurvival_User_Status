@@ -1475,32 +1475,35 @@ const EMX = ['영주 장비', '펫', '전문가', '영주 보석', '영웅'];
 // 게임에서 받은 엠페러 스킨 그림(emperor/). 이름과 효과는 게임 이름표(tr)로 언어마다 바꾼다
 const EMSKIN = [['emperor/dragonis-dominion.jpg', 'Dragonis Dominion', '영주 정보 스킨', "Troops' Health", '+2.5%'], ['emperor/frost-dragon.jpg', 'Frost Dragon', '행군 스킨', 'Hunting March Speed', '+10.0%']];
 const TROPHY = '<span class="emtr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg></span>';
-// 서리용이 날개를 크게 퍼덕이고 꼬리를 무겁게 흔들며 10초쯤 날아다니다가, 무작위로 화면 밖으로 날아가거나 멀리 사라진다.
-// 게임 서리용 그림을 먼 날개·꼬리 두 마디·몸통·가까운 날개로 나눠 따로 움직인다(emperor/dragon-*.webp).
-// 지나간 길에는 파란 빛 줄기가, 날개 끝에서는 하얀 반짝이가 따라온다(화면 전체 캔버스 하나에 그린다).
+// 서리용이 게임 영상처럼 날개를 퍼덕이며 10초쯤 날아다니다가, 무작위로 화면 밖으로 날아가거나 멀리 사라진다.
+// 그림은 게임 영상(눈 배경·검정 배경 두 가지)에서 오린 움직이는 그림 한 장이다(날갯짓, 넓은 파란 빛 띠, 날개 끝 반짝이가 들어 있음).
+// 지나간 길에는 파란 빛 줄기가 따라온다(화면 전체 캔버스 하나에 그린다). 그림이 커서(1MB 남짓) 다 받은 뒤에 날기 시작한다.
 // main 이 아닌 body 에 붙여서, 연맹·프로필 화면으로 넘어가도 계속 난다. 화면을 가리지 않게 누를 수 없다
-let flyEl = null;
+const DRAGON = 'emperor/frost-dragon-anim.webp', DBODY = [36, 53], DTILT = 22; // 그림 안 몸 가운데 자리(%), 머리가 덜 숙여지게 기울이는 각도
+let flyEl = null, dragonReady = null;
 function dragonFly() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  flyEl?.remove();
+  if (!dragonReady) { const p = new Image(); p.src = DRAGON; dragonReady = (p.decode ? p.decode() : Promise.resolve()).catch(() => { }); }
+  dragonReady.then(dragonLaunch);
+}
+function dragonLaunch() {
+  flyEl?.remove(); document.querySelectorAll('.emtrail').forEach(c => c.remove());
   const el = flyEl = document.createElement('div'); el.className = 'emfly'; el.setAttribute('aria-hidden', 'true');
-  const im = n => `<img src="emperor/dragon-${n}.webp" alt="">`;
-  el.innerHTML = `<div class="emfb"><div class="dfar">${im('wing-far')}<i class="dmk" style="left:4%;top:42%"></i></div><div class="dtl1"><div class="dtl2">${im('tail2')}</div>${im('tail1')}</div>${im('body')}<div class="dnear">${im('wing-near')}<i class="dmk" style="left:70%;top:99%"></i></div><i class="dmk" style="left:34%;top:63%"></i></div>`;
+  el.innerHTML = `<img src="${DRAGON}" alt=""><i class="dmk" style="left:${DBODY[0]}%;top:${DBODY[1]}%"></i>`;
   const cv = document.createElement('canvas'); cv.className = 'emtrail'; cv.setAttribute('aria-hidden', 'true');
   document.body.append(cv, el);
   const R = (a, b) => a + Math.random() * (b - a), W = innerWidth, H = innerHeight, d = Math.random() < .5 ? 1 : -1; // d=-1 이면 좌우를 뒤집어 반대쪽에서 온다
-  const at = (x, y, r, s, o = 1, f = 0) => ({ transform: `translate(${(d > 0 ? x : 1 - x) * W}px,${y * H}px) translate(-50%,-50%) rotate(${r * d}deg) scale(${s * d},${s})`, opacity: o, filter: `blur(${f}px)` });
+  const at = (x, y, r, s, o = 1, f = 0) => ({ transform: `translate(${(d > 0 ? x : 1 - x) * W}px,${y * H}px) translate(-50%,-50%) rotate(${(r + DTILT) * d}deg) scale(${s * d},${s})`, opacity: o, filter: `blur(${f}px)` });
   const end = ['out', 'up', 'far'][Math.floor(Math.random() * 3)];
-  const k = [at(1.25, R(-.35, -.15), 6, .6), at(R(.62, .75), R(.18, .3), 2, .85), at(R(.45, .58), R(.32, .45), -4, .9), at(R(.55, .68), R(.25, .35), 5, .95), at(R(.38, .5), R(.35, .5), -3, 1), at(R(.45, .55), R(.28, .4), 2, 1),
-    end === 'out' ? at(-.5, R(.75, 1.2), 12, 1.8) // 보는 사람 옆을 스치듯 커지며 화면 밖으로
-      : end === 'up' ? at(R(-.35, .05), -.5, -28, .85) // 위로 솟구쳐 화면 밖으로
+  const k = [at(1.3, R(-.35, -.15), 6, .6), at(R(.62, .75), R(.18, .3), 2, .85), at(R(.45, .58), R(.32, .45), -4, .9), at(R(.55, .68), R(.25, .35), 5, .95), at(R(.38, .5), R(.35, .5), -3, 1), at(R(.45, .55), R(.28, .4), 2, 1),
+    end === 'out' ? at(-.55, R(.75, 1.2), 12, 1.8) // 보는 사람 옆을 스치듯 커지며 화면 밖으로
+      : end === 'up' ? at(R(-.35, .05), -.55, -28, .85) // 위로 솟구쳐 화면 밖으로
         : at(R(.35, .65), R(.12, .28), 0, .05, 0, 3)]; // 하늘 멀리 작아지며 사라진다
   k.forEach((f, i) => { f.offset = [0, .16, .32, .48, .64, .8, 1][i]; f.easing = i === 5 && end !== 'far' ? 'ease-in' : 'ease-in-out'; });
   const fly = el.animate(k, { duration: 10000, fill: 'forwards' });
-  // 빛 줄기: 몸 가운데가 지나간 1.5초 동안의 자리를 이어, 머리 쪽은 굵고 밝게 꼬리 쪽은 가늘고 흐리게 칠한다
-  const dpr = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'), [mFar, mNear, mBody] = el.querySelectorAll('.dmk'), pts = [], dots = [], LIFE = 1500;
+  // 빛 줄기: 몸 가운데가 지나간 1.5초 동안의 자리를 이어, 몸 쪽은 굵고 밝게 멀수록 가늘고 흐리게 칠한다
+  const dpr = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'), mk = el.querySelector('.dmk'), pts = [], LIFE = 1500;
   cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
-  const pos = m => { const r = m.getBoundingClientRect(); return [r.left, r.top]; };
   const ribbon = (wid, c0, c1) => {
     if (pts.length < 3) return;
     const L = [], Rt = [], n = pts.length - 1;
@@ -1510,15 +1513,13 @@ function dragonFly() {
   };
   const tick = now => {
     if (!el.isConnected) { cv.remove(); return; }
-    const [x, y] = pos(mBody), w = el.getBoundingClientRect().width / 2, q = pts[pts.length - 1];
-    if (!q || Math.hypot(x - q.x, y - q.y) > 1.5) pts.push({ x, y, t: now, w }); else q.t = now;
+    const r = mk.getBoundingClientRect(), w = el.getBoundingClientRect().width / 2, q = pts[pts.length - 1];
+    if (!q || Math.hypot(r.left - q.x, r.top - q.y) > 1.5) pts.push({ x: r.left, y: r.top, t: now, w }); else q.t = now;
     while (pts.length && now - pts[0].t > LIFE) pts.shift();
-    for (const m of [mFar, mNear]) if (Math.random() < .55) { const [a, b] = pos(m); dots.push({ x: a + R(-6, 6), y: b + R(-6, 6), vx: R(-.4, .4), vy: R(.2, .9), t: now, s: w / 160 * R(.6, 1.6) }); }
     g.clearRect(0, 0, W, H);
-    g.filter = 'blur(9px)'; ribbon(.38, 'rgba(60,170,255,.6)', 'rgba(60,170,255,0)');
-    g.filter = 'blur(2px)'; ribbon(.15, 'rgba(120,210,255,.85)', 'rgba(120,210,255,0)');
-    g.filter = 'none'; ribbon(.045, 'rgba(240,252,255,.95)', 'rgba(240,252,255,0)');
-    for (let i = dots.length - 1; i >= 0; i--) { const o = dots[i], age = (now - o.t) / 1000; if (age > 1) { dots.splice(i, 1); continue; } o.x += o.vx; o.y += o.vy; g.fillStyle = `rgba(255,255,255,${(1 - age) * .95})`; g.beginPath(); g.arc(o.x, o.y, Math.max(.6, o.s), 0, 7); g.fill(); }
+    g.filter = 'blur(10px)'; ribbon(.32, 'rgba(60,170,255,.55)', 'rgba(60,170,255,0)');
+    g.filter = 'blur(2px)'; ribbon(.12, 'rgba(120,210,255,.8)', 'rgba(120,210,255,0)');
+    g.filter = 'none'; ribbon(.035, 'rgba(240,252,255,.9)', 'rgba(240,252,255,0)');
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

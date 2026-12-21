@@ -268,22 +268,11 @@ h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgu
 .emsk img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid #a8ecff}
 .emsk b{display:block;color:#ff9a4d;font-size:19px;font-weight:900;text-shadow:0 1px 0 #0006}.emsk small{display:block;color:#a9cdf5;font-size:13px;margin:2px 0 8px}
 .emsk span{display:block;background:#0a1a38cc;border-radius:10px;padding:7px 10px;font-size:14px;color:#eaf6ff}.emsk em{font-style:normal;font-weight:900;color:#7dff6a}
-/* 날아다니는 서리용: 먼 날개(.dfar)·꼬리 두 마디(.dtl1 안에 .dtl2)·몸통·가까운 날개(.dnear)를 겹친다.
-   날개는 어깨를 축으로 0.5초마다 크게 퍼덕이고(가까운 날개는 몸에 붙은 선, 기울기 -21.8도에 수직으로 접었다 펴며 올라갈 때 몸 위로 넘어온다),
-   꼬리는 뿌리와 중간 마디가 엇박자로 1.6초씩 무겁게 출렁인다. 몸은 내려칠 때 살짝 솟는다. .dmk 는 빛 줄기·반짝이가 나오는 자리 */
-.emfly{position:fixed;left:0;top:0;z-index:90;width:clamp(180px,32vw,380px);pointer-events:none;will-change:transform,opacity}
+/* 날아다니는 서리용: 게임 영상에서 오린 움직이는 그림 한 장(날갯짓·넓은 파란 빛 띠·날개 끝 반짝이가 들어 있음). .dmk 는 지나간 길의 빛 줄기가 나오는 몸 가운데 자리 */
+.emfly{position:fixed;left:0;top:0;z-index:90;width:clamp(240px,44vw,500px);pointer-events:none;will-change:transform,opacity}
+.emfly img{display:block;width:100%;height:auto;aspect-ratio:440/534;filter:drop-shadow(0 10px 14px #06123340)}
+.emfly .dmk{position:absolute;width:1px;height:1px}
 .emtrail{position:fixed;inset:0;width:100vw;height:100vh;z-index:89;pointer-events:none}
-.emfb{position:relative;aspect-ratio:520/505;filter:drop-shadow(0 8px 10px #06123355);animation:dbob .5s infinite}
-.emfb img,.emfb>div,.dtl2{position:absolute;inset:0;width:100%;height:100%}.dmk{position:absolute;width:1px;height:1px}
-.emfb .dfar{transform-origin:25.7% 63.5%;animation:dfar .5s infinite}
-.emfb .dnear{transform-origin:46.5% 71.8%;animation:dnear .5s infinite}
-.emfb .dtl1{transform-origin:55.2% 52.6%;animation:dtl1 1.6s ease-in-out infinite alternate}
-.emfb .dtl2{transform-origin:77.6% 25.3%;animation:dtl2 1.6s ease-in-out -2.8s infinite alternate}
-@keyframes dfar{0%{transform:rotate(40deg) scale(1.14);animation-timing-function:cubic-bezier(.5,0,.8,.5)}40%{transform:rotate(0) scale(1.08);animation-timing-function:cubic-bezier(.2,.5,.4,1)}56%{transform:rotate(-36deg) scale(.48);animation-timing-function:ease-in-out}100%{transform:rotate(40deg) scale(1.14)}}
-@keyframes dnear{0%{transform:rotate(-21.8deg) scaleY(-.7) rotate(21.8deg);animation-timing-function:cubic-bezier(.5,0,.8,.5)}40%{transform:rotate(-21.8deg) scaleY(1.12) rotate(21.8deg);animation-timing-function:cubic-bezier(.2,.5,.4,1)}56%{transform:rotate(-21.8deg) scaleY(.42) rotate(21.8deg);animation-timing-function:ease-in-out}100%{transform:rotate(-21.8deg) scaleY(-.7) rotate(21.8deg)}}
-@keyframes dtl1{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
-@keyframes dtl2{from{transform:rotate(-13deg)}to{transform:rotate(14deg)}}
-@keyframes dbob{0%,100%{transform:translateY(6px);animation-timing-function:ease-out}50%{transform:translateY(-9px);animation-timing-function:ease-in}}
 @media(max-width:760px){.emst{padding-top:calc(min(100%,620px)*.353 - 36px)}.emfl .pic{width:66px;height:66px;border-radius:16px}.hero.emh .emart{width:100%;opacity:.4}.emsk{grid-template-columns:1fr}.emsk figure{grid-template-columns:104px minmax(0,1fr)}.emp{padding:12px;border-radius:16px}.emh h1{font-size:27px}.emrow{grid-template-columns:26px 38px minmax(0,1fr) auto auto;gap:8px;padding:8px}.emtr{display:none}.emrow .pic{width:38px;height:38px}.emrib{font-size:17px;padding:8px 18px}.emval b{font-size:16px}.empl img{width:34px;height:34px}.two .emp{margin-bottom:18px}}
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5b61780b930f4cfc95550a8448e76454"}'></script><!-- End Cloudflare Web Analytics -->
