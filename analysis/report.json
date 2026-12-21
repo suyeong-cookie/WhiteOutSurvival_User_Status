@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T04:37:53Z",
+ "at": "2026-12-21T06:05:56Z",
  "built_at": "2026-12-21",
  "00_gone_check": [
   {
@@ -42,12 +42,12 @@
  "00_overview": [
   {
    "servers": 4096,
-   "people": 3947594,
+   "people": 3945746,
    "full_servers": 302,
-   "full_people": 336184,
+   "full_people": 336180,
    "full_min_age": 393,
-   "whales": 3322,
-   "whale_servers": 1405
+   "whales": 3323,
+   "whale_servers": 1402
   }
  ],
  "00_roster": [
@@ -61,16 +61,16 @@
   {
    "skin": "planet",
    "grp": "whale",
-   "people": 180,
-   "exclusive": 9.2933,
-   "red_share": 0.9719
+   "people": 181,
+   "exclusive": 9.2972,
+   "red_share": 0.972
   },
   {
    "skin": "other",
    "grp": "payer",
-   "people": 2481,
-   "exclusive": 7.4816,
-   "red_share": 0.7244
+   "people": 2479,
+   "exclusive": 7.4795,
+   "red_share": 0.7242
   },
   {
    "skin": "default",
@@ -118,19 +118,19 @@
  "02_planet_steps": [
   {
    "tier": 1,
-   "people": 2516,
-   "at_least": 3322,
-   "known": 704,
-   "power_mid": 1410186605.0,
-   "pos_mid": 22.5
+   "people": 2518,
+   "at_least": 3323,
+   "known": 709,
+   "power_mid": 1409753142.0,
+   "pos_mid": 22
   },
   {
    "tier": 2,
-   "people": 619,
-   "at_least": 806,
-   "known": 219,
-   "power_mid": 2162380747.0,
-   "pos_mid": 6
+   "people": 618,
+   "at_least": 805,
+   "known": 220,
+   "power_mid": 2143679604.5,
+   "pos_mid": 6.0
   },
   {
    "tier": 3,
@@ -168,28 +168,28 @@
  "03_power_share": [
   {
    "grp": "light",
-   "people": 78217,
+   "people": 78213,
    "people_share": 0.2327,
-   "power_share": 0.4492,
-   "power_mid": 781825546.0
+   "power_share": 0.4491,
+   "power_mid": 781883196.0
   },
   {
    "grp": "payer",
-   "people": 30056,
+   "people": 30067,
    "people_share": 0.0894,
-   "power_share": 0.2379,
-   "power_mid": 1075550630.5
+   "power_share": 0.238,
+   "power_mid": 1075412908.0
   },
   {
    "grp": "unknown",
-   "people": 226910,
-   "people_share": 0.675,
-   "power_share": 0.2986,
-   "power_mid": 35508852.0
+   "people": 226893,
+   "people_share": 0.6749,
+   "power_share": 0.2985,
+   "power_mid": 35498996.0
   },
   {
    "grp": "whale",
-   "people": 1001,
+   "people": 1007,
    "people_share": 0.003,
    "power_share": 0.0143,
    "power_mid": 1574824469.0
@@ -199,15 +199,15 @@
   {
    "band": 1,
    "grp": "whale",
-   "people": 410,
-   "exclusive": 9.6478,
-   "red_share": 0.9862
+   "people": 413,
+   "exclusive": 9.6494,
+   "red_share": 0.9863
   },
   {
    "band": 1,
    "grp": "payer",
-   "people": 1981,
-   "exclusive": 8.8106,
+   "people": 1979,
+   "exclusive": 8.8096,
    "red_share": 0.867
   },
   {
@@ -227,16 +227,16 @@
   {
    "band": 2,
    "grp": "whale",
-   "people": 180,
-   "exclusive": 9.2933,
-   "red_share": 0.9719
+   "people": 181,
+   "exclusive": 9.2972,
+   "red_share": 0.972
   },
   {
    "band": 2,
    "grp": "payer",
-   "people": 2481,
-   "exclusive": 7.4816,
-   "red_share": 0.7244
+   "people": 2479,
+   "exclusive": 7.4795,
+   "red_share": 0.7242
   },
   {
    "band": 2,
@@ -285,30 +285,30 @@
   {
    "upto": 1,
    "people": 3216,
-   "whale": 0.1421,
-   "payer": 0.6844,
+   "whale": 0.1433,
+   "payer": 0.6831,
    "light": 0.1095,
    "unknown": 0.0641
   },
   {
    "upto": 5,
-   "people": 13454,
-   "whale": 0.0234,
-   "payer": 0.5092,
-   "light": 0.3541,
-   "unknown": 0.1133
+   "people": 13453,
+   "whale": 0.0236,
+   "payer": 0.5093,
+   "light": 0.3539,
+   "unknown": 0.1132
   },
   {
    "upto": 10,
-   "people": 16819,
+   "people": 16818,
    "whale": 0.0056,
-   "payer": 0.3608,
-   "light": 0.4847,
-   "unknown": 0.1489
+   "payer": 0.3612,
+   "light": 0.4848,
+   "unknown": 0.1484
   },
   {
    "upto": 20,
-   "people": 33634,
+   "people": 33635,
    "whale": 0.0028,
    "payer": 0.218,
    "light": 0.565,
@@ -320,74 +320,74 @@
    "whale": 0.0008,
    "payer": 0.1105,
    "light": 0.5506,
-   "unknown": 0.3381
+   "unknown": 0.338
   },
   {
    "upto": 50,
-   "people": 67295,
+   "people": 67293,
    "whale": 0.0002,
-   "payer": 0.0447,
-   "light": 0.346,
+   "payer": 0.0448,
+   "light": 0.3459,
    "unknown": 0.6091
   },
   {
    "upto": 100,
-   "people": 168164,
+   "people": 168163,
    "whale": 0.0,
-   "payer": 0.0053,
+   "payer": 0.0052,
    "light": 0.0247,
    "unknown": 0.97
   }
  ],
  "04_top10": [
   {
-   "people": 33489,
-   "whale": 0.0259,
-   "payer": 0.4515,
+   "people": 33487,
+   "whale": 0.0261,
+   "payer": 0.4516,
    "light": 0.3962,
-   "unknown": 0.1264,
+   "unknown": 0.1262,
    "light_per_server": 41.5
   }
  ],
  "05_fights": {
-  "pairs": 746,
+  "pairs": 752,
   "whale": 0.2043,
   "payer": 0.1341,
   "value": 1.5235,
-  "lo": 1.3487,
-  "hi": 1.6995,
-  "win": 485,
-  "lose": 261
+  "lo": 1.3531,
+  "hi": 1.7032,
+  "win": 489,
+  "lose": 263
  },
  "06_officers": {
-  "pairs": 886,
-  "whale": 0.6298,
-  "payer": 0.5495,
-  "value": 0.0803,
-  "lo": 0.0438,
-  "hi": 0.1182,
-  "win": 385,
-  "lose": 250
+  "pairs": 892,
+  "whale": 0.6289,
+  "payer": 0.5491,
+  "value": 0.0798,
+  "lo": 0.0435,
+  "hi": 0.1174,
+  "win": 386,
+  "lose": 253
  },
  "07_cluster": [
   {
    "whales": "0",
-   "actual": 2691,
-   "random": 2131
+   "actual": 2694,
+   "random": 2127
   },
   {
    "whales": "1",
-   "actual": 749,
-   "random": 1147
+   "actual": 748,
+   "random": 1151
   },
   {
    "whales": "2-4",
-   "actual": 505,
-   "random": 767
+   "actual": 502,
+   "random": 768
   },
   {
    "whales": "5-9",
-   "actual": 113,
+   "actual": 114,
    "random": 50
   },
   {
@@ -400,58 +400,58 @@
   {
    "age_band": 1,
    "whales": 0,
-   "servers": 509,
-   "people_mid": 772,
-   "power_mid": 56406324703.0
+   "servers": 513,
+   "people_mid": 776,
+   "power_mid": 56592197893.0
   },
   {
    "age_band": 1,
    "whales": 1,
-   "servers": 94,
-   "people_mid": 918.5,
-   "power_mid": 78977598163.5
+   "servers": 91,
+   "people_mid": 923,
+   "power_mid": 81230419294.0
   },
   {
    "age_band": 1,
    "whales": 2,
-   "servers": 38,
-   "people_mid": 938.0,
-   "power_mid": 101371317136.5
+   "servers": 37,
+   "people_mid": 941,
+   "power_mid": 102974635197.0
   },
   {
    "age_band": 2,
    "whales": 0,
    "servers": 556,
    "people_mid": 720.0,
-   "power_mid": 87209963892.5
+   "power_mid": 87250811947.5
   },
   {
    "age_band": 2,
    "whales": 1,
    "servers": 118,
    "people_mid": 815.0,
-   "power_mid": 124711152106.0
+   "power_mid": 124866043539.0
   },
   {
    "age_band": 2,
    "whales": 2,
    "servers": 97,
    "people_mid": 917,
-   "power_mid": 150657798895.0
+   "power_mid": 150503123082.0
   },
   {
    "age_band": 3,
    "whales": 0,
-   "servers": 508,
+   "servers": 506,
    "people_mid": 705.5,
    "power_mid": 135062271062.0
   },
   {
    "age_band": 3,
    "whales": 1,
-   "servers": 180,
-   "people_mid": 782.0,
-   "power_mid": 173116205128.0
+   "servers": 181,
+   "people_mid": 782,
+   "power_mid": 172503719961.0
   },
   {
    "age_band": 3,
@@ -463,9 +463,9 @@
   {
    "age_band": 4,
    "whales": 0,
-   "servers": 458,
-   "people_mid": 661.5,
-   "power_mid": 145900326385.5
+   "servers": 459,
+   "people_mid": 662,
+   "power_mid": 146066720956.0
   },
   {
    "age_band": 4,
@@ -537,14 +537,14 @@
    "quart": 2,
    "servers": 160,
    "top5": 0.1474,
-   "people_mid": 801.0
+   "people_mid": 800.0
   },
   {
    "age_band": 1,
    "quart": 3,
    "servers": 160,
    "top5": 0.1598,
-   "people_mid": 800.0
+   "people_mid": 799.5
   },
   {
    "age_band": 1,
@@ -586,14 +586,14 @@
    "quart": 1,
    "servers": 211,
    "top5": 0.1244,
-   "people_mid": 741
+   "people_mid": 738
   },
   {
    "age_band": 3,
    "quart": 2,
-   "servers": 211,
+   "servers": 210,
    "top5": 0.1345,
-   "people_mid": 744
+   "people_mid": 744.5
   },
   {
    "age_band": 3,
@@ -614,28 +614,28 @@
    "quart": 1,
    "servers": 194,
    "top5": 0.1253,
-   "people_mid": 725.5
+   "people_mid": 726.0
   },
   {
    "age_band": 4,
    "quart": 2,
    "servers": 194,
    "top5": 0.1342,
-   "people_mid": 720.5
+   "people_mid": 718.5
   },
   {
    "age_band": 4,
    "quart": 3,
    "servers": 194,
    "top5": 0.1453,
-   "people_mid": 680.5
+   "people_mid": 682.5
   },
   {
    "age_band": 4,
    "quart": 4,
-   "servers": 193,
+   "servers": 194,
    "top5": 0.1734,
-   "people_mid": 741
+   "people_mid": 739.5
   },
   {
    "age_band": 5,
@@ -670,7 +670,7 @@
    "quart": 1,
    "servers": 77,
    "top5": 0.1247,
-   "people_mid": 810
+   "people_mid": 816
   },
   {
    "age_band": 6,
@@ -697,13 +697,13 @@
  "11_moved": [
   {
    "quarter": 0,
-   "servers": 179,
+   "servers": 178,
    "moved": 0.0,
    "moved_avg": 0.0
   },
   {
    "quarter": 1,
-   "servers": 218,
+   "servers": 219,
    "moved": 0.0,
    "moved_avg": 0.0
   },
@@ -745,15 +745,15 @@
   },
   {
    "quarter": 8,
-   "servers": 462,
+   "servers": 461,
    "moved": 0.4,
-   "moved_avg": 0.4292
+   "moved_avg": 0.4295
   },
   {
    "quarter": 9,
-   "servers": 378,
+   "servers": 379,
    "moved": 0.44,
-   "moved_avg": 0.4586
+   "moved_avg": 0.4583
   },
   {
    "quarter": 10,
@@ -789,45 +789,45 @@
  "12_moved_by_group": [
   {
    "grp": "light",
-   "people": 13268,
-   "older_only": 0.2412,
-   "both_ways": 0.3582
+   "people": 13266,
+   "older_only": 0.2409,
+   "both_ways": 0.3578
   },
   {
    "grp": "payer",
-   "people": 15120,
-   "older_only": 0.2897,
-   "both_ways": 0.3711
+   "people": 15123,
+   "older_only": 0.2904,
+   "both_ways": 0.3716
   },
   {
    "grp": "unknown",
-   "people": 4234,
+   "people": 4225,
    "older_only": 0.24,
-   "both_ways": 0.3356
+   "both_ways": 0.3354
   },
   {
    "grp": "whale",
-   "people": 867,
-   "older_only": 0.3599,
-   "both_ways": 0.4371
+   "people": 873,
+   "older_only": 0.3585,
+   "both_ways": 0.4376
   }
  ],
  "13_language": [
   {
    "lang": "arab",
    "people": 427,
-   "whale_servers": 30,
-   "whale": 0.1311,
-   "payer": 0.4567,
+   "whale_servers": 31,
+   "whale": 0.1335,
+   "payer": 0.4543,
    "light": 0.3232,
    "unknown": 0.089
   },
   {
    "lang": "en",
    "people": 3902,
-   "whale_servers": 127,
-   "whale": 0.0864,
-   "payer": 0.5648,
+   "whale_servers": 126,
+   "whale": 0.0871,
+   "payer": 0.5641,
    "light": 0.2406,
    "unknown": 0.1081
   },
@@ -1196,7 +1196,7 @@
    "third": 3,
    "servers": 213,
    "gap": 1.725,
-   "people_mid": 705
+   "people_mid": 702
   },
   {
    "only_full": 0,
@@ -1227,16 +1227,16 @@
    "age_band": 3,
    "third": 1,
    "servers": 281,
-   "gap": 1.0571,
+   "gap": 1.0572,
    "people_mid": 880
   },
   {
    "only_full": 0,
    "age_band": 3,
    "third": 2,
-   "servers": 281,
-   "gap": 1.2627,
-   "people_mid": 795
+   "servers": 280,
+   "gap": 1.2634,
+   "people_mid": 795.0
   },
   {
    "only_full": 0,
@@ -1244,23 +1244,23 @@
    "third": 3,
    "servers": 280,
    "gap": 2.2669,
-   "people_mid": 626.0
+   "people_mid": 626.5
   },
   {
    "only_full": 0,
    "age_band": 4,
    "third": 1,
    "servers": 259,
-   "gap": 1.0655,
-   "people_mid": 868
+   "gap": 1.0652,
+   "people_mid": 870
   },
   {
    "only_full": 0,
    "age_band": 4,
    "third": 2,
-   "servers": 258,
-   "gap": 1.2908,
-   "people_mid": 750.0
+   "servers": 259,
+   "gap": 1.2905,
+   "people_mid": 751
   },
   {
    "only_full": 0,
@@ -1276,7 +1276,7 @@
    "third": 1,
    "servers": 114,
    "gap": 1.0583,
-   "people_mid": 789.0
+   "people_mid": 788.5
   },
   {
    "only_full": 0,
@@ -1323,7 +1323,7 @@
    "age_band": 4,
    "third": 1,
    "servers": 93,
-   "gap": 1.0417,
+   "gap": 1.0399,
    "people_mid": 938
   },
   {
@@ -1331,16 +1331,16 @@
    "age_band": 4,
    "third": 2,
    "servers": 93,
-   "gap": 1.1264,
+   "gap": 1.1241,
    "people_mid": 858
   },
   {
    "only_full": 1,
    "age_band": 4,
    "third": 3,
-   "servers": 92,
-   "gap": 1.5894,
-   "people_mid": 703.5
+   "servers": 93,
+   "gap": 1.5884,
+   "people_mid": 704
   },
   {
    "only_full": 1,
