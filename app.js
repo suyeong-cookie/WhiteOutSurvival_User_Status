@@ -35,6 +35,9 @@ const U = {
   season: n => `SvS 시즌 ${n}`, started: d => `${d} 시작`, svsTitle: (n, a, b) => `SvS 시즌 ${n}: #${a} 대 #${b}`,
   prepAt: d => `준비일 점수 · ${d}`, day: (n, live) => `${n}일차${live ? ' · 진행 중' : ''}`, prepDay: n => `준비 ${n}일차`,
   active: n => `활동 영주 <b class="big">${n}</b>명`,
+  zone: n => `${n} 경기 구역`, zoneOf: (lo, hi) => `왕국 #${lo}~#${hi}`, kCount: n => `왕국 ${n}개`, ageSpan: (a, b) => a === b ? `개설 ${a}일` : `개설 ${a}~${b}일`,
+  inTop: n => `구역 상위 영주 ${n}명`, planets: n => `행성 스킨 ${n}명`, empBasis: m => `경기 구역 범위는 ${m} 엠페러 화면 기준입니다.`,
+  lastRank: (a, p) => `이 예측으로는 연맹 ${a}, 영주 ${p}`, empAt: d => `${d} 순위 기준`,
 };
 /*L10N-END*/
 function fmt(v) {
@@ -1465,10 +1468,66 @@ function calcSvs(S, head, note) {
   calc();
 }
 
+// ── 7. 드래곤 엠페러 예측 ─────────────────
+// data/emperor.json (scripts/emperor.py 가 만든다). 경기 구역은 게임의 '프로스트 드래곤 엠페러' 화면에 나오는 왕국 범위다.
+// 게임 화면 색: 짙은 파랑 판, 하늘색 테, 민트 제목, 금테 보라 리본, 파란 순위 막대와 트로피
+const EMX = ['영주 장비', '펫', '전문가', '영주 보석', '영웅'];
+// 게임에서 받은 엠페러 스킨 그림(emperor/). 이름과 효과는 게임 이름표(tr)로 언어마다 바꾼다
+const EMSKIN = [['emperor/dragonis-dominion.jpg', 'Dragonis Dominion', '영주 정보 스킨', "Troops' Health", '+2.5%'], ['emperor/frost-dragon.jpg', 'Frost Dragon', '행군 스킨', 'Hunting March Speed', '+10.0%']];
+const TROPHY = '<span class="emtr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg></span>';
+// 서리용이 파란 빛을 뿜으며 10초쯤 떠다니다가, 무작위로 화면 밖으로 날아가거나 멀리 사라진다.
+// main 이 아닌 body 에 붙여서, 연맹·프로필 화면으로 넘어가도 계속 난다. 화면을 가리지 않게 누를 수 없다
+let flyEl = null;
+function dragonFly() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  flyEl?.remove();
+  const el = flyEl = document.createElement('div'); el.className = 'emfly'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="emfb"><i></i><b></b><img src="emperor/frost-dragon-fly.webp" alt=""></div>';
+  document.body.append(el);
+  const R = (a, b) => a + Math.random() * (b - a), W = innerWidth, H = innerHeight, d = Math.random() < .5 ? 1 : -1; // d=-1 이면 좌우를 뒤집어 반대쪽에서 온다
+  const at = (x, y, r, s, o = 1, f = 0) => ({ transform: `translate(${(d > 0 ? x : 1 - x) * W}px,${y * H}px) translate(-50%,-50%) rotate(${r * d}deg) scale(${s * d},${s})`, opacity: o, filter: `blur(${f}px)` });
+  const end = ['out', 'up', 'far'][Math.floor(Math.random() * 3)];
+  const k = [at(1.25, R(-.35, -.15), 6, .6), at(R(.62, .75), R(.18, .3), 2, .85), at(R(.45, .58), R(.32, .45), -4, .9), at(R(.55, .68), R(.25, .35), 5, .95), at(R(.38, .5), R(.35, .5), -3, 1), at(R(.45, .55), R(.28, .4), 2, 1),
+    end === 'out' ? at(-.5, R(.75, 1.2), 12, 1.8) // 보는 사람 옆을 스치듯 커지며 화면 밖으로
+      : end === 'up' ? at(R(-.35, .05), -.5, -28, .85) // 위로 솟구쳐 화면 밖으로
+        : at(R(.35, .65), R(.12, .28), 0, .05, 0, 3)]; // 하늘 멀리 작아지며 사라진다
+  k.forEach((f, i) => { f.offset = [0, .16, .32, .48, .64, .8, 1][i]; f.easing = i === 5 && end !== 'far' ? 'ease-in' : 'ease-in-out'; });
+  el.animate(k, { duration: 10000, fill: 'forwards' }).finished.then(() => { el.remove(); if (flyEl === el) flyEl = null; }, () => { });
+}
+async function pageEmperor(n) {
+  const fresh = !main.querySelector('.emp'); // 다른 화면에서 탭을 눌러 들어왔다(구역만 바꾼 게 아니다)
+  const [E, idx] = await Promise.all([get('emperor.json'), get('index.json'), kingdoms().catch(() => null)]); // kingdoms: 스킨 이름표(KO)
+  const head = `<section class="hero emh"><img class="emart" src="emperor/castle.jpg" alt=""><h1>프로스트 드래곤 엠페러</h1><p>우승 후보 예측</p></section>`;
+  if (!E?.zones?.length) { main.innerHTML = head + `<section class="card">${none('예측 데이터를 준비하고 있습니다. 잠시 후 다시 열어 주세요.')}</section>`; return; }
+  let mine = ''; try { mine = localStorage.empK || ''; } catch { }
+  const inZ = (x, k) => k && x.lo <= +k && +k <= x.hi, home = E.zones.find(x => inZ(x, mine));
+  const z = E.zones.find(x => x.n === +n) || home || E.zones.find(x => inZ(x, idx?.servers?.[0]?.kid)) || E.zones[E.zones.length - 1];
+  const top = z.al[0], me = k => String(k) === mine ? ' me' : '', rk = r => r ? U.r(r) : '–';
+  const ar = (a, i) => `<a class="emrow${me(a[0])}" href="#/k/${a[0]}/a/${a[1]}"${i ? '' : ' data-fly'}><span class="emno n${i + 1}">${i + 1}</span>${flag(a[4])}<span class="emnm"><b>${a[2] ? `[${esc(a[2])}] ` : ''}${esc(a[3] || '')}</b><small>왕국 #${a[0]} · ${U.inTop(a[8])}${a[9] ? ` · ${U.planets(a[9])}` : ''}</small><i class="embar"><em style="width:${a[6]}%"></em></i><small class="emrk">${EMX.map((m, j) => `<span>${m} ${rk(a[7][j])}</span>`).join(' · ')}</small>${a[10].length ? `<small>대표 영주 ${esc(a[10].join(', '))}</small>` : ''}</span><span class="emval"><b>${a[6].toFixed(1)}</b><small>점수</small></span>${TROPHY}</a>`;
+  const pr = (p, i) => `<a class="emrow${me(p[0])}" href="#/p/${p[0]}/${p[1]}" data-fly><span class="emno n${i + 1}">${i + 1}</span>${face(p[4])}<span class="emnm"><b>${p[3] ? `[${esc(p[3])}]` : ''}${esc(p[2] || 'ID ' + p[1])}</b><small>왕국 #${p[0]} · 전투력 ${fmt(p[5])}</small><i class="embar"><em style="width:${p[6]}%"></em></i><small class="emrk">${EMX.map((m, j) => `<span>${m} ${p[7][j] ? fmt(p[7][j]) : '–'}</span>`).join(' · ')}</small></span>${p[9] ? `<span class="empl"><img src="data/img/skin_icon_${esc(p[9])}.png" alt="도시 스킨" loading="lazy">${p[8] ? `<small>행성 ${ROMAN[p[8]]}</small>` : ''}</span>` : '<span></span>'}<span class="emval"><b>${p[6].toFixed(1)}</b><small>점수</small></span></a>`;
+  const L = z.last, month = new Date(E.zones_at + '-01T00:00:00').toLocaleDateString(LOC, { year: 'numeric', month: 'long' });
+  main.innerHTML = head + `<section class="emp"><div class="emz"><select id="ez" aria-label="경기 구역">${E.zones.map(x => `<option value="${x.n}"${x === z ? ' selected' : ''}>${U.zone(x.n)} · ${U.zoneOf(x.lo, x.hi)}${x === home ? ' · 내 왕국' : ''}</option>`).join('')}</select><form id="ek"><input type="number" inputmode="numeric" min="1" placeholder="내 왕국 번호" aria-label="내 왕국 번호" value="${esc(mine)}"><button class="btn">구역 찾기</button></form></div>
+    <p class="emi"><b>${U.zone(z.n)}</b> · ${U.zoneOf(z.lo, z.hi)} · ${U.kCount(z.k)}${z.age ? ` · ${U.ageSpan(...z.age)}` : ''}</p><p class="emmsg" id="ekm" hidden></p>
+    ${top ? `<div class="emst"><a class="emfl" data-fly href="#/k/${top[0]}/a/${top[1]}" aria-label="${esc(top[2])}">${flag(top[4])}</a><a class="emrib" data-fly href="#/k/${top[0]}/a/${top[1]}"><span>#${top[0]} [${esc(top[2])}] ${esc(top[3] || '')}</span></a><p class="emsub">예측 1위 · 점수 <b>${top[6].toFixed(1)}</b></p>${L ? `<p class="emlast"><span><small>지금 엠페러</small> <b>#${L[0]} ${L[5] ? `<a href="#/k/${L[0]}/a/${L[5]}">[${esc(L[1])}]</a>` : `[${esc(L[1])}]`}${L[6] ? `<a data-fly href="#/p/${L[0]}/${L[6]}">${esc(L[2])}</a>` : esc(L[2])}</b></span><span>${U.lastRank(rk(L[3]), rk(L[4]))}</span></p>` : ''}</div>` : none('이 구역은 아직 순위 데이터가 없습니다.')}</section>
+    ${top ? `<div class="two"><section class="emp emcard"><h2>우승 후보 연맹</h2>${z.al.map(ar).join('')}</section><section class="emp emcard"><h2>가장 센 영주</h2>${z.pl.map(pr).join('')}</section></div>` : ''}
+    <section class="emp emcard"><h2>엠페러 스킨</h2><div class="emsk">${EMSKIN.map(([src, n, t, b, v]) => `<figure><img src="${src}" alt="" loading="lazy"><figcaption><b>${esc(tr(n))}</b><small>${t} · ${U.evDays(30)}</small><span>${esc(tr(b))} <em>${v}</em></span></figcaption></figure>`).join('')}</div></section>
+    <section class="emp emcard emnote"><h2>예측 방법</h2><p>구역 안 모든 왕국의 순위(왕국마다 상위 50명)에서 영주 장비, 펫, 전문가, 영주 보석, 영웅 항목마다 구역 상위 100명을 뽑았습니다. 같은 연맹 사람들의 값을 더해 가장 높은 연맹을 100점으로 놓고, 다섯 항목 점수를 평균했습니다. 영주 점수는 항목마다 구역 1등을 100점으로 놓고 평균했습니다.</p><p>전투력은 병사 수의 영향이 커서 넣지 않았습니다. 엠페러는 점령 시간으로 겨루므로 활동 시간과 연맹 단합에 따라 결과가 달라질 수 있습니다.</p><p>${U.empBasis(month)}${z.guess ? ' 이 구역은 게임 화면에서 범위를 확인하지 못해 앞뒤 구역 사이의 왕국으로 채웠습니다.' : ''} ${U.empAt(new Date(E.at + 'T00:00:00').toLocaleDateString(LOC))}</p></section>`;
+  main.querySelectorAll('[data-fly]').forEach(a => a.addEventListener('click', dragonFly));
+  if (fresh) dragonFly();
+  $('#ez').onchange = e => { location.hash = '#/emperor/' + e.target.value; };
+  $('#ek').onsubmit = e => {
+    e.preventDefault();
+    const k = e.target.querySelector('input').value.trim(), x = E.zones.find(y => inZ(y, k)), msg = $('#ekm');
+    if (!x) { msg.hidden = false; msg.textContent = '경기 구역 표에 없는 왕국입니다. 아직 엠페러에 참여하지 않는 왕국일 수 있습니다.'; return; }
+    try { localStorage.empK = k; } catch { }
+    if (x === z) { last = ''; route(); } else location.hash = '#/emperor/' + x.n;
+  };
+}
+
 // ── 주소와 테마 ───────────────────────────
 let seq = 0, last = '';
 // 메뉴의 주황색 표시. 왕국·연맹·플레이어처럼 메뉴에 없는 화면은 들어오기 전에 있던 메뉴를 그대로 둔다(연맹 현황 → 연맹 → 연맹원)
-const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', analysis: 'analysis', cal: 'cal', calc: 'calc' };
+const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', emperor: 'emperor', analysis: 'analysis', cal: 'cal', calc: 'calc' };
 let menu = null;
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -1476,12 +1535,12 @@ async function route() {
   menu = pg in MENU ? MENU[pg] : menu ?? (pg === 'k' && r[1] === 'a' ? 'ally' : ''); // 링크로 바로 연 연맹 화면은 연맹 현황
   try { sessionStorage.menu = menu; } catch { }
   document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + menu));
-  const key = pg === 'analysis' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
+  const key = pg === 'analysis' || pg === 'emperor' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'emperor' ? pageEmperor(...r) : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };
@@ -1491,7 +1550,7 @@ const LANGS = { ko: '\uD55C\uAD6D\uC5B4', en: 'English', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '연맹 현황', '전체 순위', '비교', '일정', '계산기', '데이터 분석'][i]; });
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '연맹 현황', '전체 순위', '엠페러 예측', '비교', '일정', '계산기', '데이터 분석'][i]; });
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
 $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch { } location.reload(); };

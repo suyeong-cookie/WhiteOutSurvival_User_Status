@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import ally
+import emperor
 from track import Tracker
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1000,6 +1001,11 @@ def build_ally():
     print(f"  연맹 현황 {ally.build(DATA, SEARCH, now_iso()[:10], name_shards)}개")
 
 
+def build_emperor():
+    """'엠페러 예측' 화면: 경기 구역마다 우승 후보 연맹과 가장 센 영주."""
+    print(f"  엠페러 예측 {emperor.build(DATA, now_iso()[:10])}개 구역")
+
+
 def fetch_names():
     """게임 속 공식 이름(스킨, 관직, 장비, 영웅)을 언어마다. 사이트의 공개 번역 파일에서 하루 1번 받는다."""
     for code in ["ko", "es", "pt", "fr", "de", "ru", "tr", "zh_cn", "zh_tw", "ja", "it", "pl", "th", "id"]:
@@ -1113,10 +1119,10 @@ def main():
         for kid, r in results.items():
             jobs += [(fetch_skins, kid), (fetch_roster, kid, r["boards"])]
         tracked = [s["kid"] for s in servers]
-        jobs += [(fetch_summary,), (fetch_bulk, tracked), (prune_details,), (fetch_all_skins, tracked), (fetch_march, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked), (build_ally,)]
+        jobs += [(fetch_summary,), (fetch_bulk, tracked), (prune_details,), (fetch_all_skins, tracked), (fetch_march, tracked), (save_lost,), (fetch_names,), (fetch_icons,), (build_top, tracked), (build_search, tracked), (build_ally,), (build_emperor,)]
         stop = False
         for fn, *args in jobs:
-            if stop and fn not in (prune_details, fetch_skins, fetch_all_skins, fetch_march, save_lost, fetch_names, fetch_icons, build_top, build_search, build_ally):  # 이들은 호출 한도를 쓰지 않는다
+            if stop and fn not in (prune_details, fetch_skins, fetch_all_skins, fetch_march, save_lost, fetch_names, fetch_icons, build_top, build_search, build_ally, build_emperor):  # 이들은 호출 한도를 쓰지 않는다
                 continue
             try:
                 fn(*args)

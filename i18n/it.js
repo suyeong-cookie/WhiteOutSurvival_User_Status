@@ -28,5 +28,8 @@ const U = {
   season: n => `SvS stagione ${n}`, started: d => `inizio ${d}`, svsTitle: (n, a, b) => `SvS stagione ${n}: #${a} vs #${b}`,
   prepAt: d => `Punti preparazione · ${d}`, day: (n, live) => `Giorno ${n}${live ? ' · in corso' : ''}`, prepDay: n => `Giorno di prep. ${n}`,
   active: n => `<b class="big">${n}</b> capi attivi`,
+  zone: n => `Zona ${n}`, zoneOf: (lo, hi) => `Stati #${lo}–#${hi}`, kCount: n => `${n} stati`, ageSpan: (a, b) => a === b ? `aperto da ${a} giorni` : `aperti da ${a}–${b} giorni`,
+  inTop: n => `${n} capi nella top della zona`, planets: n => `${n} con Sfera del Gelo`, empBasis: m => `Intervalli delle zone secondo la schermata Imperatore di ${m}.`,
+  lastRank: (a, p) => `Con questa previsione: alleanza ${a}, capo ${p}`, empAt: d => `Classifiche del ${d}.`,
 };
 /*L10N-END*/

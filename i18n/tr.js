@@ -28,5 +28,8 @@ const U = {
   season: n => `SvS Sezon ${n}`, started: d => `başlangıç ${d}`, svsTitle: (n, a, b) => `SvS Sezon ${n}: #${a} vs #${b}`,
   prepAt: d => `Hazırlık puanları · ${d}`, day: (n, live) => `${n}. gün${live ? ' · canlı' : ''}`, prepDay: n => `Hazırlık günü ${n}`,
   active: n => `<b class="big">${n}</b> aktif şef`,
+  zone: n => `${n}. bölge`, zoneOf: (lo, hi) => `Eyaletler #${lo}–#${hi}`, kCount: n => `${n} eyalet`, ageSpan: (a, b) => a === b ? `${a} gündür açık` : `${a}–${b} gündür açık`,
+  inTop: n => `bölge zirvesinde ${n} şef`, planets: n => `${n} Ayaz Küresi`, empBasis: m => `Bölge aralıkları ${m} İmparator ekranına göre.`,
+  lastRank: (a, p) => `Bu tahmine göre ittifak ${a}, şef ${p}`, empAt: d => `${d} sıralamaları.`,
 };
 /*L10N-END*/

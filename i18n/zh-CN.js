@@ -28,5 +28,8 @@ const U = {
   season: n => `SvS 第 ${n} 赛季`, started: d => `${d} 开始`, svsTitle: (n, a, b) => `SvS 第 ${n} 赛季:#${a} vs #${b}`,
   prepAt: d => `备战积分 · ${d}`, day: (n, live) => `第 ${n} 天${live ? ' · 进行中' : ''}`, prepDay: n => `备战第 ${n} 天`,
   active: n => `活跃领主 <b class="big">${n}</b> 名`,
+  zone: n => `第${n}赛区`, zoneOf: (lo, hi) => `王国 #${lo}~#${hi}`, kCount: n => `${n}个王国`, ageSpan: (a, b) => a === b ? `开服${a}天` : `开服${a}~${b}天`,
+  inTop: n => `赛区前列领主${n}名`, planets: n => `寒霜星球${n}名`, empBasis: m => `赛区范围以${m}皇帝活动画面为准。`,
+  lastRank: (a, p) => `按此预测：联盟${a}，领主${p}`, empAt: d => `排行数据：${d}`,
 };
 /*L10N-END*/

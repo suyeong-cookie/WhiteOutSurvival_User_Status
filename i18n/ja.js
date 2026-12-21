@@ -28,5 +28,8 @@ const U = {
   season: n => `SvS シーズン ${n}`, started: d => `${d} 開始`, svsTitle: (n, a, b) => `SvS シーズン ${n}:#${a} vs #${b}`,
   prepAt: d => `準備戦スコア · ${d}`, day: (n, live) => `${n}日目${live ? ' · 進行中' : ''}`, prepDay: n => `準備戦 ${n}日目`,
   active: n => `アクティブ領主 <b class="big">${n}</b> 人`,
+  zone: n => `${n} 競技エリア`, zoneOf: (lo, hi) => `王国 #${lo}~#${hi}`, kCount: n => `王国${n}個`, ageSpan: (a, b) => a === b ? `開設${a}日` : `開設${a}~${b}日`,
+  inTop: n => `エリア上位の領主${n}人`, planets: n => `寒霜惑星${n}人`, empBasis: m => `競技エリアの範囲は${m}の皇帝画面に基づきます。`,
+  lastRank: (a, p) => `この予測では同盟${a}、領主${p}`, empAt: d => `${d}時点のランキング`,
 };
 /*L10N-END*/

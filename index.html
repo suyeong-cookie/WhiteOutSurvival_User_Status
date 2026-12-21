@@ -229,11 +229,59 @@ h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgu
 .court{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.court>a{background:linear-gradient(#eaf4ff,#cfe3f7);border:1px solid #b9d3ee;border-radius:14px;padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;color:inherit;text-decoration:none;gap:4px}.court>a:hover{border-color:#3b6fd8}.court .ct{font-weight:800;color:#1d3a66;font-size:15px}.court .cav{position:relative;width:76px;height:76px;margin:2px 0 4px}.court .cav .av{width:76px;height:76px;border-radius:12px;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 6px #0003}.court .cav .ci{position:absolute;right:-12px;bottom:-8px;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 1px 2px #0006)}.court b{font-size:13px;word-break:break-all}[data-theme=dark] .court>a{background:linear-gradient(#22324d,#1a2740);border-color:#33496b}[data-theme=dark] .court .ct{color:#cfe0ff}.court img{width:48px;height:48px;object-fit:contain}.court small{color:var(--sub);font-size:12px}.pyr{display:grid;grid-template-columns:70px 1fr 56px 48px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.pyr i{height:12px;border-radius:6px;background:linear-gradient(90deg,#f2701c,#ffc23e);min-width:2px}.pyr b,.pyr small{text-align:right}.pyr small{color:var(--sub)}.wk{display:flex;justify-content:space-between;margin:6px 0;font-size:14px}.wk small{color:var(--sub)}table.svs{width:100%;border-collapse:collapse;font-size:14px}.svs th,.svs td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}.svs th:first-child,.svs td:first-child{text-align:left}.svs td small{display:block;color:var(--sub);font-size:11px}.svs .win{color:#1f9d55;font-weight:700}.svs .lose{color:#d43f3a;font-weight:700}.hist td,.hist th{text-align:center}
 .fart{width:72px;height:64px;object-fit:contain;flex:none}
 .world .nmp{pointer-events:none}.nmp rect{fill:#12315a;fill-opacity:.82;stroke:#5b8fc4;stroke-opacity:.6}.world .nmp text{font-size:11px;fill:#c9f1ff}.nmp circle{fill:#1d3f74;stroke:#d5ecff;stroke-width:1.5}.world .nmp .no2{text-anchor:middle;fill:#fff}.picked .nmp rect{stroke:#ffe14d;stroke-opacity:1}.dome{pointer-events:none}
+@media(min-width:761px) and (max-width:1100px){.top nav{column-gap:9px}html:not([lang=ko]) .top nav{column-gap:7px}} /* 메뉴 8개가 중간 폭에서도 한 줄에 */
+/* 드래곤 엠페러 예측: 게임의 프로스트 드래곤 엠페러 화면 색 */
+.hero.emh{background:radial-gradient(60% 90% at 50% 125%,#59d6ff70,#0000),radial-gradient(1.5px 1.5px at 18% 30%,#fff,#0000),radial-gradient(1px 1px at 72% 22%,#fff,#0000),radial-gradient(1.5px 1.5px at 88% 52%,#cfe4ff,#0000),linear-gradient(#06163a,#0d336f 55%,#1d62b0)}
+.emh h1{font-size:36px;font-weight:900;margin:0;background:linear-gradient(#f4fffd,#8ff5e4 50%,#36c9bc);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #062a52) drop-shadow(0 0 12px #5fe9ff66)}
+.hero.emh p{color:#ff9a4d;font-weight:800;font-size:17px}
+.emp{background:linear-gradient(#12408a,#0c2a5e 45%,#0a2150);border:3px solid #a8ecff;border-radius:20px;box-shadow:0 0 0 3px #1b5aa8,0 10px 26px #04122d55,inset 0 0 30px #5fd0ff22;padding:18px;color:#eaf6ff;margin:0 0 18px}
+.emz{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.emz select{flex:1 1 280px;min-width:0;padding:11px 14px;border-radius:12px;border:2px solid #2f5f9e;background:#0a1a38;color:#fff;font:800 16px/1.3 inherit}
+.emz form{display:flex;gap:8px;flex:1 1 220px;min-width:0;max-width:100%}.emz input{flex:1;min-width:0;width:100%;padding:10px 12px;border-radius:12px;border:2px solid #2f5f9e;background:#0a1a38;color:#fff;font:inherit}
+.emz .btn{background:linear-gradient(#9fe6ff,#3b97ea);color:#06264d;border:0;font-weight:900;border-radius:12px;box-shadow:0 3px 0 #1d5fa8;white-space:nowrap}
+.emi{margin:10px 2px 0;color:#a9cdf5;font-size:13px}.emi b{color:#fff}.emmsg{color:#ffb36b;margin:8px 2px 0;font-size:13px}
+.hero.emh .emart{position:absolute;z-index:0;top:0;right:0;width:min(52%,560px);height:100%;object-fit:cover;object-position:center 6%;opacity:.92;-webkit-mask:linear-gradient(90deg,#0000,#000 45%);mask:linear-gradient(90deg,#0000,#000 45%)}
+/* 예측 1위 뒤의 용: 게임 엠페러 화면처럼 용이 깃발을 두 손으로 든다. 깃발 가운데가 그림 높이의 70% 에 오게 위쪽 여백을 그림 폭에 맞춘다 */
+.emst{position:relative;z-index:0;text-align:center;padding:calc(min(100%,620px)*.353 - 47px) 0 4px;margin-top:8px}
+.emst::before{content:"";position:absolute;z-index:-1;top:0;left:50%;width:min(100%,620px);aspect-ratio:105/53;transform:translateX(-50%);background:url(emperor/dragon.jpg) center/100% 100% no-repeat;-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#0000,#000 8%,#000 74%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#0000,#000 8%,#000 74%,#0000);mask-composite:intersect}
+.emfl{display:block;width:max-content;margin:0 auto}.emrib:hover{filter:brightness(1.1)}.emlast a{color:#9fe6ff;text-decoration:underline;text-underline-offset:3px}.emfl .pic{width:88px;height:88px;border-radius:20px;border:3px solid #a8ecff;box-shadow:0 0 24px #5fd0ff99;background:#0a1a38}
+.emrib{position:relative;display:inline-block;max-width:calc(100% - 50px);margin:14px auto 0;padding:10px 30px;background:linear-gradient(#a184ff,#6a48e8);border:3px solid #f6c544;border-radius:6px;color:#fff;font-weight:900;font-size:21px;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 4px 0 #3d2a99,inset 0 1px 0 #ffffff50;text-shadow:0 1px 0 #2b1a7a}
+.emrib::before,.emrib::after{content:"";position:absolute;top:10px;bottom:-10px;width:30px;background:linear-gradient(#f6c544,#c4901a);z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,35% 50%)}
+.emrib::before{left:-24px}.emrib::after{right:-24px;transform:scaleX(-1)}
+.emsub{margin:14px 0 0;color:#ff9a4d;font-weight:900;font-size:19px}.emsub b{color:#ffb36b}
+.emlast{margin:10px auto 0;max-width:520px;background:#0a1a3899;border:1px solid #2f5f9e;border-radius:12px;padding:8px 12px;font-size:13px;color:#cfe3ff}.emlast span{display:block}.emlast b{color:#fff}
+.emcard h2{margin:0 0 12px;font-size:19px;color:#bff6ff;text-shadow:0 1px 0 #062a52}
+.emrow{display:grid;grid-template-columns:30px 44px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 10px;margin-bottom:8px;border-radius:12px;background:linear-gradient(90deg,#2b74c4,#1d5aa3);border:2px solid #5aa8ee;color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
+.emrow:last-child{margin-bottom:0}.emrow:hover{filter:brightness(1.08)}.emrow.me{border-color:#f6c544;box-shadow:0 0 0 2px #f6c54466}
+.emno{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#0c2a5e;color:#cfe3ff;font-size:14px}
+.emno.n1{background:linear-gradient(#ffe48a,#e0a21a);color:#5a3a00}.emno.n2{background:linear-gradient(#f2f6fb,#a9b8c9);color:#2b3a4d}.emno.n3{background:linear-gradient(#f3c09a,#b8682e);color:#3d1d05}
+.emrow .pic{width:44px;height:44px;border-radius:10px}
+.emnm{min-width:0}.emnm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.emnm small{display:block;color:#d4e7ff;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emnm small.emrk{white-space:normal;overflow:visible}.emrk span{white-space:nowrap}
+.embar{display:block;height:7px;border-radius:4px;background:#0a1f45;margin:4px 0 3px;overflow:hidden}.embar em{display:block;height:100%;background:linear-gradient(90deg,#7ff5e4,#3fb6f0);border-radius:4px}
+.emval{text-align:right}.emval b{display:block;font-size:19px;font-weight:900;color:#ffe27a;text-shadow:0 1px 0 #0006}.emval small{font-size:11px;color:#cfe3ff}
+.emtr{width:34px;height:34px;border-radius:9px;background:linear-gradient(#9fe6ff,#38a8ec);display:grid;place-items:center;box-shadow:inset 0 -2px 0 #1d6fc0}.emtr svg{width:22px;height:22px;fill:#fff;filter:drop-shadow(0 1px 0 #0d4c8a)}
+.empl{display:flex;flex-direction:column;align-items:center}.empl img{width:42px;height:42px;object-fit:contain}.empl small{font-size:11px;font-weight:900;color:#ffe27a;white-space:nowrap}
+.emnote p{color:#d4e7ff;font-size:14px;margin:6px 0}
+.emsk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.emsk figure{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px;padding:10px;border-radius:16px;background:linear-gradient(90deg,#0a1a38,#12408a);border:2px solid #5aa8ee;box-shadow:inset 0 1px 0 #ffffff30}
+.emsk img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid #a8ecff}
+.emsk b{display:block;color:#ff9a4d;font-size:19px;font-weight:900;text-shadow:0 1px 0 #0006}.emsk small{display:block;color:#a9cdf5;font-size:13px;margin:2px 0 8px}
+.emsk span{display:block;background:#0a1a38cc;border-radius:10px;padding:7px 10px;font-size:14px;color:#eaf6ff}.emsk em{font-style:normal;font-weight:900;color:#7dff6a}
+/* 날아다니는 서리용: 몸 둘레 파란 빛(i), 입에서 뿜는 서리 숨결(b), 위아래로 떠다님(.emfb) */
+.emfly{position:fixed;left:0;top:0;z-index:90;width:clamp(170px,32vw,360px);pointer-events:none;will-change:transform,opacity}
+.emfb{position:relative;animation:embob 1.7s ease-in-out infinite alternate}.emfb img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px #8fe8ff) drop-shadow(0 0 26px #2aa5ffaa)}
+.emfb i{position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,#7fe3ffaa,#2aa5ff44 60%,#0000);filter:blur(10px);animation:empulse 1.3s ease-in-out infinite alternate}
+.emfb b{position:absolute;right:96%;top:66%;width:70%;height:26%;transform-origin:100% 50%;background:radial-gradient(farthest-side at 100% 50%,#f2feff,#8fe8ff 30%,#38b6ff88 60%,#0000);clip-path:polygon(100% 42%,0 0,0 100%,100% 58%);filter:blur(1.5px);opacity:0;animation:embreath 2.6s ease-out .6s infinite}
+@keyframes embob{from{transform:translateY(-12px) rotate(-2deg)}to{transform:translateY(12px) rotate(2deg)}}
+@keyframes empulse{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+@keyframes embreath{0%{opacity:0;transform:rotate(-12deg) scaleX(.2)}15%{opacity:1}55%{opacity:.85;transform:rotate(-12deg) scaleX(1)}80%,100%{opacity:0;transform:rotate(-12deg) scaleX(1.15)}}
+@media(max-width:760px){.emst{padding-top:calc(min(100%,620px)*.353 - 36px)}.emfl .pic{width:66px;height:66px;border-radius:16px}.hero.emh .emart{width:100%;opacity:.4}.emsk{grid-template-columns:1fr}.emsk figure{grid-template-columns:104px minmax(0,1fr)}.emp{padding:12px;border-radius:16px}.emh h1{font-size:27px}.emrow{grid-template-columns:26px 38px minmax(0,1fr) auto auto;gap:8px;padding:8px}.emtr{display:none}.emrow .pic{width:38px;height:38px}.emrib{font-size:17px;padding:8px 18px}.emval b{font-size:16px}.empl img{width:34px;height:34px}.two .emp{margin-bottom:18px}}
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5b61780b930f4cfc95550a8448e76454"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
-<div class="top"><div class="wrap"><a class="logo" href="#/"></a><nav aria-label="Menu"><a href="#/"></a><a href="#/ally"></a><a href="#/top"></a><a href="#/vs"></a><a href="#/cal"></a><a href="#/calc"></a><a href="#/analysis"></a></nav><button class="btn" id="theme" aria-label="Theme">☾</button></div></div>
+<div class="top"><div class="wrap"><a class="logo" href="#/"></a><nav aria-label="Menu"><a href="#/"></a><a href="#/ally"></a><a href="#/top"></a><a href="#/emperor"></a><a href="#/vs"></a><a href="#/cal"></a><a href="#/calc"></a><a href="#/analysis"></a></nav><button class="btn" id="theme" aria-label="Theme">☾</button></div></div>
 <main class="wrap" id="main"><p class="sub">…</p></main>
 <footer class="wrap"></footer>
 <script>

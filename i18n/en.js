@@ -28,5 +28,8 @@ const U = {
   season: n => `SvS Season ${n}`, started: d => `started ${d}`, svsTitle: (n, a, b) => `SvS Season ${n}: #${a} vs #${b}`,
   prepAt: d => `Prep scores · ${d}`, day: (n, live) => `Day ${n}${live ? ' · live' : ''}`, prepDay: n => `Prep day ${n}`,
   active: n => `<b class="big">${n}</b> active chiefs`,
+  zone: n => `Zone ${n}`, zoneOf: (lo, hi) => `Kingdoms #${lo}–#${hi}`, kCount: n => `${n} kingdoms`, ageSpan: (a, b) => a === b ? `open ${a} days` : `open ${a}–${b} days`,
+  inTop: n => `${n} chiefs in the zone top`, planets: n => `${n} with Frost Sphere`, empBasis: m => `Zone ranges follow the ${m} Emperor screen.`,
+  lastRank: (a, p) => `This forecast ranks the alliance ${a} and the chief ${p}`, empAt: d => `Rankings as of ${d}.`,
 };
 /*L10N-END*/

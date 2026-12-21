@@ -28,5 +28,8 @@ const U = {
   season: n => `SvS musim ${n}`, started: d => `mulai ${d}`, svsTitle: (n, a, b) => `SvS musim ${n}: #${a} vs #${b}`,
   prepAt: d => `Poin persiapan · ${d}`, day: (n, live) => `Hari ${n}${live ? ' · berlangsung' : ''}`, prepDay: n => `Hari persiapan ${n}`,
   active: n => `<b class="big">${n}</b> pemimpin aktif`,
+  zone: n => `Zona ${n}`, zoneOf: (lo, hi) => `Wilayah #${lo}–#${hi}`, kCount: n => `${n} wilayah`, ageSpan: (a, b) => a === b ? `dibuka ${a} hari` : `dibuka ${a}–${b} hari`,
+  inTop: n => `${n} pemimpin di puncak zona`, planets: n => `${n} punya Bola Es`, empBasis: m => `Rentang zona mengikuti layar Kaisar ${m}.`,
+  lastRank: (a, p) => `Menurut prediksi ini: aliansi ${a}, pemimpin ${p}`, empAt: d => `Peringkat per ${d}.`,
 };
 /*L10N-END*/
