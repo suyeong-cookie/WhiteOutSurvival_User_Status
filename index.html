@@ -273,6 +273,12 @@ h1,.stats dd,.kh b,.logo{font-family:Jua,Pretendard,"Apple SD Gothic Neo","Malgu
 .emfly img{display:block;width:100%;height:auto;aspect-ratio:440/534;filter:drop-shadow(0 10px 14px #06123340)}
 .emfly .dmk{position:absolute;width:1px;height:1px}
 .emtrail{position:fixed;inset:0;width:100vw;height:100vh;z-index:89;pointer-events:none}
+/* 엠페러 탭에서 들어간 연맹·영주 화면(body.emv, route() 가 붙임): 엠페러 탭처럼 남색 바탕에 하늘색 테두리 카드. 밝은·어두운 화면 모두 같다 */
+body.emv{--bg:#071b42;--card:#0c2a5e;--tile:#14407f;--ink:#eaf6ff;--sub:#a9c8ec;--line:#2c62ad;--hover:#174a8e;--ice:#1a4a8c;--key:#8fe3ff;color-scheme:dark;background:radial-gradient(90% 640px at 50% 0,#1d62b066,#0000) no-repeat,var(--bg)}
+body.emv main .card{background:linear-gradient(#12408a,#0c2a5e 45%,#0a2150);border:3px solid #a8ecff;box-shadow:0 0 0 3px #1b5aa8,0 10px 26px #04122d55,inset 0 0 30px #5fd0ff22;color:#eaf6ff}
+body.emv main .card h2{color:#bff6ff;text-shadow:0 1px 0 #062a52}
+body.emv main>.hero h1{background:linear-gradient(#f4fffd,#8ff5e4 50%,#36c9bc);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #062a52) drop-shadow(0 0 12px #5fe9ff66)}
+body.emv .cityv{background:radial-gradient(ellipse at 50% 62%,#4d93e0 0,#1d55a0 45%,#0c2a5e 100%)}body.emv .red{color:#ff7b7b}body.emv .apill em{color:var(--gold)}
 @media(max-width:760px){.emst{padding-top:calc(min(100%,620px)*.353 - 36px)}.emfl .pic{width:66px;height:66px;border-radius:16px}.hero.emh .emart{width:100%;opacity:.4}.emsk{grid-template-columns:1fr}.emsk figure{grid-template-columns:104px minmax(0,1fr)}.emp{padding:12px;border-radius:16px}.emh h1{font-size:27px}.emrow{grid-template-columns:26px 38px minmax(0,1fr) auto auto;gap:8px;padding:8px}.emtr{display:none}.emrow .pic{width:38px;height:38px}.emrib{font-size:17px;padding:8px 18px}.emval b{font-size:16px}.empl img{width:34px;height:34px}.two .emp{margin-bottom:18px}}
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5b61780b930f4cfc95550a8448e76454"}'></script><!-- End Cloudflare Web Analytics -->

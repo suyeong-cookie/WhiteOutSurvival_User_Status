@@ -1478,13 +1478,19 @@ const TROPHY = '<span class="emtr"><svg viewBox="0 0 24 24" aria-hidden="true"><
 // 서리용이 게임 영상처럼 날개를 퍼덕이며 10초쯤 날아다니다가, 무작위로 화면 밖으로 날아가거나 멀리 사라진다.
 // 그림은 게임 영상(눈 배경·검정 배경 두 가지)에서 오린 움직이는 그림 한 장이다(날갯짓, 넓은 파란 빛 띠, 날개 끝 반짝이가 들어 있음).
 // 지나간 길에는 파란 빛 줄기가 따라온다(화면 전체 캔버스 하나에 그린다). 그림이 커서(1MB 남짓) 다 받은 뒤에 날기 시작한다.
-// main 이 아닌 body 에 붙여서, 연맹·프로필 화면으로 넘어가도 계속 난다. 화면을 가리지 않게 누를 수 없다
+// main 이 아닌 body 에 붙여서, 1위 연맹·영주를 눌러 넘어간 화면에서도 계속 난다(flyKeep 이 그 화면 주소).
+// 그 밖의 화면(위쪽 탭, 뒤로 가기 등)으로 옮기면 route() 가 dragonStop() 으로 바로 치운다. 화면을 가리지 않게 누를 수 없다
 const DRAGON = 'emperor/frost-dragon-anim.webp', DBODY = [36, 53], DTILT = 22; // 그림 안 몸 가운데 자리(%), 머리가 덜 숙여지게 기울이는 각도
-let flyEl = null, dragonReady = null;
+let flyEl = null, dragonReady = null, flyReq = 0, flyKeep = '';
 function dragonFly() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!dragonReady) { const p = new Image(); p.src = DRAGON; dragonReady = (p.decode ? p.decode() : Promise.resolve()).catch(() => { }); }
-  dragonReady.then(dragonLaunch);
+  const my = ++flyReq; // 그림을 받는 동안 다른 화면으로 옮겼으면(dragonStop) 날지 않는다
+  dragonReady.then(() => { if (my === flyReq) dragonLaunch(); });
+}
+function dragonStop() {
+  flyReq++; flyKeep = '';
+  flyEl?.remove(); flyEl = null; document.querySelectorAll('.emtrail').forEach(c => c.remove());
 }
 function dragonLaunch() {
   flyEl?.remove(); document.querySelectorAll('.emtrail').forEach(c => c.remove());
@@ -1523,7 +1529,7 @@ function dragonLaunch() {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  fly.finished.then(() => { el.remove(); cv.remove(); if (flyEl === el) flyEl = null; }, () => { });
+  fly.finished.then(() => { el.remove(); cv.remove(); if (flyEl === el) { flyEl = null; flyKeep = ''; } }, () => { });
 }
 async function pageEmperor(n) {
   const fresh = !main.querySelector('.emp'); // 다른 화면에서 탭을 눌러 들어왔다(구역만 바꾼 게 아니다)
@@ -1535,15 +1541,15 @@ async function pageEmperor(n) {
   const z = E.zones.find(x => x.n === +n) || home || E.zones.find(x => inZ(x, idx?.servers?.[0]?.kid)) || E.zones[E.zones.length - 1];
   const top = z.al[0], me = k => String(k) === mine ? ' me' : '', rk = r => r ? U.r(r) : '–';
   const ar = (a, i) => `<a class="emrow${me(a[0])}" href="#/k/${a[0]}/a/${a[1]}"${i ? '' : ' data-fly'}><span class="emno n${i + 1}">${i + 1}</span>${flag(a[4])}<span class="emnm"><b>${a[2] ? `[${esc(a[2])}] ` : ''}${esc(a[3] || '')}</b><small>왕국 #${a[0]} · ${U.inTop(a[8])}${a[9] ? ` · ${U.planets(a[9])}` : ''}</small><i class="embar"><em style="width:${a[6]}%"></em></i><small class="emrk">${EMX.map((m, j) => `<span>${m} ${rk(a[7][j])}</span>`).join(' · ')}</small>${a[10].length ? `<small>대표 영주 ${esc(a[10].join(', '))}</small>` : ''}</span><span class="emval"><b>${a[6].toFixed(1)}</b><small>점수</small></span>${TROPHY}</a>`;
-  const pr = (p, i) => `<a class="emrow${me(p[0])}" href="#/p/${p[0]}/${p[1]}" data-fly><span class="emno n${i + 1}">${i + 1}</span>${face(p[4])}<span class="emnm"><b>${p[3] ? `[${esc(p[3])}]` : ''}${esc(p[2] || 'ID ' + p[1])}</b><small>왕국 #${p[0]} · 전투력 ${fmt(p[5])}</small><i class="embar"><em style="width:${p[6]}%"></em></i><small class="emrk">${EMX.map((m, j) => `<span>${m} ${p[7][j] ? fmt(p[7][j]) : '–'}</span>`).join(' · ')}</small></span>${p[9] ? `<span class="empl"><img src="data/img/skin_icon_${esc(p[9])}.png" alt="도시 스킨" loading="lazy">${p[8] ? `<small>행성 ${ROMAN[p[8]]}</small>` : ''}</span>` : '<span></span>'}<span class="emval"><b>${p[6].toFixed(1)}</b><small>점수</small></span></a>`;
+  const pr = (p, i) => `<a class="emrow${me(p[0])}" href="#/p/${p[0]}/${p[1]}"${i ? '' : ' data-fly'}><span class="emno n${i + 1}">${i + 1}</span>${face(p[4])}<span class="emnm"><b>${p[3] ? `[${esc(p[3])}]` : ''}${esc(p[2] || 'ID ' + p[1])}</b><small>왕국 #${p[0]} · 전투력 ${fmt(p[5])}</small><i class="embar"><em style="width:${p[6]}%"></em></i><small class="emrk">${EMX.map((m, j) => `<span>${m} ${p[7][j] ? fmt(p[7][j]) : '–'}</span>`).join(' · ')}</small></span>${p[9] ? `<span class="empl"><img src="data/img/skin_icon_${esc(p[9])}.png" alt="도시 스킨" loading="lazy">${p[8] ? `<small>행성 ${ROMAN[p[8]]}</small>` : ''}</span>` : '<span></span>'}<span class="emval"><b>${p[6].toFixed(1)}</b><small>점수</small></span></a>`;
   const L = z.last, month = new Date(E.zones_at + '-01T00:00:00').toLocaleDateString(LOC, { year: 'numeric', month: 'long' });
   main.innerHTML = head + `<section class="emp"><div class="emz"><select id="ez" aria-label="경기 구역">${E.zones.map(x => `<option value="${x.n}"${x === z ? ' selected' : ''}>${U.zone(x.n)} · ${U.zoneOf(x.lo, x.hi)}${x === home ? ' · 내 왕국' : ''}</option>`).join('')}</select><form id="ek"><input type="number" inputmode="numeric" min="1" placeholder="내 왕국 번호" aria-label="내 왕국 번호" value="${esc(mine)}"><button class="btn">구역 찾기</button></form></div>
     <p class="emi"><b>${U.zone(z.n)}</b> · ${U.zoneOf(z.lo, z.hi)} · ${U.kCount(z.k)}${z.age ? ` · ${U.ageSpan(...z.age)}` : ''}</p><p class="emmsg" id="ekm" hidden></p>
-    ${top ? `<div class="emst"><a class="emfl" data-fly href="#/k/${top[0]}/a/${top[1]}" aria-label="${esc(top[2])}">${flag(top[4])}</a><a class="emrib" data-fly href="#/k/${top[0]}/a/${top[1]}"><span>#${top[0]} [${esc(top[2])}] ${esc(top[3] || '')}</span></a><p class="emsub">예측 1위 · 점수 <b>${top[6].toFixed(1)}</b></p>${L ? `<p class="emlast"><span><small>지금 엠페러</small> <b>#${L[0]} ${L[5] ? `<a href="#/k/${L[0]}/a/${L[5]}">[${esc(L[1])}]</a>` : `[${esc(L[1])}]`}${L[6] ? `<a data-fly href="#/p/${L[0]}/${L[6]}">${esc(L[2])}</a>` : esc(L[2])}</b></span><span>${U.lastRank(rk(L[3]), rk(L[4]))}</span></p>` : ''}</div>` : none('이 구역은 아직 순위 데이터가 없습니다.')}</section>
+    ${top ? `<div class="emst"><a class="emfl" data-fly href="#/k/${top[0]}/a/${top[1]}" aria-label="${esc(top[2])}">${flag(top[4])}</a><a class="emrib" data-fly href="#/k/${top[0]}/a/${top[1]}"><span>#${top[0]} [${esc(top[2])}] ${esc(top[3] || '')}</span></a><p class="emsub">예측 1위 · 점수 <b>${top[6].toFixed(1)}</b></p>${L ? `<p class="emlast"><span><small>지금 엠페러</small> <b>#${L[0]} ${L[5] ? `<a href="#/k/${L[0]}/a/${L[5]}">[${esc(L[1])}]</a>` : `[${esc(L[1])}]`}${L[6] ? `<a href="#/p/${L[0]}/${L[6]}">${esc(L[2])}</a>` : esc(L[2])}</b></span><span>${U.lastRank(rk(L[3]), rk(L[4]))}</span></p>` : ''}</div>` : none('이 구역은 아직 순위 데이터가 없습니다.')}</section>
     ${top ? `<div class="two"><section class="emp emcard"><h2>우승 후보 연맹</h2>${z.al.map(ar).join('')}</section><section class="emp emcard"><h2>가장 센 영주</h2>${z.pl.map(pr).join('')}</section></div>` : ''}
     <section class="emp emcard"><h2>엠페러 스킨</h2><div class="emsk">${EMSKIN.map(([src, n, t, b, v]) => `<figure><img src="${src}" alt="" loading="lazy"><figcaption><b>${esc(tr(n))}</b><small>${t} · ${U.evDays(30)}</small><span>${esc(tr(b))} <em>${v}</em></span></figcaption></figure>`).join('')}</div></section>
     <section class="emp emcard emnote"><h2>예측 방법</h2><p>구역 안 모든 왕국의 순위(왕국마다 상위 50명)에서 영주 장비, 펫, 전문가, 영주 보석, 영웅 항목마다 구역 상위 100명을 뽑았습니다. 같은 연맹 사람들의 값을 더해 가장 높은 연맹을 100점으로 놓고, 다섯 항목 점수를 평균했습니다. 영주 점수는 항목마다 구역 1등을 100점으로 놓고 평균했습니다.</p><p>전투력은 병사 수의 영향이 커서 넣지 않았습니다. 엠페러는 점령 시간으로 겨루므로 활동 시간과 연맹 단합에 따라 결과가 달라질 수 있습니다.</p><p>${U.empBasis(month)}${z.guess ? ' 이 구역은 게임 화면에서 범위를 확인하지 못해 앞뒤 구역 사이의 왕국으로 채웠습니다.' : ''} ${U.empAt(new Date(E.at + 'T00:00:00').toLocaleDateString(LOC))}</p></section>`;
-  main.querySelectorAll('[data-fly]').forEach(a => a.addEventListener('click', dragonFly));
+  main.querySelectorAll('[data-fly]').forEach(a => a.addEventListener('click', () => { flyKeep = a.hash; dragonFly(); }));
   if (fresh) dragonFly();
   $('#ez').onchange = e => { location.hash = '#/emperor/' + e.target.value; };
   $('#ek').onsubmit = e => {
@@ -1562,10 +1568,12 @@ const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', emperor: '
 let menu = null;
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  if (pg !== 'emperor' && location.hash !== flyKeep) dragonStop(); // 엠페러 탭 밖으로 옮기면 나는 용을 바로 치운다(1위 연맹·영주를 눌러 간 화면은 빼고)
   if (menu === null) try { menu = sessionStorage.menu ?? null; } catch { } // 새로고침해도 이어 간다
   menu = pg in MENU ? MENU[pg] : menu ?? (pg === 'k' && r[1] === 'a' ? 'ally' : ''); // 링크로 바로 연 연맹 화면은 연맹 현황
   try { sessionStorage.menu = menu; } catch { }
   document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + menu));
+  document.body.classList.toggle('emv', menu === 'emperor' && (pg === 'p' || (pg === 'k' && r[1] === 'a'))); // 엠페러 탭에서 들어간 연맹·영주 화면은 엠페러 탭처럼 남색으로
   const key = pg === 'analysis' || pg === 'emperor' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
