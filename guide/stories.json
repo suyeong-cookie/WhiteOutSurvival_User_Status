@@ -7,9 +7,17 @@
   "ko": "솔라리스 근위대의 고참이었습니다. 후퇴 명령을 어기고 주민 곁에 남아 도시를 지킨 탓에 사형을 선고받았지만, 아이가 준 병뚜껑 ‘훈장’이 총알을 막아 살아남았습니다. 지금은 도시의 질서를 맡고 있습니다.",
   "en": "A former royal guard sentenced to death for refusing to abandon a city. A bottle cap, given to him by a grateful child, stopped the bullet. Today he keeps order in the city."
  },
+ "Jessie": {
+  "ko": "온수기부터 증기 톱까지 못 만드는 것이 없는 기계공입니다. 살던 도시 아르카디아가 하루 만에 무너져 도망쳐야 했습니다. 늘 웃지만 그 웃음은 상처를 가리는 방패이기도 하며, 동료를 지킬 때는 누구보다 사납습니다.",
+  "en": "A machinist who can build anything, from shower heaters to steam chainsaws. She fled Arcadia when it fell in a single day. Her constant smile hides that wound, and she turns fierce when her friends are in danger."
+ },
  "Bahiti": {
   "ko": "버려진 대피소에서 발견되어 여명 연맹의 손에 자란 사절입니다. 매머드가 끄는 수레로 눈밭을 누비며 약과 물자, 희망을 나눕니다. 대한파를 일으킨 것이 행성 자신이라는 스승의 말을 좇아 행성과 대화할 방법을 찾고 있습니다.",
   "en": "Found as a child in an abandoned shelter and raised by the Dawn Alliance. He carries medicine and hope across the snow by mammoth carriage, and searches for a way to speak with the planet itself."
+ },
+ "Gina": {
+  "ko": "용병단 ‘독수리’를 이끄는 무뚝뚝한 대장입니다. 전쟁에서 이기게 도와준 쪽이 진 도시의 생존자를 죽이는 모습을 본 뒤로, 죄 없는 사람은 절대 해치지 않는다는 원칙을 세웠습니다. 겉은 딱딱해도 속은 여립니다.",
+  "en": "The curt captain of the Eagles, a mercenary band. After helping a chief win a war, she watched the losing city’s survivors be killed, and swore never to harm the innocent. Her hard shell hides a softer heart."
  },
  "Natalia": {
   "ko": "행성 생태학자 아버지 밑에서 자란 자연 과학 천재로, 회색곰 카샤와 남매처럼 지냅니다. 파에톤에게 아버지를 잃은 뒤 불의 수정 연구 노트를 물려받아 그 뜻을 잇고 있습니다.",
@@ -18,6 +26,10 @@
  "Molly": {
   "ko": "눈으로 덮인 세상밖에 모르지만 그 세상을 좋아하는 소녀입니다. 파에톤의 전투원으로 길러지던 중 바히티를 만났고, 바히티가 다치자 경비병을 쓰러뜨리고 함께 여명 연맹으로 달아났습니다.",
   "en": "A girl who has only ever known snow, and loves it. Phaethon was raising her to fight, but when Bahiti was hurt she took down the guards and fled with the Dawn Alliance."
+ },
+ "Zinman": {
+  "ko": "태양성 시대에 최고의 건축가로 불린 사람입니다. 오래 자취를 감췄다가 여명 연맹의 수석 건축가로 돌아와 방어 시설과 용광로를 발전시켰습니다. 세상을 떠난 딸이 꿈꾸던 온실을 언젠가 꼭 짓고 싶어 합니다.",
+  "en": "Hailed as the greatest architect of the Sunfire Castle era. After years of absence he returned as the Dawn Alliance’s chief architect, improving defenses and furnaces. He still hopes to build the greenhouse his late daughter dreamed of."
  },
  "Jeronimo": {
   "ko": "몰락한 귀족 집안 출신의 검술 대가입니다. 사치로 빚을 져 파에톤 용병단에서 지휘관 노릇을 했지만, 배신으로 고립된 싸움에서 여명 연맹의 도움을 받고 그쪽에 합류했습니다. 취미는 연애시 쓰기인데 평은 좋지 않습니다.",
@@ -43,6 +55,14 @@
   "ko": "차력사와 마술사, 사라지는 닌자까지 거느린 유랑 극단의 단장입니다. 점쟁이 행세를 하지만 속으로는 여러 도시와 세력의 정보를 모으며, 믿는 사람에게만 비밀을 나눠 줍니다.",
   "en": "Leader of a traveling troupe of strongmen, illusionists and ninjas. She plays the fortune teller while quietly collecting secrets from every city, and shares them only with those she trusts."
  },
+ "Greg": {
+  "ko": "혼란한 세상에서도 법과 재판을 지키려는 판사입니다. 복수에 나선 플린트를 수배하면서도 해친 적은 없습니다. 주민을 지키려다 사형을 받은 세르게이의 일을 알고는, 법대로만 하는 것이 옳은지 처음으로 흔들렸습니다.",
+  "en": "A judge who defends law and fair trials in a lawless age. Flint is on his wanted list, yet he has never harmed him. Sergey’s case was the first to make him doubt his own strictness."
+ },
+ "Ahmose": {
+  "ko": "거대한 불의 수정 ‘크투가의 심장’을 지키던 수호자 일족의 마지막 후손 가운데 하나입니다. 솔라리스 왕의 배신으로 일족이 쫓겨나자 복수를 위해 길을 떠났고, 지금은 방패를 들고 새 도시와 생존자를 지킵니다.",
+  "en": "One of the last guardians of a great fire crystal, Cthugha’s Heart. When the Solaris king betrayed and banished his clan, he set out for revenge. Now his shield protects young cities and their survivors."
+ },
  "Reina": {
   "ko": "낮에는 저글링을 하는 곡예사, 밤에는 닌자입니다. 파에톤 용병단에서 암살자로 자랐지만 중요한 비밀을 알게 되어 쫓기는 몸이 되었습니다. 쓰러진 자신을 구해 준 미아의 오른팔이 되었고, 마음을 여는 데는 고양이 바스테트의 도움이 컸습니다.",
   "en": "A juggler by day and a ninja by night. Phaethon raised her as an assassin, then hunted her for learning too much. Mia’s troupe rescued her, Mia’s cat Bastet won her over, and she is now Mia’s right hand."
@@ -63,6 +83,10 @@
   "ko": "책을 좋아하고 싸움은 꺼리는 발명가로, 하늘에서 적의 움직임을 살피는 비행 장치를 만들었습니다. 파에톤이 쳐들어왔을 때 비행선을 몰고 돌아와 폭탄을 떨어뜨려 언니 노라에게 실력을 인정받았습니다.",
   "en": "A bookish inventor of flying machines who would rather avoid a fight. When Phaethon invaded, she came back in an airship and bombed them, finally proving herself to her sister Norah."
  },
+ "Wu Ming": {
+  "ko": "진짜 이름을 숨긴 떠돌이 무술가입니다. 천하제일을 꿈꿨지만 늘 이기지 못한 노스승이 마을을 지키다 숨지자, 그 뜻을 이어 약한 사람을 돕습니다. ‘무명’은 이름이 없다는 뜻이며, 때로는 아이들에게 글도 가르칩니다.",
+  "en": "A wandering martial artist who hides his real name. The old master he could never defeat died defending a town, so he took up that man’s path of helping the weak. He even teaches children to read."
+ },
  "Renee": {
   "ko": "아르카디아에서 불의 수정을 연구하다 파에톤에 붙잡혔습니다. 불안정한 수정에 억지로 닿은 탓에 마음이 부서졌지만 끝내 탈출했고, 지금은 저글링과 마술로 아이들을 웃기는 광대입니다. 세상을 동화 나라로 봅니다.",
   "en": "A fire crystal researcher from Arcadia, captured by Phaethon. The unstable crystals shattered her mind before she broke free. Now she is a clown who delights children and sees the world as a fairy tale."
@@ -74,6 +98,10 @@
  "Edith": {
   "ko": "어린 나이에 못 고치는 것이 없는 과학자로, 거대한 강철 인간 ‘미스터 틴’의 대변인입니다. 무기로 만들어졌다가 버려진 미스터 틴이 눈밭에서 아기였던 에디스를 안고 도시까지 데려왔고, 둘은 그 뒤로 늘 함께입니다.",
   "en": "A young scientist who can repair anything and speaks for Mr. Tin, a towering metal man. Built as a weapon and thrown away, he once found a baby in the snow and carried her to the city. They have been together ever since."
+ },
+ "Gordon": {
+  "ko": "부유한 도시의 시장이었지만 톡신 박사의 독으로 도시를 잃었습니다. 독 웅덩이에 이레 동안 갇히고도 살아남아 웬만한 독이 듣지 않습니다. 낮에는 학생을 가르치고, 성 밖에서는 독을 무기로 약탈자와 싸웁니다.",
+  "en": "Once the mayor of a rich city that Dr. Toxin turned to waste. He survived seven days in toxic sludge and came out immune to most poisons. A teacher by day, he fights raiders outside the walls with poison of his own."
  },
  "Bradley": {
   "ko": "이름난 군인 집안에서 자란 포병 전문가이자 전략가입니다. 원정에서 부대가 통째로 사라졌을 때 혼자 돌아왔지만 그날의 기억이 없습니다. 답을 찾으려고 지금도 그 골짜기를 찾아갑니다.",
@@ -107,6 +135,10 @@
   "ko": "옛 솔라리스 제국의 군인으로, 태양성이 무너지던 날 화살을 맞으면서도 어린 여제를 업고 빠져나왔습니다. 엄격해 보이지만 여제에게는 삼촌이자 조언자, 집사이자 경호원입니다.",
   "en": "A soldier of the fallen empire who got the young Empress out of Sunfire Castle despite his arrow wounds. Stern to everyone else, he is her uncle, adviser, butler and bodyguard in one."
  },
+ "Freya": {
+  "ko": "지금은 ‘지옥’이라 불리는 버려진 도시 메티야의 파수꾼이었습니다. 붉은 달 역병에 걸렸다가 살아나면서 오히려 엄청난 힘을 얻었고, 밤의 경비대와 함께 역병이 새어 나오지 않게 도시의 문을 지킵니다.",
+  "en": "A sentry of Metiya, the abandoned city now called Hell. She caught the Blood Moon Plague, recovered, and gained immense strength from it. With the Night’s Guard, she keeps the city’s gates shut."
+ },
  "Blanchette": {
   "ko": "아버지가 세운 고아원을 이어받은 명사수입니다. 후임자가 재산을 훔쳐 달아난 뒤 아이들을 직접 돌봤고, 어린 나이에 도적 떼도 막아 냈습니다. 겉은 차갑지만 아이들 앞에서는 다정합니다.",
   "en": "A sharpshooter who took over her late father’s orphanage after its funds were stolen, and held off a bandit raid while still young. Cold to strangers, warm to the children."
@@ -115,13 +147,33 @@
   "ko": "갓난아기 때 나라를 잃은 솔라리스 왕조의 후계자입니다. 충성스러운 기사들 손에 자라 뛰어난 기사이자 용병이 되었고, 평등한 나라를 다시 세우는 것이 꿈입니다. 누명을 벗으려고 제로니모에게 결투를 신청한 적도 있습니다.",
   "en": "Heir to the Solaris Dynasty, which fell when she was a baby. Raised in exile by loyal knights, she fights as a mercenary and dreams of rebuilding a fairer kingdom."
  },
+ "Lloyd": {
+  "ko": "장인의 도시 오스터모어에서 시계 명가의 외아들로 태어났습니다. 어릴 때부터 로봇 친구를 만들던 발명가로, 파에톤이 쳐들어오자 반격을 이끌며 에디스와 미스터 틴을 구했습니다. 다친 아버지를 위한 외골격을 만드는 것이 꿈입니다.",
+  "en": "The only son of a famed clockmaking family in Oestermore, the city of artisans. When Phaethon invaded he helped lead the counterattack and rescued Edith and Mr. Tin. He dreams of building an exoskeleton for his injured father."
+ },
  "Rufus": {
   "ko": "옛 왕국의 불평등에 맞섰던 용병 대장으로, 지나도 그를 따랐습니다. 수상한 의뢰인을 데리고 지하의 고대 유물을 깨우러 갔다가 사라졌고, 몇 해를 지하 마을에서 보낸 뒤에야 돌아왔습니다.",
   "en": "A mercenary captain who once rebelled against the old kingdom’s nobles. He vanished while guiding a strange client to an ancient relic, and spent years in an underground settlement before returning."
  },
+ "Hervor": {
+  "ko": "얼어붙은 북쪽 왕국 사틀라의 족장입니다. 쌍둥이에 얽힌 예언 때문에 혹독한 어린 시절을 보냈지만, 어른이 되어 돌아와 결투로 아버지를 꺾고 왕좌에 올랐습니다. 힘만 앞세우지 않고 나라 밖에서 더 오래갈 길을 찾습니다.",
+  "en": "Chieftain of Sathla, a merciless kingdom in the far north. A prophecy about twins gave her a brutal childhood, but she returned to beat her own father in a duel for the throne. She is cunning as well as strong."
+ },
  "Karol": {
   "ko": "비옥한 들판과 마구간으로 이름난 고장에서 온 작고 다부진 젊은이입니다. 입대에서 떨어질 뻔했지만 모병관을 발재간으로 넘어뜨려 합격했습니다. 전투에서 쓰러진 지휘관의 깃발을 이어받아 독수리 여단의 새 대장이 되었습니다.",
   "en": "A short, sturdy youth from horse country. Nearly turned away, he won his place by knocking a recruiter flat. When his commander fell in battle he raised the standard and became the new leader of the Eagle Brigade."
+ },
+ "Ligeia": {
+  "ko": "매혹적인 노래로 이름난 귀부인이지만 진짜 정체는 솔라리스 황제의 주변을 감시하던 첩보 책임자입니다. 제국이 무너지자 닮은 귀족의 신분을 가로챘고, 남의 약점을 쥐고 호화롭게 삽니다. 거미 로봇도 잘 다룹니다.",
+  "en": "A charming singer who passes for an exiled noblewoman. In truth she was the empire’s spymaster, and stole the identity of a lady who looked like her. She lives in luxury on other people’s secrets, with spider robots at hand."
+ },
+ "Gisela": {
+  "ko": "오스터모어에서 가장 어린 나이에 ‘명장’ 칭호를 받은 작은 소녀입니다. 어린애 취급을 무엇보다 싫어합니다. 파에톤이 도시를 점령하자 밤마다 몰래 포탑을 만들었다가, 뿔피리 소리와 함께 한꺼번에 터뜨려 적을 몰아냈습니다.",
+  "en": "The youngest Craftsmaster in Oestermore’s history, and tired of being treated like a child. When Phaethon took the city she built turrets in secret each night, then unleashed them all at the sound of a horn."
+ },
+ "Flora": {
+  "ko": "어릴 때 부모님이 읽어 준 책 속의 푸른 정원에 반해 식물학자가 되었습니다. 여명 연맹의 사절로 새 아르카디아를 다시 세우는 일을 이끕니다. 북적이는 자리보다 식물이 편하지만 제시 같은 가까운 친구는 아낍니다.",
+  "en": "Bedtime stories about the old world’s gardens made her fall in love with plants. As a Dawn Alliance emissary, she leads the rebuilding of New Arcadia. She prefers plants to crowds, but treasures a few close friends like Jessie."
  },
  "Vulcanus": {
   "ko": "지하 도시 탈레이라를 이끄는 험상궂은 지도자입니다. 적에게는 무섭지만 자기 사람에게는 공정합니다. 금지 구역에서 살아남은 루퍼스를 받아 주었고, 파에톤의 공격을 함께 막으며 깊은 우정을 쌓았습니다.",
@@ -134,5 +186,33 @@
  "Dominic": {
   "ko": "미아의 극단에서 큰돈을 벌어 주는 천재 마술사이자 변장의 달인입니다. 무대를 내려오면 차갑고 마술밖에 모릅니다. 속임수가 들통나 떠난 아버지를 이을 완벽한 마술을 만들었지만, 아버지를 다시 만나지는 못했습니다.",
   "en": "A brilliant magician and master of disguise in Mia’s troupe, cold once he leaves the stage. His father left in shame after his tricks were exposed. Dominic built one nobody could explain, but never saw him again."
+ },
+ "Cara": {
+  "ko": "증기 빗자루를 타고 하늘을 나는 오스터모어의 집배원입니다. 한번 궁금하면 친구 기젤라가 말려도 끝까지 파고듭니다. 성문을 폭격하려던 도적의 비행선을 빗자루에 단 대포로 떨어뜨려 도시의 영웅이 되었습니다.",
+  "en": "Oestermore’s mail carrier, who flies her route on a steam-powered broom. No mystery is safe from her, whatever Gisela says. She became a hero by shooting down a bandit airship with a cannon mounted on her broom."
+ },
+ "Hank": {
+  "ko": "아이스브레이커 연맹의 겁 없는 개척자입니다. 수십 년 동안 길을 내며 동력 톱과 연장으로 도적 열 명도 상대했습니다. 투기장은 나가기보다 구경하기를 좋아하고, 쉴 때는 얼음 조각과 디저트를 만드는 다정한 사람입니다.",
+  "en": "A fearless pioneer of the Icebreaker Alliance who can take on ten bandits with a chainsaw and hand tools. He would rather watch the Arena than fight in it, and spends his free time carving ice and making desserts."
+ },
+ "Estrella": {
+  "ko": "산속 광산 마을에서 빛나는 광석으로 물감을 만드는 어린 화가입니다. 꿈에서 본 푸르고 따뜻한 옛 세상을 그려 마을 사람들에게 보여 줍니다. 무법자들이 쳐들어왔을 때는 살을 태우는 광물 물감을 뿌려 쫓아냈습니다.",
+  "en": "A young painter from a mountain mining town who makes her colors from glowing ore. She paints the warm, green old world she sees in dreams. When outlaws came, she drove them off with paint that burned."
+ },
+ "Viveca": {
+  "ko": "붉은 달 역병을 버려진 도시 안에 가두는 밤의 경비대 사령관입니다. 역병으로 변해 버린 친구들을 직접 베어야 했습니다. 차갑게 거리를 두지만 가장 위험한 일은 늘 자신이 맡고, 자신이 감염되면 망설이지 말라고 명령해 두었습니다.",
+  "en": "Commander of the Night’s Guard, sworn to keep the Blood Moon Plague inside her ruined home city. She once had to strike down her own infected friends. Distant with everyone, she always takes the most dangerous post herself."
+ },
+ "Seigel": {
+  "ko": "기억을 잃은 채 ‘지옥’에서 걸어 나온 전사로, ‘지옥의 방패’라 불립니다. 피에 감염 흔적이 있지만 매복당한 비비카의 정찰대를 구해 밤의 경비대에 들어갔습니다. 농담도 눈치도 없지만 동료들은 그의 용기를 믿습니다.",
+  "en": "The Shield of Hell, who walked out of the abandoned city with no memories and traces of plague in his blood. He saved Viveca’s ambushed patrol and earned a place in the Guard. He has no sense of humor, but everyone trusts him."
+ },
+ "Ursar": {
+  "ko": "땅속에 문명을 세운 윈드브레이커의 으뜸 전사이자 다음 족장입니다. 옛이야기를 들려주며 부족의 전설을 지키는 이야기꾼이기도 합니다. 독 동굴에서 길을 잃은 여명 연맹 탐험대를 해독제로 구하며 바히티와 친구가 되었습니다.",
+  "en": "A top warrior and future chieftain of the underground Windbreakers, and the storyteller who keeps their legends alive. He saved Dawn Alliance explorers lost in a toxic cave, and so became friends with Bahiti."
+ },
+ "Aisling": {
+  "ko": "성스러운 숲을 지키는 타이르의 숲 수호자로, 전설로 불릴 만큼 돌팔매 솜씨가 뛰어납니다. 아기 때 길을 잃고도 이레 만에 숲속 동물들 사이에서 자는 채로 발견되었습니다. 노래를 좋아해 숲속 술집에서 만난 린과 오랜 친구입니다.",
+  "en": "A Forest Guardian of Tair with a legendary sling. Lost in the woods as a baby, she was found seven days later asleep among the animals. A gifted singer, she met her dear friend Lynn over music in a woodland tavern."
  }
 }
