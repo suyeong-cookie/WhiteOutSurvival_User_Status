@@ -36,7 +36,7 @@
  {
   "id": "foundry-battle",
   "t": "a",
-  "img": "mapart/facility_1.webp",
+  "img": "guide/img/foundry-battle.svg",
   "n": {
    "ko": "무기 공장 쟁탈전",
    "en": "Foundry Battle"
@@ -70,7 +70,7 @@
  {
   "id": "frostfire-mine",
   "t": "s",
-  "img": "calc/img/amber.webp",
+  "img": "guide/img/frostfire-mine.svg",
   "n": {
    "ko": "서리불꽃 광산",
    "en": "Frostfire Mine"
@@ -138,7 +138,7 @@
  {
   "id": "alliance-championship",
   "t": "a",
-  "img": "mapart/banner.webp",
+  "img": "guide/img/alliance-championship.svg",
   "n": {
    "ko": "연맹 챔피언십",
    "en": "Alliance Championship"
@@ -206,7 +206,7 @@
  {
   "id": "wild-brawl",
   "t": "s",
-  "img": "mapart/facility_3.webp",
+  "img": "guide/img/wild-brawl.svg",
   "n": {
    "ko": "야생 난투",
    "en": "Wild Brawl"
@@ -223,7 +223,7 @@
  {
   "id": "mercenary-prestige",
   "t": "s",
-  "img": "data/img/soldier_avatar_11100.png",
+  "img": "guide/img/mercenary-prestige.svg",
   "n": {
    "ko": "용병의 명예",
    "en": "Mercenary Prestige"
@@ -240,7 +240,7 @@
  {
   "id": "hall-of-chiefs",
   "t": "s",
-  "img": "data/img/lord_man_pic_01.png",
+  "img": "guide/img/hall-of-chiefs.svg",
   "n": {
    "ko": "영주의 전당",
    "en": "Hall of Chiefs"
@@ -257,7 +257,7 @@
  {
   "id": "fishing-tournament",
   "t": "s",
-  "img": "🎣",
+  "img": "guide/img/fishing-tournament.svg",
   "n": {
    "ko": "낚시 대회",
    "en": "Fishing Tournament"
@@ -274,7 +274,7 @@
  {
   "id": "vision-of-dawn",
   "t": "s",
-  "img": "🌅",
+  "img": "guide/img/vision-of-dawn.svg",
   "n": {
    "ko": "여명의 비전",
    "en": "Vision of Dawn"
@@ -291,7 +291,7 @@
  {
   "id": "beast-whisperer",
   "t": "s",
-  "img": "🐾",
+  "img": "guide/img/beast-whisperer.svg",
   "n": {
    "ko": "야수 조련사",
    "en": "Beast Whisperer"
@@ -308,7 +308,7 @@
  {
   "id": "lucky-wheel",
   "t": "s",
-  "img": "data/img/hero_headpic_50011.png",
+  "img": "guide/img/lucky-wheel.svg",
   "n": {
    "ko": "행운의 룰렛",
    "en": "Lucky Wheel"
@@ -325,7 +325,7 @@
  {
   "id": "nearby-beasts",
   "t": "s",
-  "img": "🐺",
+  "img": "guide/img/nearby-beasts.svg",
   "n": {
    "ko": "주변 야수 처치",
    "en": "Defeat Nearby Beasts"
@@ -359,7 +359,7 @@
  {
   "id": "power-up",
   "t": "n",
-  "img": "data/img/lordsequipment_icon_3007.png",
+  "img": "guide/img/power-up.svg",
   "n": {
    "ko": "전투력 상승",
    "en": "Power Up"
@@ -376,7 +376,7 @@
  {
   "id": "grow-your-heroes",
   "t": "n",
-  "img": "data/img/hero_headpic_50012.png",
+  "img": "guide/img/grow-your-heroes.svg",
   "n": {
    "ko": "영웅 키우기",
    "en": "Grow Your Heroes"
@@ -393,7 +393,7 @@
  {
   "id": "working-overtime",
   "t": "n",
-  "img": "data/img/lordsequipment_icon_2004.png",
+  "img": "guide/img/working-overtime.svg",
   "n": {
    "ko": "야근 시간",
    "en": "Working Overtime"
@@ -410,7 +410,7 @@
  {
   "id": "war-preparation",
   "t": "n",
-  "img": "data/img/soldier_avatar_10700.png",
+  "img": "guide/img/war-preparation.svg",
   "n": {
    "ko": "전쟁 준비",
    "en": "War Preparation"
@@ -427,7 +427,7 @@
  {
   "id": "frosty-fortune",
   "t": "h",
-  "img": "🎁",
+  "img": "guide/img/frosty-fortune.svg",
   "n": {
    "ko": "서리의 행운",
    "en": "Frosty Fortune"
@@ -444,7 +444,7 @@
  {
   "id": "tundra-album",
   "t": "h",
-  "img": "🧩",
+  "img": "guide/img/tundra-album.svg",
   "n": {
    "ko": "설원 앨범",
    "en": "Tundra Album"
@@ -461,7 +461,7 @@
  {
   "id": "tundra-games",
   "t": "h",
-  "img": "🏅",
+  "img": "guide/img/tundra-games.svg",
   "n": {
    "ko": "설원 대회",
    "en": "Tundra Games"
