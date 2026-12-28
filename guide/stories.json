@@ -1,15 +1,15 @@
 {
- "Jeronimo": {
-  "ko": "몰락한 귀족 집안 출신의 검술 대가입니다. 사치로 빚을 져 파에톤 용병단에서 지휘관 노릇을 했지만, 배신으로 고립된 싸움에서 여명 연맹의 도움을 받고 그쪽에 합류했습니다. 취미는 연애시 쓰기인데 평은 좋지 않습니다.",
-  "en": "A sword master from a noble house. Debt pushed him into commanding for the Phaethon mercenaries, until they abandoned him in battle and the Dawn Alliance answered his call. He writes love poems that nobody enjoys."
+ "Smith": {
+  "ko": "평범해 보이는 대장장이지만 무기 솜씨는 최고입니다. 어릴 때 잠수함 ‘넵튠’에 끌려가 일하다 쇠의 목소리를 듣게 되었고, 몰래 만든 무기로 탈출했습니다. 그래서 바다와 좁은 곳을 싫어합니다.",
+  "en": "A quiet blacksmith with a gift for weapons. Kidnapped as a boy to work aboard the submarine Neptune, he learned to hear the metal and escaped with a weapon forged in secret."
  },
  "Sergey": {
   "ko": "솔라리스 근위대의 고참이었습니다. 후퇴 명령을 어기고 주민 곁에 남아 도시를 지킨 탓에 사형을 선고받았지만, 아이가 준 병뚜껑 ‘훈장’이 총알을 막아 살아남았습니다. 지금은 도시의 질서를 맡고 있습니다.",
   "en": "A former royal guard sentenced to death for refusing to abandon a city. A bottle cap, given to him by a grateful child, stopped the bullet. Today he keeps order in the city."
  },
- "Smith": {
-  "ko": "평범해 보이는 대장장이지만 무기 솜씨는 최고입니다. 어릴 때 잠수함 ‘넵튠’에 끌려가 일하다 쇠의 목소리를 듣게 되었고, 몰래 만든 무기로 탈출했습니다. 그래서 바다와 좁은 곳을 싫어합니다.",
-  "en": "A quiet blacksmith with a gift for weapons. Kidnapped as a boy to work aboard the submarine Neptune, he learned to hear the metal and escaped with a weapon forged in secret."
+ "Bahiti": {
+  "ko": "버려진 대피소에서 발견되어 여명 연맹의 손에 자란 사절입니다. 매머드가 끄는 수레로 눈밭을 누비며 약과 물자, 희망을 나눕니다. 대한파를 일으킨 것이 행성 자신이라는 스승의 말을 좇아 행성과 대화할 방법을 찾고 있습니다.",
+  "en": "Found as a child in an abandoned shelter and raised by the Dawn Alliance. He carries medicine and hope across the snow by mammoth carriage, and searches for a way to speak with the planet itself."
  },
  "Natalia": {
   "ko": "행성 생태학자 아버지 밑에서 자란 자연 과학 천재로, 회색곰 카샤와 남매처럼 지냅니다. 파에톤에게 아버지를 잃은 뒤 불의 수정 연구 노트를 물려받아 그 뜻을 잇고 있습니다.",
@@ -19,40 +19,120 @@
   "ko": "눈으로 덮인 세상밖에 모르지만 그 세상을 좋아하는 소녀입니다. 파에톤의 전투원으로 길러지던 중 바히티를 만났고, 바히티가 다치자 경비병을 쓰러뜨리고 함께 여명 연맹으로 달아났습니다.",
   "en": "A girl who has only ever known snow, and loves it. Phaethon was raising her to fight, but when Bahiti was hurt she took down the guards and fled with the Dawn Alliance."
  },
- "Bradley": {
-  "ko": "이름난 군인 집안에서 자란 포병 전문가이자 전략가입니다. 원정에서 부대가 통째로 사라졌을 때 혼자 돌아왔지만 그날의 기억이 없습니다. 답을 찾으려고 지금도 그 골짜기를 찾아갑니다.",
-  "en": "An artillery expert from a military family. His whole battalion vanished on an expedition and only he came back, with no memory of it. He still returns to the valley for answers."
+ "Jeronimo": {
+  "ko": "몰락한 귀족 집안 출신의 검술 대가입니다. 사치로 빚을 져 파에톤 용병단에서 지휘관 노릇을 했지만, 배신으로 고립된 싸움에서 여명 연맹의 도움을 받고 그쪽에 합류했습니다. 취미는 연애시 쓰기인데 평은 좋지 않습니다.",
+  "en": "A sword master from a noble house. Debt pushed him into commanding for the Phaethon mercenaries, until they abandoned him in battle and the Dawn Alliance answered his call. He writes love poems that nobody enjoys."
+ },
+ "Flint": {
+  "ko": "부대와 떨어져 헤매다 학자들의 도시 아르카디아에 닿은 장교로, 그곳에서 기계공 제시를 사랑하게 되었습니다. 파에톤이 도시를 불태울 때 홀로 맞섰고, 그 뒤로 복수에 매달리다 제시와도 멀어졌습니다.",
+  "en": "An officer who found peace, and the machinist Jessie, in the scholars’ city of Arcadia. He alone fought back when Phaethon burned it down. His thirst for revenge has since driven the two apart."
+ },
+ "Philly": {
+  "ko": "역병으로 가족을 모두 잃고 혼자 살아남은 의학자입니다. 격리된 마을에 스스로 들어가 치료법을 찾아내 기적의 의사로 불렸습니다. 병과 죽음을 원수로 여기며, 언젠가 죽음을 되돌려 가족을 다시 만나기를 꿈꿉니다.",
+  "en": "A medical researcher and the only one of her family to survive a plague. She walked into a quarantined village to find a cure and was called a miracle worker. She hopes one day to reverse death itself."
+ },
+ "Alonso": {
+  "ko": "작살과 그물을 들고 바닷가 마을을 떠도는 말수 적은 고래잡이입니다. 30년 전 동료들을 앗아 간 괴물 ‘리바이어던’을 쫓아 왔는데, 이제는 그 정체가 잠수함 ‘넵튠’이라고 믿습니다.",
+  "en": "A whaler of few words who roams the coast with harpoon and net. For 30 years he has hunted the Leviathan that took his crew, and now believes it was really the submarine Neptune."
+ },
+ "Logan": {
+  "ko": "여명 연맹을 세운 사람 가운데 하나로, 사자 머리 모양의 증기 갑옷을 입고 싸우는 뛰어난 기술자입니다. 한때 파에톤의 큰 사업을 이끌었지만 희생되는 사람들을 보고 의심을 품었다가 한쪽 팔을 잃었습니다. 말보다 행동이 앞섭니다.",
+  "en": "A founder of the Dawn Alliance and master engineer who fights in a lion-headed steam suit. He once ran a grand Phaethon project, and lost an arm when he questioned its human cost. He prefers action to talk."
+ },
+ "Mia": {
+  "ko": "차력사와 마술사, 사라지는 닌자까지 거느린 유랑 극단의 단장입니다. 점쟁이 행세를 하지만 속으로는 여러 도시와 세력의 정보를 모으며, 믿는 사람에게만 비밀을 나눠 줍니다.",
+  "en": "Leader of a traveling troupe of strongmen, illusionists and ninjas. She plays the fortune teller while quietly collecting secrets from every city, and shares them only with those she trusts."
+ },
+ "Reina": {
+  "ko": "낮에는 저글링을 하는 곡예사, 밤에는 닌자입니다. 파에톤 용병단에서 암살자로 자랐지만 중요한 비밀을 알게 되어 쫓기는 몸이 되었습니다. 쓰러진 자신을 구해 준 미아의 오른팔이 되었고, 마음을 여는 데는 고양이 바스테트의 도움이 컸습니다.",
+  "en": "A juggler by day and a ninja by night. Phaethon raised her as an assassin, then hunted her for learning too much. Mia’s troupe rescued her, Mia’s cat Bastet won her over, and she is now Mia’s right hand."
+ },
+ "Lynn": {
+  "ko": "작은 마을 아이라의 음악가였지만 도적에게 고향을 잃고 용병이 되었습니다. 어느 노인이 연주한 고향 노래에 눈물을 흘린 뒤 칼을 내려놓았고, 무기로도 쓰는 악기 ‘아이라의 눈물’을 들고 떠도는 음유시인이 되었습니다.",
+  "en": "A musician who became a mercenary after bandits destroyed her town, Aira. An old man’s song from home changed her heart; now she is a bard whose instrument, Aira’s Tear, is also a weapon."
  },
  "Hector": {
   "ko": "가난한 마을에서 홀로 자라다 굶주린 늑대를 이긴 일로 아이스브레이커 연맹 족장의 눈에 띄었습니다. 투기장의 무패 챔피언이 되었지만, 큰 눈보라를 겪고 함께하는 힘이 더 강하다는 것을 배웠습니다.",
   "en": "An orphan who beat a starving wolf and was taken in by an alliance chief. He became the arena’s undisputed champion, then learned in a great blizzard that people working together are stronger."
  },
- "Blanchette": {
-  "ko": "아버지가 세운 고아원을 이어받은 명사수입니다. 후임자가 재산을 훔쳐 달아난 뒤 아이들을 직접 돌봤고, 어린 나이에 도적 떼도 막아 냈습니다. 겉은 차갑지만 아이들 앞에서는 다정합니다.",
-  "en": "A sharpshooter who took over her late father’s orphanage after its funds were stolen, and held off a bandit raid while still young. Cold to strangers, warm to the children."
- },
- "Rufus": {
-  "ko": "옛 왕국의 불평등에 맞섰던 용병 대장으로, 지나도 그를 따랐습니다. 수상한 의뢰인을 데리고 지하의 고대 유물을 깨우러 갔다가 사라졌고, 몇 해를 지하 마을에서 보낸 뒤에야 돌아왔습니다.",
-  "en": "A mercenary captain who once rebelled against the old kingdom’s nobles. He vanished while guiding a strange client to an ancient relic, and spent years in an underground settlement before returning."
+ "Norah": {
+  "ko": "여명 연맹의 경기계화 여단을 이끄는 침착한 지휘관입니다. 과학자였던 아버지를 파에톤에게 잃던 날, 갓난 동생 그웬을 안고 아버지의 증기 썰매로 탈출했습니다. 동생 일이라면 물불을 가리지 않습니다.",
+  "en": "The calm commander of the Dawn Alliance’s light mechanized brigade. The day Phaethon killed her scientist father, she escaped on his steam sled with her baby sister Gwen, whom she still protects fiercely."
  },
  "Gwen": {
   "ko": "책을 좋아하고 싸움은 꺼리는 발명가로, 하늘에서 적의 움직임을 살피는 비행 장치를 만들었습니다. 파에톤이 쳐들어왔을 때 비행선을 몰고 돌아와 폭탄을 떨어뜨려 언니 노라에게 실력을 인정받았습니다.",
   "en": "A bookish inventor of flying machines who would rather avoid a fight. When Phaethon invaded, she came back in an airship and bombed them, finally proving herself to her sister Norah."
  },
- "Eleonora": {
-  "ko": "갓난아기 때 나라를 잃은 솔라리스 왕조의 후계자입니다. 충성스러운 기사들 손에 자라 뛰어난 기사이자 용병이 되었고, 평등한 나라를 다시 세우는 것이 꿈입니다. 누명을 벗으려고 제로니모에게 결투를 신청한 적도 있습니다.",
-  "en": "Heir to the Solaris Dynasty, which fell when she was a baby. Raised in exile by loyal knights, she fights as a mercenary and dreams of rebuilding a fairer kingdom."
+ "Renee": {
+  "ko": "아르카디아에서 불의 수정을 연구하다 파에톤에 붙잡혔습니다. 불안정한 수정에 억지로 닿은 탓에 마음이 부서졌지만 끝내 탈출했고, 지금은 저글링과 마술로 아이들을 웃기는 광대입니다. 세상을 동화 나라로 봅니다.",
+  "en": "A fire crystal researcher from Arcadia, captured by Phaethon. The unstable crystals shattered her mind before she broke free. Now she is a clown who delights children and sees the world as a fairy tale."
+ },
+ "Wayne": {
+  "ko": "돈을 받고 움직이는 과묵한 현상금 사냥꾼이지만 자기만의 원칙은 지킵니다. 제노비아를 쫓다 총에 맞아 쓰러졌을 때 골짜기 마을의 마틸다가 돌봐 주었고, 훗날 그 마을을 덮친 제노비아를 막아 냈습니다.",
+  "en": "A silent bounty hunter who works for money but keeps his own code. Shot while hunting Zenobia, he was nursed back to health by Matilda in a valley village, and later saved that village from Zenobia’s raid."
+ },
+ "Edith": {
+  "ko": "어린 나이에 못 고치는 것이 없는 과학자로, 거대한 강철 인간 ‘미스터 틴’의 대변인입니다. 무기로 만들어졌다가 버려진 미스터 틴이 눈밭에서 아기였던 에디스를 안고 도시까지 데려왔고, 둘은 그 뒤로 늘 함께입니다.",
+  "en": "A young scientist who can repair anything and speaks for Mr. Tin, a towering metal man. Built as a weapon and thrown away, he once found a baby in the snow and carried her to the city. They have been together ever since."
+ },
+ "Bradley": {
+  "ko": "이름난 군인 집안에서 자란 포병 전문가이자 전략가입니다. 원정에서 부대가 통째로 사라졌을 때 혼자 돌아왔지만 그날의 기억이 없습니다. 답을 찾으려고 지금도 그 골짜기를 찾아갑니다.",
+  "en": "An artillery expert from a military family. His whole battalion vanished on an expedition and only he came back, with no memory of it. He still returns to the valley for answers."
+ },
+ "Gatot": {
+  "ko": "먼 나라에서 십 대에 왕위에 오른 왕입니다. 파에톤의 사절이 훔쳐 간 나라의 보물, 책 한 권을 되찾으려고 정예병을 이끌고 설원까지 왔습니다. 함께 싸운 로건에게 반해 자기 나라로 데려가고 싶어 합니다.",
+  "en": "A king crowned in his teens in a distant land. He crossed the tundra with his elite guard to recover a national treasure, a book stolen by Phaethon. After fighting beside Logan, he would love to recruit him."
+ },
+ "Sonya": {
+  "ko": "고장이 잦은 잠수함 넵튠을 굴러가게 하는 수석 기관사입니다. 왕가의 먼 친척이었지만 태양성이 무너지며 모든 것을 잃었고, 처음에는 포로로 배에 탔습니다. 바닷속 보물로 솔라리스를 다시 세워 여왕이 되려 합니다.",
+  "en": "The chief engineer who keeps the rickety Neptune running. A distant royal relative, she lost everything when Sunfire Castle fell and first boarded as a prisoner. She wants the sunken treasure to rebuild Solaris and be its queen."
+ },
+ "Hendrik": {
+  "ko": "거대한 잠수함 넵튠의 선장입니다. 난파해 가라앉던 중 바닷속 고대 도시를 본 뒤로 그 유적을 찾는 데 평생을 걸었습니다. 다른 배의 선원을 붙잡아 일을 시키는 괴짜이며, 배에 거울이 없어 자기가 얼마나 늙었는지도 모릅니다.",
+  "en": "Captain of the giant submarine Neptune. He glimpsed a sunken city while drowning and has hunted for it ever since, pressing captured sailors into service. With no mirrors aboard, he has no idea how old he looks."
+ },
+ "Magnus": {
+  "ko": "얼음 용의 소굴을 무찔렀다는 등 화려한 모험담을 스스로 퍼뜨리는 탐험가입니다. 조상이 이루지 못한 세상 끝 여행이 목표입니다. 유적에서 바히티와 손잡고 살아남았지만, 허풍이라고 놀림받은 뒤 사이가 틀어졌습니다.",
+  "en": "An explorer famous for tall tales of ice dragons that he tells about himself. He dreams of reaching the edge of the world. He and Bahiti once survived ancient ruins together, until Bahiti laughed at his stories."
  },
  "Fred": {
   "ko": "솔라리스 수도에서 가장 젊은 소방대장이었습니다. 그를 기리는 행사 전날 불의 수정이 폭발해 수도가 무너졌고, 막지 못했다는 죄책감을 안고 삽니다. 지금은 여명 연맹에서 전쟁의 불길과 싸웁니다.",
   "en": "Once the youngest fire chief of the Solaris capital. The Fire Crystal exploded the night before he was to be honored, and the guilt never left. Now he fights the flames of war."
  },
+ "Xura": {
+  "ko": "자기 출신을 말하지 않는 치유사입니다. 약초로 많은 생존자를 살렸고 동물과도 잘 지냅니다. 일기에 적힌 기호로 보아 오래전 사라진 부족 ‘윈드브레이커’의 후예로 보이며, 시들어 가는 거대한 나무를 살릴 불의 수정을 찾고 있습니다.",
+  "en": "A healer who never says where he comes from. His journal hints at the Windbreakers, a tribe thought long lost. He seeks a legendary fire crystal to revive the fading Great Tree."
+ },
  "Gregory": {
   "ko": "옛 솔라리스 제국의 군인으로, 태양성이 무너지던 날 화살을 맞으면서도 어린 여제를 업고 빠져나왔습니다. 엄격해 보이지만 여제에게는 삼촌이자 조언자, 집사이자 경호원입니다.",
   "en": "A soldier of the fallen empire who got the young Empress out of Sunfire Castle despite his arrow wounds. Stern to everyone else, he is her uncle, adviser, butler and bodyguard in one."
  },
- "Lynn": {
-  "ko": "작은 마을 아이라의 음악가였지만 도적에게 고향을 잃고 용병이 되었습니다. 어느 노인이 연주한 고향 노래에 눈물을 흘린 뒤 칼을 내려놓았고, 무기로도 쓰는 악기 ‘아이라의 눈물’을 들고 떠도는 음유시인이 되었습니다.",
-  "en": "A musician who became a mercenary after bandits destroyed her town, Aira. An old man’s song from home changed her heart; now she is a bard whose instrument, Aira’s Tear, is also a weapon."
+ "Blanchette": {
+  "ko": "아버지가 세운 고아원을 이어받은 명사수입니다. 후임자가 재산을 훔쳐 달아난 뒤 아이들을 직접 돌봤고, 어린 나이에 도적 떼도 막아 냈습니다. 겉은 차갑지만 아이들 앞에서는 다정합니다.",
+  "en": "A sharpshooter who took over her late father’s orphanage after its funds were stolen, and held off a bandit raid while still young. Cold to strangers, warm to the children."
+ },
+ "Eleonora": {
+  "ko": "갓난아기 때 나라를 잃은 솔라리스 왕조의 후계자입니다. 충성스러운 기사들 손에 자라 뛰어난 기사이자 용병이 되었고, 평등한 나라를 다시 세우는 것이 꿈입니다. 누명을 벗으려고 제로니모에게 결투를 신청한 적도 있습니다.",
+  "en": "Heir to the Solaris Dynasty, which fell when she was a baby. Raised in exile by loyal knights, she fights as a mercenary and dreams of rebuilding a fairer kingdom."
+ },
+ "Rufus": {
+  "ko": "옛 왕국의 불평등에 맞섰던 용병 대장으로, 지나도 그를 따랐습니다. 수상한 의뢰인을 데리고 지하의 고대 유물을 깨우러 갔다가 사라졌고, 몇 해를 지하 마을에서 보낸 뒤에야 돌아왔습니다.",
+  "en": "A mercenary captain who once rebelled against the old kingdom’s nobles. He vanished while guiding a strange client to an ancient relic, and spent years in an underground settlement before returning."
+ },
+ "Karol": {
+  "ko": "비옥한 들판과 마구간으로 이름난 고장에서 온 작고 다부진 젊은이입니다. 입대에서 떨어질 뻔했지만 모병관을 발재간으로 넘어뜨려 합격했습니다. 전투에서 쓰러진 지휘관의 깃발을 이어받아 독수리 여단의 새 대장이 되었습니다.",
+  "en": "A short, sturdy youth from horse country. Nearly turned away, he won his place by knocking a recruiter flat. When his commander fell in battle he raised the standard and became the new leader of the Eagle Brigade."
+ },
+ "Vulcanus": {
+  "ko": "지하 도시 탈레이라를 이끄는 험상궂은 지도자입니다. 적에게는 무섭지만 자기 사람에게는 공정합니다. 금지 구역에서 살아남은 루퍼스를 받아 주었고, 파에톤의 공격을 함께 막으며 깊은 우정을 쌓았습니다.",
+  "en": "The grim ruler of Thaleira, a city beneath the ground. Terrifying to enemies but fair to his people, he sheltered Rufus and became his lasting friend when they held off a Phaethon attack."
+ },
+ "Elif": {
+  "ko": "쌍검을 쓰는 춤꾼이자 무술가로, 어디서든 금세 친구를 만듭니다. 수상한 과학자가 다녀간 뒤 고향 아이들이 앓기 시작하자 동생 데프네를 데리고 떠났습니다. 의사 필리의 도움을 받으며 그 과학자의 정체를 쫓고 있습니다.",
+  "en": "A dancer and fighter with twin blades who makes friends anywhere. She fled home with her sister Defne when children fell ill after a strange scientist’s visit, and is now tracking him down with Philly’s help."
+ },
+ "Dominic": {
+  "ko": "미아의 극단에서 큰돈을 벌어 주는 천재 마술사이자 변장의 달인입니다. 무대를 내려오면 차갑고 마술밖에 모릅니다. 속임수가 들통나 떠난 아버지를 이을 완벽한 마술을 만들었지만, 아버지를 다시 만나지는 못했습니다.",
+  "en": "A brilliant magician and master of disguise in Mia’s troupe, cold once he leaves the stage. His father left in shame after his tricks were exposed. Dominic built one nobody could explain, but never saw him again."
  }
 }
