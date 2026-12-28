@@ -1565,7 +1565,7 @@ async function pageEmperor(n) {
 let seq = 0, last = '';
 // 메뉴의 주황색 표시. 왕국·연맹·플레이어처럼 메뉴에 없는 화면은 들어오기 전에 있던 메뉴를 그대로 둔다(연맹 현황 → 연맹 → 연맹원)
 // ── 영웅 도감 (data/heroes.json 은 scripts/heroes.py 가 만든다) ──
-const HD = { q: '', gen: '', cls: '', sort: 'use', kg: '' };
+const HD = { q: '', gen: '', cls: '', use: '', sort: 'use', kg: '' };
 const SHARD = [1, 1, 2, 2, 2, 2, 5, 5, 5, 5, 5, 15, 15, 15, 15, 15, 15, 40, 40, 40, 40, 40, 40, 100, 100, 100, 100, 100, 100, 100]; // 성급마다 여섯 단계, 모든 영웅이 같다
 const hName = n => KO[n] || HERO[n] || n, hGen = g => g === 'R' ? '희귀' : g === 'E' ? '에픽' : 'S' + g, hQ = g => g === 'R' ? 3 : g === 'E' ? 4 : 5;
 const useP = (a, b) => b ? (a / b * 100).toFixed(a / b < .1 ? 1 : 0) + '%' : '–';
@@ -1581,13 +1581,13 @@ async function pageHero(name) {
   const sel = (k, label, list) => `<select data-hd="${k}" aria-label="${label}">${list.map(([v, t]) => `<option value="${v}"${String(HD[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   main.innerHTML = `<section class="hero"><h1>영웅 도감</h1><p>전투력 상위 플레이어가 경기장에서 실제로 쓰는 영웅을 모았습니다.</p></section>
     <section class="card"><div class="bar-f"><input type="search" id="hq" placeholder="영웅 검색" aria-label="영웅 검색" value="${esc(HD.q)}">
-    ${sel('gen', '영웅 세대', [['', '모든 세대'], ...gens.map(g => [g, hGen(g)])])}${sel('cls', '병종', [['', '모든 병종'], ...[1, 2, 3].map(c => [c, ARM[c][0]])])}
+    ${sel('gen', '영웅 세대', [['', '모든 세대'], ...gens.map(g => [g, hGen(g)])])}${sel('cls', '병종', [['', '모든 병종'], ...[1, 2, 3].map(c => [c, ARM[c][0]])])}${sel('use', '쓰임새', [['', '모든 쓰임새'], ...['b', 'r', 'g'].map(k => [k, HUSE[k][1]])])}
     ${sel('sort', '정렬 기준', [['use', '사용률 높은 순'], ['new', '최신 세대 순']])}</div>
     <label class="hkg"><b>내 왕국의 영웅 세대</b> ${sel('kg', '내 왕국의 영웅 세대', [['', '전체'], ...Object.keys(D.g).map(g => [g, 'S' + g])])}</label>
     <p class="sub">고르면 같은 세대 왕국의 사용률이 나옵니다.</p></section><div class="dex" id="dex"></div>${basis}`;
   const draw = () => {
     const [n, c] = HD.kg ? D.g[HD.kg] : [D.n, null], use = j => c ? c[j] || 0 : D.h[j][4], q = HD.q.trim().toLowerCase(), ord = g => g === 'R' ? -1 : g === 'E' ? 0 : g;
-    const rows = D.h.map((h, j) => [h, j]).filter(([h]) => (!HD.gen || String(h[1]) === HD.gen) && (!HD.cls || String(h[2]) === HD.cls) && (!q || h[0].toLowerCase().includes(q) || hName(h[0]).toLowerCase().includes(q)))
+    const rows = D.h.map((h, j) => [h, j]).filter(([h]) => (!HD.gen || String(h[1]) === HD.gen) && (!HD.cls || String(h[2]) === HD.cls) && (!HD.use || heroUse(h[0])[HD.use]) && (!q || h[0].toLowerCase().includes(q) || hName(h[0]).toLowerCase().includes(q)))
       .sort((a, b) => (HD.sort === 'new' ? ord(b[0][1]) - ord(a[0][1]) : 0) || use(b[1]) - use(a[1]));
     $('#dex').innerHTML = rows.map(([h, j]) => `<a class="dc" href="#/hero/${encodeURIComponent(h[0])}">${hPic(h)}<b>${esc(hName(h[0]))}</b><small>${hGen(h[1])} · ${ARM[h[2]][0]}</small>${useBar(use(j), n)}<span class="du">${useP(use(j), n)}</span></a>`).join('') || none('조건에 맞는 영웅이 없습니다.');
   };
@@ -1597,9 +1597,48 @@ async function pageHero(name) {
 }
 // 어디에 좋을까: 병종의 역할과, 경기장에서 같은 병종 3위 안에 드는 왕국 세대(사용률 10% 이상)
 const HROLE = { 1: '앞줄에서 적의 공격을 받아 내며 버티는 역할입니다.', 2: '가운데에서 공격과 방어를 함께 맡는 역할입니다.', 3: '뒷줄에서 큰 피해를 주는 역할입니다.' };
+// 첫 번째 원정 스킬(5레벨): [효과, 값(%), 확률(%), 적용되는 병종]. 효과 이름은 HEFF
+const HEFF = { A: () => tr("Troops' Attack"), D: () => tr("Troops' Defense"), H: () => tr("Troops' Health"), L: () => tr("Troops' Lethality"), a: () => tr("Enemy Troops' Attack"), d: () => tr("Enemy Troops' Defense"), l: () => tr("Enemy Troops' Lethality"), X: () => '주는 피해', T: () => '받는 피해', t: () => '적이 받는 피해', x: () => '적이 주는 피해', N: () => '일반 공격 피해', S: () => '체력 소모', i: () => tr('Iron Gathering Speed'), w: () => tr('Wood Gathering Speed'), c: () => tr('Coal Gathering Speed'), m: () => tr('Meat Gathering Speed') };
+const HSK = {
+  Smith: [['i', 25]], Eugene: [['w', 25]], Charlie: [['c', 25]], Cloris: [['m', 25]], Gina: [['S', -20]],
+  Jessie: [['X', 25]], Jasser: [['X', 25]], Jeronimo: [['X', 25]], Sonya: [['X', 20]], Dominic: [['X', 20]], Aisling: [['X', 20]],
+  'Seo-yoon': [['A', 25]], Bradley: [['A', 25]], Magnus: [['A', 25]], Rufus: [['A', 25]], Viveca: [['A', 25]],
+  Blanchette: [['L', 25]], Hervor: [['L', 25]], Hank: [['L', 25]], Bertha: [['L', 25]],
+  Hendrik: [['d', -25]], Ligeia: [['d', -25]], Estrella: [['d', -25]], Eleanor: [['d', -25]], Luca: [['d', -25]],
+  Gwen: [['t', 25]], Mia: [['t', 50, 50]], Flora: [['t', 50, 50]], Lynn: [['X', 50, 40]], Greg: [['X', 40, 20]], Alonso: [['L', 50, 40]], Reina: [['N', 30]],
+  Gregory: [['A', 15], ['D', 10]], Philly: [['A', 15], ['D', 10]], Zinman: [['D', 10], ['H', 10]], Flint: [['X', 100, 0, 1]],
+  Wayne: [['X', 25]], Norah: [['X', 15, 0, 1], ['X', 15, 0, 3], ['T', -15, 0, 1], ['T', -15, 0, 3]], Edith: [['X', 20, 0, 2], ['T', -20, 0, 3]],
+  'Ling Xue': [['a', -20]], Logan: [['a', -20]], Freya: [['a', -20]], Vulcanus: [['a', -20]], Elif: [['a', -25]], Ursar: [['a', -25]], Nikola: [['a', -25]], Aurora: [['a', -25]],
+  Fred: [['l', -20]], Lloyd: [['l', -20]], Cara: [['l', -20]], Balor: [['l', -20]], 'Lumak Bokan': [['x', -20]],
+  Sergey: [['T', -20]], Bahiti: [['T', -20]], Karol: [['T', -20]], Xura: [['T', -20]], Aisha: [['T', -25]], Natalia: [['T', -50, 40]], Molly: [['T', -50, 40]], Hector: [['T', -50, 40]],
+  Patrick: [['H', 25]], Eleonora: [['H', 25]], Seigel: [['H', 25]], Jordan: [['H', 25]], Gatot: [['D', 30, 0, 1]], Gisela: [['D', 30, 0, 1]], Aiden: [['D', 50, 40, 1]], 'Wu Ming': [['T', -25, 0, 1]], Ahmose: [['T', -70, 0, 1]],
+};
+// 몇 번에 한 번씩 발동해 숫자 하나로 적기 어려운 영웅. Wayne 은 네 번에 한 번 더 공격하는 것을 평균으로 적었다
+Object.assign(HSK, { Renee: [['X', 200, 0, 2]], Gordon: [['X', 100, 0, 2]] });
+// 쓰임새: 2 잘 맞음, 1 조건부. b 곰 사냥 참가, r 공격 집결 참가, g 수비 지원
+const HWEAK = ['Reina', 'Gregory', 'Philly', 'Zinman', 'Norah', 'Edith', 'Renee', 'Gordon', 'Flint', 'Gwen', 'Wayne'];
+function heroUse(n) {
+  const k = HSK[n]; if (!k) return {};
+  const e = k.map(x => x[0]).join(''), lv = k[0][2] || k[0][3] || HWEAK.includes(n) ? 1 : 2, u = {};
+  if (/[iwcm]/.test(e)) return { c: 2 };
+  if (e === 'S') return { h: 2 };
+  if (/[XALdtN]/.test(e)) { u.b = n === 'Mia' ? 2 : lv; u.r = n === 'Gwen' ? 2 : lv; }
+  if (/[TDHalx]/.test(e)) u.g = lv;
+  if (n === 'Flint' || n === 'Edith') delete u.b;
+  return u;
+}
+// 곰 사냥 집결을 직접 열 때 앞세우기 좋은 왕국 세대
+const HLEAD = { Jeronimo: 'S1', Natalia: 'S1', Molly: 'S1–S2', Bahiti: 'S1–S3', Zinman: 'S1', Flint: 'S2–S3', Alonso: 'S2–S5', Mia: 'S3–S13', Lynn: 'S4–S6', Hector: 'S5', Gwen: 'S5–S6', Bradley: 'S7–S9', Blanchette: 'S10–S12', Rufus: 'S11–S15', Vulcanus: 'S13–S15', Dominic: 'S14+', Aisling: 'S16+', Eleanor: 'S17+' };
+const HUSE = { b: ['🐻', '곰 사냥 참가'], r: ['⚔️', '공격 집결 참가'], g: ['🛡️', '수비 지원'], c: ['⛏️', '자원 채집'], h: ['🐺', '야수 사냥'] };
+function heroUseHtml(n) {
+  const k = HSK[n]; if (!k) return '';
+  const u = heroUse(n), tag = Object.entries(u).map(([t, v]) => `<span class="${v === 2 ? 'ok' : ''}">${HUSE[t][0]} ${HUSE[t][1]}${v === 2 ? '' : ' <small>조건부</small>'}</span>`).join('') + (HLEAD[n] ? `<span class="ok">${'🚩'} 곰 사냥 집결장 <small>${HLEAD[n]}</small></span>` : '');
+  const eff = k.map(([e, v, p, a]) => `<li>${a ? ARM[a][0] + ' · ' : ''}${esc(HEFF[e]())} <b>${v > 0 ? '+' : '−'}${Math.abs(v)}%</b>${p ? ` <small>(확률 ${p}%)</small>` : ''}</li>`).join('');
+  return `<div class="hut">${tag}</div><h3 class="gl">${u.c || u.h ? '대표 원정 스킬' : '첫 번째 원정 스킬'} · Lv.5</h3><ul class="hsk">${eff}</ul>${u.c || u.h ? '' : '<p class="sub">집결에 참가할 때는 맨 앞 영웅의 첫 번째 원정 스킬만 적용됩니다.</p>'}${u.g && !u.b ? '<p class="sub">곰 사냥에 참가할 때는 다른 영웅을 앞세우세요.</p>' : ''}${Object.values(u).includes(1) ? '<p class="sub">조건부는 효과가 작거나, 확률로 발동하거나, 일부 병종에만 적용되는 스킬입니다.</p>' : ''}`;
+}
 function heroGood(D, i) {
   const h = D.h[i], top = Object.entries(D.g).map(([g, [n, c]]) => [g, 1 + D.h.filter((o, j) => o[2] === h[2] && (c[j] || 0) > (c[i] || 0)).length, c[i] || 0, n]).filter(([, r, v, n]) => r <= 3 && v / n >= .1);
-  return `<section class="card"><h2>어디에 좋을까?</h2><p class="story">${HROLE[h[2]]}</p>${top.length ? `<h3 class="gl">경기장에서 많이 쓰는 왕국 세대</h3><div class="hgd">${top.map(([g, r, v, n]) => `<span class="r${r}"><b>S${g}</b><em>${U.r(r)}</em><small>${useP(v, n)}</small></span>`).join('')}</div><p class="sub">같은 병종 영웅 중 사용률 순위입니다. 3위 안에 드는 세대만 보여줍니다.</p>` : `<p class="sub">경기장에서 같은 병종 사용률 3위 안에 드는 세대가 없습니다.</p>`}</section>`;
+  return `<section class="card"><h2>어디에 좋을까?</h2><p class="story">${HROLE[h[2]]}</p>${heroUseHtml(h[0])}${top.length ? `<h3 class="gl">경기장에서 많이 쓰는 왕국 세대</h3><div class="hgd">${top.map(([g, r, v, n]) => `<span class="r${r}"><b>S${g}</b><em>${U.r(r)}</em><small>${useP(v, n)}</small></span>`).join('')}</div><p class="sub">같은 병종 영웅 중 사용률 순위입니다. 3위 안에 드는 세대만 보여줍니다.</p>` : `<p class="sub">경기장에서 같은 병종 사용률 3위 안에 드는 세대가 없습니다.</p>`}</section>`;
 }
 function pageHeroOne(D, i, basis, story, ST) {
   // 이야기에 서로 이름이 나오는 영웅
