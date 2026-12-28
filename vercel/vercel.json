@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "https://suyeong-cookie.github.io/WhiteOutSurvival_User_Status/$1"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // 프로필 새로고침 버튼이 부르는 작은 서버 (Cloudflare Workers).
 // API 키는 여기 적지 않고, Cloudflare 설정의 비밀 값 WOS_KEY 에 넣는다.
 const SITE = 'https://suyeong-cookie.github.io';
+const SITES = [SITE, 'https://wos-status.vercel.app']; // 새로고침을 허용할 사이트 주소
 const KEEP = 500;          // 하루 호출이 이보다 적게 남으면 새로고침을 막는다 (자동 수집 몫)
 const saved = new Map();   // 같은 사람은 5분 안에 다시 부르지 않는다
 const visitors = new Map(); // 한 사람이 1분에 5번까지
@@ -80,7 +81,7 @@ async function ally(id) {
   return { status: 200, text: JSON.stringify({ lang: a.language_label, join: a.public_label, lv: a.condition_level, pw: a.condition_power, n: a.count, max: a.member_max, leader: a.leader_name, about: a.manifesto }) };
 }
 
-export default {
+const app = {
   async fetch(req, env) {
     // 게임 그림: 그 사이트가 다른 사이트에서 바로 띄우는 것을 막아서 여기서 받아 준다 (7일 보관)
     const pic = new URL(req.url).pathname.match(/^\/i\/([\w-]{1,80}\.png)$/);
@@ -89,7 +90,7 @@ export default {
       if (!r.ok || !(r.headers.get('Content-Type') || '').startsWith('image/')) return new Response('', { status: 404 });
       return new Response(r.body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'Access-Control-Allow-Origin': '*' } });
     }
-    if (req.headers.get('Origin') !== SITE) return reply({ error: 'origin' }, 403);
+    if (!SITES.includes(req.headers.get('Origin'))) return reply({ error: 'origin' }, 403);
     if (req.method !== 'GET') return reply({ error: 'method' }, 405);
     const path = new URL(req.url).pathname, x = path.match(/^\/x\/([pktb])\/(\d{1,12})$/), al = path.match(/^\/x\/a\/(\d{5,12})$/);
     if (x) { const r = await site(x[1], x[2]); return reply(r.text, r.status); }
@@ -130,5 +131,16 @@ export default {
     const r = await job;
     if (r.status !== 200) saved.delete(id);
     return reply(r.text, r.status);
+  },
+};
+
+// 허용한 주소에서 온 요청이면 응답에도 그 주소를 적어 준다
+export default {
+  async fetch(req, env, ctx) {
+    const res = await app.fetch(req, env, ctx), origin = req.headers.get('Origin');
+    if (!SITES.includes(origin) || res.headers.get('Access-Control-Allow-Origin') !== SITE) return res;
+    const out = new Response(res.body, res);
+    out.headers.set('Access-Control-Allow-Origin', origin);
+    return out;
   },
 };
