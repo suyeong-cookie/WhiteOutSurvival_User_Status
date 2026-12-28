@@ -607,5 +607,12 @@
 "참여 조건": "Requisitos",
 "진행 순서": "Como funciona",
 "같은 종류 이벤트": "Eventos parecidos",
-"이야기에 함께 나오는 영웅": "Heróis desta história"
+"이야기에 함께 나오는 영웅": "Heróis desta história",
+"어디에 좋을까?": "Para que este herói é bom?",
+"앞줄에서 적의 공격을 받아 내며 버티는 역할입니다.": "Segura a linha de frente e absorve os ataques inimigos.",
+"가운데에서 공격과 방어를 함께 맡는 역할입니다.": "Luta no meio, equilibrando ataque e defesa.",
+"뒷줄에서 큰 피해를 주는 역할입니다.": "Causa muito dano da retaguarda.",
+"경기장에서 많이 쓰는 왕국 세대": "Gerações de estado que mais o usam na arena",
+"같은 병종 영웅 중 사용률 순위입니다. 3위 안에 드는 세대만 보여줍니다.": "Posição por uso entre heróis do mesmo tipo de tropa. Só aparecem as gerações em que está no top 3.",
+"경기장에서 같은 병종 사용률 3위 안에 드는 세대가 없습니다.": "Não está no top 3 do seu tipo de tropa na arena de nenhuma geração."
 }

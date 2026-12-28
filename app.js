@@ -1595,6 +1595,12 @@ async function pageHero(name) {
   main.querySelectorAll('[data-hd]').forEach(s => s.onchange = () => { HD[s.dataset.hd] = s.value; draw(); });
   draw();
 }
+// 어디에 좋을까: 병종의 역할과, 경기장에서 같은 병종 3위 안에 드는 왕국 세대(사용률 10% 이상)
+const HROLE = { 1: '앞줄에서 적의 공격을 받아 내며 버티는 역할입니다.', 2: '가운데에서 공격과 방어를 함께 맡는 역할입니다.', 3: '뒷줄에서 큰 피해를 주는 역할입니다.' };
+function heroGood(D, i) {
+  const h = D.h[i], top = Object.entries(D.g).map(([g, [n, c]]) => [g, 1 + D.h.filter((o, j) => o[2] === h[2] && (c[j] || 0) > (c[i] || 0)).length, c[i] || 0, n]).filter(([, r, v, n]) => r <= 3 && v / n >= .1);
+  return `<section class="card"><h2>어디에 좋을까?</h2><p class="story">${HROLE[h[2]]}</p>${top.length ? `<h3 class="gl">경기장에서 많이 쓰는 왕국 세대</h3><div class="hgd">${top.map(([g, r, v, n]) => `<span class="r${r}"><b>S${g}</b><em>${U.r(r)}</em><small>${useP(v, n)}</small></span>`).join('')}</div><p class="sub">같은 병종 영웅 중 사용률 순위입니다. 3위 안에 드는 세대만 보여줍니다.</p>` : `<p class="sub">경기장에서 같은 병종 사용률 3위 안에 드는 세대가 없습니다.</p>`}</section>`;
+}
 function pageHeroOne(D, i, basis, story, ST) {
   // 이야기에 서로 이름이 나오는 영웅
   const has = (a, b) => new RegExp(`\\b${b}\\b`).test(ST?.[a]?.en || ''), kin = D.h.filter((o, j) => j !== i && (has(D.h[i][0], o[0]) || has(o[0], D.h[i][0])));
@@ -1603,6 +1609,7 @@ function pageHeroOne(D, i, basis, story, ST) {
   const gens = Object.entries(D.g).filter(([, [n, c]]) => c[i] / n >= .001);
   main.innerHTML = `<section class="hero center"><a class="back" href="#/hero" aria-label="영웅 도감">←</a>${hPic(h, 'big')}<h1>${esc(hName(h[0]))}</h1><p>${hGen(h[1])} · ${ARM[h[2]][0]}</p></section>
     <section class="card"><dl class="stats"><div><dt>사용률</dt><dd>${useP(h[4], D.n)}</dd></div><div><dt>평균 성급</dt><dd>${h[5] == null ? '–' : '★ ' + h[5]}</dd></div>${h[6] == null ? '' : `<div><dt>전용 장비 평균 레벨</dt><dd>${h[6]}</dd></div>`}</dl></section>
+    ${heroGood(D, i)}
     ${story ? `<section class="card"><h2>이야기</h2><p class="story">${esc(story)}</p>${kin.length ? `<h3 class="gl">이야기에 함께 나오는 영웅</h3><div class="mates">${kin.map(o => `<a href="#/hero/${encodeURIComponent(o[0])}">${hPic(o)}<b>${esc(hName(o[0]))}</b></a>`).join('')}</div>` : ''}</section>` : ''}
     <div class="two"><section class="card"><h2>왕국 세대별 사용률</h2>${gens.length ? `<div class="ug">${gens.map(([g, [n, c]]) => `<b>S${g}</b>${useBar(c[i], n)}<span>${useP(c[i], n)}</span>`).join('')}</div>` : none('아직 데이터가 없습니다.')}</section>
     <div><section class="card"><h2>함께 많이 쓰는 영웅</h2><div class="mates">${(D.m[i] || []).map(([j, c]) => `<a href="#/hero/${encodeURIComponent(D.h[j][0])}">${hPic(D.h[j])}<b>${esc(hName(D.h[j][0]))}</b><small>${useP(c, h[4])}</small></a>`).join('') || none('아직 데이터가 없습니다.')}</div></section>

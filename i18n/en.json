@@ -607,5 +607,12 @@
 "참여 조건": "Requirements",
 "진행 순서": "How it works",
 "같은 종류 이벤트": "More like this",
-"이야기에 함께 나오는 영웅": "Heroes in this story"
+"이야기에 함께 나오는 영웅": "Heroes in this story",
+"어디에 좋을까?": "What is this hero good for?",
+"앞줄에서 적의 공격을 받아 내며 버티는 역할입니다.": "Holds the front line and soaks up enemy attacks.",
+"가운데에서 공격과 방어를 함께 맡는 역할입니다.": "Fights in the middle, balancing attack and defense.",
+"뒷줄에서 큰 피해를 주는 역할입니다.": "Deals heavy damage from the back line.",
+"경기장에서 많이 쓰는 왕국 세대": "Kingdom generations that favor this hero in the arena",
+"같은 병종 영웅 중 사용률 순위입니다. 3위 안에 드는 세대만 보여줍니다.": "Ranked by usage among heroes of the same troop type. Only top 3 generations are shown.",
+"경기장에서 같은 병종 사용률 3위 안에 드는 세대가 없습니다.": "This hero is not in the top 3 of its troop type in any generation’s arena."
 }

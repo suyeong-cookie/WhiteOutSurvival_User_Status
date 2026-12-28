@@ -607,5 +607,12 @@
 "참여 조건": "Katılım şartları",
 "진행 순서": "Nasıl işler",
 "같은 종류 이벤트": "Benzer etkinlikler",
-"이야기에 함께 나오는 영웅": "Bu hikâyedeki kahramanlar"
+"이야기에 함께 나오는 영웅": "Bu hikâyedeki kahramanlar",
+"어디에 좋을까?": "Bu kahraman nerede iyi?",
+"앞줄에서 적의 공격을 받아 내며 버티는 역할입니다.": "Ön safta durur ve düşman saldırılarını karşılar.",
+"가운데에서 공격과 방어를 함께 맡는 역할입니다.": "Ortada savaşır, saldırı ile savunmayı dengeler.",
+"뒷줄에서 큰 피해를 주는 역할입니다.": "Arka saftan yüksek hasar verir.",
+"경기장에서 많이 쓰는 왕국 세대": "Arenada onu çok kullanan eyalet nesilleri",
+"같은 병종 영웅 중 사용률 순위입니다. 3위 안에 드는 세대만 보여줍니다.": "Aynı birlik türündeki kahramanlar arasında kullanım sırası. Yalnızca ilk 3’te olduğu nesiller gösterilir.",
+"경기장에서 같은 병종 사용률 3위 안에 드는 세대가 없습니다.": "Hiçbir neslin arenasında kendi birlik türünde ilk 3’te değil."
 }

@@ -607,5 +607,12 @@
 "참여 조건": "Syarat",
 "진행 순서": "Cara bermain",
 "같은 종류 이벤트": "Event serupa",
-"이야기에 함께 나오는 영웅": "Pahlawan dalam kisah ini"
+"이야기에 함께 나오는 영웅": "Pahlawan dalam kisah ini",
+"어디에 좋을까?": "Pahlawan ini cocok untuk apa?",
+"앞줄에서 적의 공격을 받아 내며 버티는 역할입니다.": "Menahan garis depan dan menyerap serangan musuh.",
+"가운데에서 공격과 방어를 함께 맡는 역할입니다.": "Bertarung di tengah, menyeimbangkan serangan dan pertahanan.",
+"뒷줄에서 큰 피해를 주는 역할입니다.": "Memberi kerusakan besar dari garis belakang.",
+"경기장에서 많이 쓰는 왕국 세대": "Generasi wilayah yang sering memakainya di arena",
+"같은 병종 영웅 중 사용률 순위입니다. 3위 안에 드는 세대만 보여줍니다.": "Peringkat pemakaian di antara pahlawan dengan jenis pasukan yang sama. Hanya generasi yang masuk 3 besar yang ditampilkan.",
+"경기장에서 같은 병종 사용률 3위 안에 드는 세대가 없습니다.": "Tidak masuk 3 besar jenis pasukannya di arena generasi mana pun."
 }
