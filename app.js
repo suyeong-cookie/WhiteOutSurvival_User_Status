@@ -272,7 +272,7 @@ function gearTile(slot, name, lv, plus, cls, troop, art) {
 }
 // 영웅 등급: 5 노랑, 4 보라, 3 파랑. 등급이 빠진 데이터는 이름으로 안다
 const HQ = Object.fromEntries([...['Smith', 'Eugene', 'Charlie', 'Cloris'].map(n => [n, 3]), ...['Sergey', 'Jessie', 'Patrick', 'Bahiti', 'Gina', 'Jasser', 'Seo-yoon', 'Ling Xue', 'Lumak Bokan', 'Walis Bokan'].map(n => [n, 4])]);
-const heroCard = h => `<article class="hc q${Math.min(5, Math.max(3, h.quality || HQ[h.name] || 5))}"><div class="hh">${img(h.icon, 'hp', PERSON)}<div><h3>${esc(KO[h.name] || HERO[h.name] || h.name)}</h3><div class="stars" aria-label="${esc(U.stars(h.stars))}">${'★'.repeat(Math.min(5, h.stars || 0))}</div><dl><dt>성급</dt><dd>${h.stars == null ? '–' : esc(U.stars(h.stars))}</dd><dt>영웅 레벨</dt><dd>${esc(h.level ?? '–')}</dd><dt>전용 장비 레벨</dt><dd>${esc(h.exclusive_gear_level || '–')}</dd><dt>슬롯</dt><dd>${esc(h.position ?? '–')}</dd></dl></div></div><p class="gl">장비</p><div class="gts">${h.exclusive_gear_level ? gearTile('weapon', EXG[h.name] || h.exclusive_gear?.name || '전용 장비', h.exclusive_gear_level, null, 'exg', null, EXG[h.name] && h.name.toLowerCase()) : ''}${(h.gear || []).map(g => { const s = String(g.slot).toLowerCase(); return gearTile(s, `${GEAR[s] || ''} ${g.name || ''}`, g.refine_level, g.enhancement_level ?? 0, g.red ? 'redg' : g.quality >= 5 ? 'gold' : g.quality === 4 ? 'epic' : 'rare', g.troop, GEAR[s] && ARM[g.troop] ? s + g.troop : ''); }).join('')}</div></article>`;
+const heroCard = h => `<a class="hc q${Math.min(5, Math.max(3, h.quality || HQ[h.name] || 5))}" href="#/hero/${encodeURIComponent(h.name)}"><div class="hh">${img(h.icon, 'hp', PERSON)}<div><h3>${esc(KO[h.name] || HERO[h.name] || h.name)}</h3><div class="stars" aria-label="${esc(U.stars(h.stars))}">${'★'.repeat(Math.min(5, h.stars || 0))}</div><dl><dt>성급</dt><dd>${h.stars == null ? '–' : esc(U.stars(h.stars))}</dd><dt>영웅 레벨</dt><dd>${esc(h.level ?? '–')}</dd><dt>전용 장비 레벨</dt><dd>${esc(h.exclusive_gear_level || '–')}</dd><dt>슬롯</dt><dd>${esc(h.position ?? '–')}</dd></dl></div></div><p class="gl">장비</p><div class="gts">${h.exclusive_gear_level ? gearTile('weapon', EXG[h.name] || h.exclusive_gear?.name || '전용 장비', h.exclusive_gear_level, null, 'exg', null, EXG[h.name] && h.name.toLowerCase()) : ''}${(h.gear || []).map(g => { const s = String(g.slot).toLowerCase(); return gearTile(s, `${GEAR[s] || ''} ${g.name || ''}`, g.refine_level, g.enhancement_level ?? 0, g.red ? 'redg' : g.quality >= 5 ? 'gold' : g.quality === 4 ? 'epic' : 'rare', g.troop, GEAR[s] && ARM[g.troop] ? s + g.troop : ''); }).join('')}</div></a>`;
 const LB = { 'Personal Power': 'personal_power', 'Kill Count': 'kills', 'Furnace Level': 'furnace', 'Migrant Score': 'migrant_score', 'The Labyrinth': 'labyrinth', 'Exploration Stage': 'rebel_conquest', 'Island Prosperity': 'island_prosperity', 'Land of Heroes': 'land_of_heroes', 'Cave of Monsters': 'cave_of_monsters', 'Charm Mine': 'charm_mine', 'Research Center': 'research_center', 'Gear Forge': 'gear_forge', 'Gaia Heart': 'gaia_heart' };
 
 // ── 1. 전체 왕국 ──────────────────────────
@@ -1576,7 +1576,7 @@ async function pageHero(name) {
   if (!D) { main.innerHTML = `<section class="hero"><h1>영웅 도감</h1></section>${none('아직 데이터가 없습니다.')}`; return; }
   const basis = `<p class="sub">플레이어 ${D.n.toLocaleString()} · ${when(D.at)}</p>`;
   const i = name ? D.h.findIndex(h => h[0] === name) : -1;
-  if (i >= 0) return pageHeroOne(D, i, basis, say2(ST?.[name]));
+  if (i >= 0) return pageHeroOne(D, i, basis, say2(ST?.[name]), ST);
   const gens = [...new Set(D.h.map(h => h[1]))].filter(g => g !== 'R' && g !== 'E').sort((a, b) => b - a).concat('E', 'R');
   const sel = (k, label, list) => `<select data-hd="${k}" aria-label="${label}">${list.map(([v, t]) => `<option value="${v}"${String(HD[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   main.innerHTML = `<section class="hero"><h1>영웅 도감</h1><p>전투력 상위 플레이어가 경기장에서 실제로 쓰는 영웅을 모았습니다.</p></section>
@@ -1595,13 +1595,15 @@ async function pageHero(name) {
   main.querySelectorAll('[data-hd]').forEach(s => s.onchange = () => { HD[s.dataset.hd] = s.value; draw(); });
   draw();
 }
-function pageHeroOne(D, i, basis, story) {
+function pageHeroOne(D, i, basis, story, ST) {
+  // 이야기에 서로 이름이 나오는 영웅
+  const has = (a, b) => new RegExp(`\\b${b}\\b`).test(ST?.[a]?.en || ''), kin = D.h.filter((o, j) => j !== i && (has(D.h[i][0], o[0]) || has(o[0], D.h[i][0])));
   const h = D.h[i], st = cstore('hero') || [0, 30];
   const opts = v => Array.from({ length: 31 }, (_, k) => `<option value="${k}"${k === v ? ' selected' : ''}>★${Math.floor(k / 6)}${k % 6 ? ` + ${k % 6}/6` : ''}</option>`).join('');
   const gens = Object.entries(D.g).filter(([, [n, c]]) => c[i] / n >= .001);
   main.innerHTML = `<section class="hero center"><a class="back" href="#/hero" aria-label="영웅 도감">←</a>${hPic(h, 'big')}<h1>${esc(hName(h[0]))}</h1><p>${hGen(h[1])} · ${ARM[h[2]][0]}</p></section>
     <section class="card"><dl class="stats"><div><dt>사용률</dt><dd>${useP(h[4], D.n)}</dd></div><div><dt>평균 성급</dt><dd>${h[5] == null ? '–' : '★ ' + h[5]}</dd></div>${h[6] == null ? '' : `<div><dt>전용 장비 평균 레벨</dt><dd>${h[6]}</dd></div>`}</dl></section>
-    ${story ? `<section class="card"><h2>이야기</h2><p class="story">${esc(story)}</p></section>` : ''}
+    ${story ? `<section class="card"><h2>이야기</h2><p class="story">${esc(story)}</p>${kin.length ? `<h3 class="gl">이야기에 함께 나오는 영웅</h3><div class="mates">${kin.map(o => `<a href="#/hero/${encodeURIComponent(o[0])}">${hPic(o)}<b>${esc(hName(o[0]))}</b></a>`).join('')}</div>` : ''}</section>` : ''}
     <div class="two"><section class="card"><h2>왕국 세대별 사용률</h2>${gens.length ? `<div class="ug">${gens.map(([g, [n, c]]) => `<b>S${g}</b>${useBar(c[i], n)}<span>${useP(c[i], n)}</span>`).join('')}</div>` : none('아직 데이터가 없습니다.')}</section>
     <div><section class="card"><h2>함께 많이 쓰는 영웅</h2><div class="mates">${(D.m[i] || []).map(([j, c]) => `<a href="#/hero/${encodeURIComponent(D.h[j][0])}">${hPic(D.h[j])}<b>${esc(hName(D.h[j][0]))}</b><small>${useP(c, h[4])}</small></a>`).join('') || none('아직 데이터가 없습니다.')}</div></section>
     <section class="card"><h2>영웅 조각 계산기</h2><div class="shc"><label>지금 <select id="sh0">${opts(st[0])}</select></label><span>→</span><label>목표 <select id="sh1">${opts(st[1])}</select></label></div><p class="shr"><span>필요한 조각</span> <b id="shn"></b></p></section></div></div>
@@ -1614,13 +1616,25 @@ function pageHeroOne(D, i, basis, story) {
 const guide = f => cache['guide/' + f] ??= fetch('guide/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }).catch(e => { delete cache['guide/' + f]; throw e; });
 const say2 = o => o?.[LANG] ?? o?.en ?? '';
 const EVT = { a: '연맹', s: '개인', k: '왕국 대전', n: '신규 영주', h: '시즌' }, ET = { t: '' };
-async function pageEvent() {
-  const E = await guide('events.json');
+const evImg = e => `<div class="eim"><img src="${esc(e.img)}" alt="" loading="lazy"></div>`;
+const evCard = e => `<a class="ecd e-${e.t}" href="#/event/${e.id}">${evImg(e)}<div class="etx"><small>${EVT[e.t]}</small><h2>${esc(say2(e.n))}</h2>${LANG === 'ko' ? `<i>${esc(e.n.en)}</i>` : ''}<p>${esc(say2(e.d))}</p>${say2(e.w) ? `<b>⏰ ${esc(say2(e.w))}</b>` : ''}</div></a>`;
+function pageEventOne(E, e) {
+  const X = EVI[e.x.evi], ul = (h, a, n) => a?.length ? `<section class="card"><h2>${h}</h2><${n ? 'ol class="evo"' : 'ul class="evt"'}>${a.map(v => `<li>${esc(say2(v))}</li>`).join('')}</${n ? 'ol' : 'ul'}></section>` : '';
+  main.innerHTML = `<section class="hero center"><a class="back" href="#/event" aria-label="이벤트 도감">←</a><img class="evbig" src="${esc(e.img)}" alt=""><h1>${esc(say2(e.n))}</h1><p>${EVT[e.t]}${LANG === 'ko' ? ` · ${esc(e.n.en)}` : ''}</p></section>
+    <section class="card"><p class="story">${X ? X.d : esc(say2(e.d))}</p>${say2(e.w) ? `<p class="evw">⏰ ${esc(say2(e.w))}</p>` : ''}</section>
+    ${X ? `<div class="two"><section class="card"><h2>진행 순서</h2><dl class="evl">${X.s.map(([h, v]) => `<div><dt>${h}</dt><dd>${v}</dd></div>`).join('')}</dl></section><section class="card"><h2>💡 팁</h2><ul class="evt">${X.t.map(v => `<li>${v}</li>`).join('')}</ul>${X.go ? `<p class="acts">${X.go.map(([h, n]) => `<a class="btn" href="${h}">${n} →</a>`).join('')}</p>` : ''}</section></div>`
+      : `<div class="two"><div>${ul('진행 순서', e.x.p, 1)}${ul('참여 조건', e.x.r)}</div><div>${ul('보상', e.x.g)}${ul('💡 팁', e.x.t)}</div></div>`}
+    <p class="sub">이벤트 내용은 게임 업데이트에 따라 바뀔 수 있습니다. 정확한 내용은 게임 안 이벤트 화면을 확인해 주세요.</p>
+    <h2>같은 종류 이벤트</h2><div class="evg">${E.filter(o => o.t === e.t && o !== e).slice(0, 3).map(evCard).join('')}</div>`;
+}
+async function pageEvent(id) {
+  const E = await guide('events.json'), one = id && E.find(e => e.id === id);
+  if (one) return pageEventOne(E, one);
   main.innerHTML = `<section class="hero"><h1>이벤트 도감</h1><p>이벤트마다 무엇을 하는지 짧게 정리했습니다.</p></section>
     <div class="chips" role="group" aria-label="이벤트 종류">${[['', '전체'], ...Object.entries(EVT)].map(([k, n]) => `<button class="btn" data-et="${k}">${n}</button>`).join('')}</div><div class="evg" id="evg"></div>`;
   const draw = () => {
     main.querySelectorAll('[data-et]').forEach(b => b.setAttribute('aria-pressed', b.dataset.et === ET.t));
-    $('#evg').innerHTML = E.filter(e => !ET.t || e.t === ET.t).map(e => `<article class="ecd e-${e.t}"><div class="eim">${e.img.includes('.') ? `<img src="${esc(e.img)}" alt="" loading="lazy">` : `<span>${esc(e.img)}</span>`}</div><div class="etx"><small>${EVT[e.t]}</small><h2>${esc(say2(e.n))}</h2>${LANG === 'ko' ? `<i>${esc(e.n.en)}</i>` : ''}<p>${esc(say2(e.d))}</p>${say2(e.w) ? `<b>⏰ ${esc(say2(e.w))}</b>` : ''}</div></article>`).join('');
+    $('#evg').innerHTML = E.filter(e => !ET.t || e.t === ET.t).map(evCard).join('');
   };
   main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { ET.t = b.dataset.et; draw(); });
   draw();
@@ -1641,7 +1655,7 @@ async function route() {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'emperor' ? pageEmperor(...r) : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pg === 'hero' ? pageHero(r[0]) : pg === 'event' ? pageEvent() : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'emperor' ? pageEmperor(...r) : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pg === 'hero' ? pageHero(r[0]) : pg === 'event' ? pageEvent(r[0]) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };

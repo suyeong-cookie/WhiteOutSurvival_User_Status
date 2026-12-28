@@ -14,6 +14,52 @@
   "w": {
    "ko": "약 이틀마다 · 30분",
    "en": "About every 2 days · 30 min"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "연맹이 5레벨이 되면 사냥 함정을 지을 수 있습니다.",
+     "en": "Your alliance can build the hunting trap at level 5."
+    },
+    {
+     "ko": "시작은 연맹장과 간부(R4·R5)만 할 수 있습니다.",
+     "en": "Only R4 and R5 officers can start the hunt."
+    }
+   ],
+   "p": [
+    {
+     "ko": "간부가 함정을 열면 30분이 주어집니다.",
+     "en": "An officer opens the trap and a 30-minute clock starts."
+    },
+    {
+     "ko": "집결을 열거나 다른 연맹원의 집결에 참여해 곰을 공격합니다.",
+     "en": "Start rallies or join other members’ rallies to hit the bear."
+    },
+    {
+     "ko": "47시간 반이 지나면 다시 열 수 있습니다.",
+     "en": "The trap can be opened again after 47.5 hours."
+    }
+   ],
+   "g": [
+    {
+     "ko": "준 피해가 클수록 영웅 장비 강화 재료 등을 더 많이 받습니다.",
+     "en": "The more damage you deal, the more rewards you get, including gear enhancement materials."
+    }
+   ],
+   "t": [
+    {
+     "ko": "궁병과 원정 공격 스킬이 좋은 영웅을 앞세우세요.",
+     "en": "Lead with marksmen and heroes with strong offensive expedition skills."
+    },
+    {
+     "ko": "야수를 잡아 모은 화살촉으로 함정을 강화하면 단계마다 피해가 25%씩 늘어납니다(최대 5단계).",
+     "en": "Arrowheads from beasts upgrade the trap: +25% damage per level, up to level 5."
+    },
+    {
+     "ko": "집결 화면을 켜 두면 자리가 차기 전에 빨리 들어갈 수 있습니다.",
+     "en": "Keep the rally screen open so you can grab a slot quickly."
+    }
+   ]
   }
  },
  {
@@ -31,6 +77,56 @@
   "w": {
    "ko": "40분 · 용광로 7레벨부터",
    "en": "40 min · Furnace 7+"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "연맹 본부가 하나 이상 있어야 합니다.",
+     "en": "Your alliance needs at least one HQ."
+    },
+    {
+     "ko": "간부가 시간을 예약하거나 바로 시작합니다.",
+     "en": "Officers schedule it or start it by hand."
+    }
+   ],
+   "p": [
+    {
+     "ko": "시작 전에 연맹원끼리 서로의 도시로 지원 병력을 보냅니다.",
+     "en": "Before it starts, members swap reinforcements between cities."
+    },
+    {
+     "ko": "20번의 공격 가운데 18번은 도시로, 10번째와 20번째는 연맹 본부로 옵니다.",
+     "en": "Of 20 waves, 18 hit your cities; waves 10 and 20 hit the alliance HQ."
+    },
+    {
+     "ko": "9번째와 19번째가 끝나면 병력을 본부로 돌려 막습니다.",
+     "en": "After waves 9 and 19, send your marches to defend the HQ."
+    }
+   ],
+   "g": [
+    {
+     "ko": "개인 점수와 연맹 점수가 모두 목표를 넘어야 단계 보상을 받습니다.",
+     "en": "Milestone rewards need both your personal and your alliance goal."
+    },
+    {
+     "ko": "보상은 다음 날 우편으로 옵니다.",
+     "en": "Rewards arrive by mail the next day."
+    }
+   ],
+   "t": [
+    {
+     "ko": "지원은 방패병, 창병 순으로 보내세요. 궁병은 처치 점수를 얻기 어렵습니다.",
+     "en": "Send infantry first, then lancers. Marksmen rarely get kills."
+    },
+    {
+     "ko": "다친 병사는 끝날 때까지 치료하지 마세요. 도시에 남아 지원군의 처치를 빼앗습니다.",
+     "en": "Don’t heal during the event: healed troops stay home and take kills from reinforcements."
+    },
+    {
+     "ko": "펫과 버프를 미리 켜 두면 유리합니다.",
+     "en": "Turn on pets and buffs beforehand."
+    }
+   ]
   }
  },
  {
@@ -42,12 +138,62 @@
    "en": "Foundry Battle"
   },
   "d": {
-   "ko": "연맹에서 뽑힌 최대 40명(출전 30명, 후보 10명)이 상대 연맹과 제국 공장의 거점을 두고 싸웁니다.",
-   "en": "Up to 40 members (30 fighters, 10 substitutes) battle a rival alliance over the Imperial Foundry."
+   "ko": "연맹에서 뽑힌 부대(부대마다 출전 30명, 후보 10명)가 상대 연맹과 제국 공장의 거점을 두고 싸웁니다.",
+   "en": "Legions of up to 30 fighters and 10 substitutes battle a rival alliance over the Imperial Foundry."
   },
   "w": {
    "ko": "2주마다 · 60분 · 용광로 16레벨부터",
    "en": "Every 2 weeks · 60 min · Furnace 16+"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "왕국 연맹 전투력 순위 20위 안에 들어야 합니다.",
+     "en": "Your alliance must be in the kingdom’s top 20 by power."
+    },
+    {
+     "ko": "연맹마다 부대 2개까지, 부대마다 30명과 후보 10명이 나갑니다.",
+     "en": "Up to 2 legions per alliance, each with 30 fighters and 10 substitutes."
+    }
+   ],
+   "p": [
+    {
+     "ko": "간부가 참가할 연맹원을 등록합니다.",
+     "en": "Officers register the members who will fight."
+    },
+    {
+     "ko": "병력과 승률이 비슷한 상대가 정해집니다.",
+     "en": "You are matched with a legion of similar strength and win rate."
+    },
+    {
+     "ko": "건물을 빼앗아 지키면 무기고 점수가 쌓입니다. 끝났을 때 점수가 높은 연맹이 이깁니다.",
+     "en": "Capture and hold buildings to earn Arsenal Points. The higher score at the end wins."
+    }
+   ],
+   "g": [
+    {
+     "ko": "개인 점수 순위와 승패에 따라 보상을 받습니다.",
+     "en": "Rewards depend on your personal ranking and on victory or defeat."
+    },
+    {
+     "ko": "연맹 순위 보상은 1부대의 결과로 정해집니다.",
+     "en": "Alliance ranking rewards follow Legion 1’s result."
+    }
+   ],
+   "t": [
+    {
+     "ko": "한가운데 제국 공장을 잡으면 점수가 꾸준히 들어옵니다.",
+     "en": "Hold the Imperial Foundry in the center for a steady stream of points."
+    },
+    {
+     "ko": "병사가 죽지 않으니 과감하게 싸워도 됩니다.",
+     "en": "Troops don’t die here, so fight boldly."
+    },
+    {
+     "ko": "들어가기 전에 행군과 정찰을 모두 끝내고 부상병도 치료해 두세요.",
+     "en": "Before entering, finish all marches and scouting and heal your wounded."
+    }
+   ]
   }
  },
  {
@@ -65,6 +211,56 @@
   "w": {
    "ko": "매달 · 1시간 · 왕국 전투력 상위 20개 연맹",
    "en": "Monthly · 1 hour · Top 20 alliances by power"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "왕국 연맹 전투력 순위 20위 안, 개인은 용광로 16레벨부터입니다.",
+     "en": "Alliance in the kingdom’s top 20 by power; personal Furnace 16+."
+    },
+    {
+     "ko": "부대 하나에 15명 이상 모여야 상대를 찾습니다.",
+     "en": "A legion needs at least 15 members to be matched."
+    }
+   ],
+   "p": [
+    {
+     "ko": "월~화요일 투표, 수~목요일 등록, 금요일 상대 결정, 토요일 전투 순서입니다.",
+     "en": "Vote Mon–Tue, register Wed–Thu, matchmaking Fri, battle Sat."
+    },
+    {
+     "ko": "준비 3분, 점령 17분, 요새 20분, 성채 20분으로 이어집니다.",
+     "en": "The hour runs through preparation (3 min), seizing (17), fortresses (20) and the citadel (20)."
+    },
+    {
+     "ko": "이동, 전진, 후퇴에 모두 연료가 듭니다.",
+     "en": "Moving, advancing and retreating all cost fuel."
+    }
+   ],
+   "g": [
+    {
+     "ko": "개인 공적이 1만 점을 넘어야 개인 보상을 받습니다.",
+     "en": "You need at least 10,000 personal merit for personal rewards."
+    },
+    {
+     "ko": "세 연맹 가운데 몇 등인지에 따라 보상이 달라집니다.",
+     "en": "Rewards depend on whether your legion places 1st, 2nd or 3rd."
+    }
+   ],
+   "t": [
+    {
+     "ko": "중요한 건물과 길목을 비워 두지 마세요.",
+     "en": "Never leave key buildings and routes empty."
+    },
+    {
+     "ko": "간부가 많이 참여하면 수호자를 세워 연료를 더 얻을 수 있습니다.",
+     "en": "Bring enough officers to appoint Guardians, who boost fuel gain."
+    },
+    {
+     "ko": "졌을 때 연료로 바로 부활하기보다 연맹에 도움을 청하세요.",
+     "en": "After a loss, ask for help instead of burning fuel to revive."
+    }
+   ]
   }
  },
  {
@@ -82,6 +278,60 @@
   "w": {
    "ko": "2주마다 · 30분",
    "en": "Every 2 weeks · 30 min"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "용광로 16레벨부터 참여합니다.",
+     "en": "Furnace 16+."
+    },
+    {
+     "ko": "신청과 전투가 같은 날에 이뤄집니다.",
+     "en": "You sign up and fight on the same day."
+    }
+   ],
+   "p": [
+    {
+     "ko": "원하는 시간대를 골라 신청합니다.",
+     "en": "Pick a time slot and sign up."
+    },
+    {
+     "ko": "바깥쪽에서 순찰병을 잡아 경험치를 모으고 스킬을 엽니다.",
+     "en": "Beat patrol guards on the outskirts to earn XP and unlock skills."
+    },
+    {
+     "ko": "광맥을 차지해 오리칼쿰을 캡니다. 8~10분과 18~20분에는 광맥이 크게 터집니다.",
+     "en": "Occupy veins to mine Orichalcum. Big outbursts come at minutes 8–10 and 18–20."
+    },
+    {
+     "ko": "7분 30초에 열리는 제련소는 오래 차지할수록 좋습니다.",
+     "en": "The Smelter opens at 7:30; hold it as long as you can."
+    }
+   ],
+   "g": [
+    {
+     "ko": "모은 오리칼쿰으로 순위를 매깁니다.",
+     "en": "You are ranked by the Orichalcum you collect."
+    },
+    {
+     "ko": "제련소는 1등에게 10만, 10등에게 2만 오리칼쿰을 줍니다.",
+     "en": "The Smelter pays 100,000 Orichalcum for 1st place down to 20,000 for 10th."
+    }
+   ],
+   "t": [
+    {
+     "ko": "전투력이 약하면 1~2레벨 광맥 근처에 머무세요.",
+     "en": "If you are weaker, stay near level 1–2 veins."
+    },
+    {
+     "ko": "광맥이 터질 때는 순찰병을 그만 잡고 채굴에 집중하세요.",
+     "en": "Stop hunting guards during outbursts and focus on mining."
+    },
+    {
+     "ko": "옆 사람이 차지한 광맥을 빼앗는 것도 방법입니다.",
+     "en": "Raiding a neighbor’s vein works too."
+    }
+   ]
   }
  },
  {
@@ -97,8 +347,58 @@
    "en": "Alliances compete for the Capital and its Spires. Holding them grants bonuses to the whole alliance."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "전투 6시간",
+   "en": "6-hour battle"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "구역마다 순위가 높은 연맹만 참가할 수 있습니다.",
+     "en": "Only top-ranked alliances in each zone qualify."
+    },
+    {
+     "ko": "신청 전에 연맹에 들어와 있어야 합니다.",
+     "en": "You must have joined your alliance before sign-up."
+    }
+   ],
+   "p": [
+    {
+     "ko": "간부가 48시간 안에 연맹을 신청합니다.",
+     "en": "Officers sign the alliance up within 48 hours."
+    },
+    {
+     "ko": "다음 48시간 동안 전장으로 이동합니다.",
+     "en": "Members move to the battlefield over the next 48 hours."
+    },
+    {
+     "ko": "전장이 열리면 6시간 동안 수도와 첨탑을 두고 싸웁니다.",
+     "en": "Once it opens, fight for the Capital and Spires for 6 hours."
+    }
+   ],
+   "g": [
+    {
+     "ko": "수도를 가장 오래 차지한 집결 대장이 폭군이 되어 30일 동안 특권을 누립니다.",
+     "en": "The rally captain who holds the Capital longest becomes the Tyrant, with 30 days of privileges."
+    },
+    {
+     "ko": "개인 점수는 점령이 아니라 전투로만 쌓입니다.",
+     "en": "Personal points come only from combat, not from holding buildings."
+    }
+   ],
+   "t": [
+    {
+     "ko": "집결을 여러 개 연달아 준비해 틈을 주지 마세요.",
+     "en": "Line up several rallies back to back."
+    },
+    {
+     "ko": "큰 치료는 치료 속도가 500% 오르는 마지막 재정비 기간에 하세요.",
+     "en": "Save big healing for the final phase, when healing is 500% faster."
+    },
+    {
+     "ko": "무과금이라면 수도 주변 작은 건물에서 점수를 모으세요.",
+     "en": "Free players can farm points at the small buildings around the Capital."
+    }
+   ]
   }
  },
  {
@@ -116,6 +416,24 @@
   "w": {
    "ko": "매주 금요일",
    "en": "Every Friday"
+  },
+  "x": {
+   "p": [
+    {
+     "ko": "전투 시간이 되면 지도 위 요새를 공격해 차지합니다.",
+     "en": "When the battle opens, attack a fortress on the map and take it."
+    },
+    {
+     "ko": "다른 연맹의 공격을 막으며 끝까지 지킵니다.",
+     "en": "Hold it against other alliances until time runs out."
+    }
+   ],
+   "t": [
+    {
+     "ko": "우리 왕국의 요새 위치는 이 사이트의 왕국 지도에서 볼 수 있습니다.",
+     "en": "You can see your kingdom’s fortresses on this site’s kingdom map."
+    }
+   ]
   }
  },
  {
@@ -133,6 +451,9 @@
   "w": {
    "ko": "매달 · 6일",
    "en": "Monthly · 6 days"
+  },
+  "x": {
+   "evi": "mob"
   }
  },
  {
@@ -150,6 +471,56 @@
   "w": {
    "ko": "매주",
    "en": "Weekly"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "용광로 10레벨부터 신청할 수 있습니다.",
+     "en": "Furnace 10+."
+    },
+    {
+     "ko": "연맹원 10명 이상이 신청해야 합니다.",
+     "en": "At least 10 members must register."
+    }
+   ],
+   "p": [
+    {
+     "ko": "월요일부터 화요일까지 세 길 가운데 하나에 부대를 등록합니다.",
+     "en": "Register a march in one of three lanes on Monday or Tuesday."
+    },
+    {
+     "ko": "비슷한 등급의 다섯 연맹과 묶입니다.",
+     "en": "You are grouped with five alliances of a similar tier."
+    },
+    {
+     "ko": "금요일까지 다섯 번 싸우며, 세 길 가운데 두 길을 이기면 승리입니다.",
+     "en": "Fight five rounds through Friday; winning two of three lanes wins the round."
+    }
+   ],
+   "g": [
+    {
+     "ko": "내 부대가 적을 한 번, 두 번 이길 때마다 가속과 자원을 받습니다.",
+     "en": "Speedups and resources for your march’s first and second win."
+    },
+    {
+     "ko": "연맹이 모은 별로 최종 등급이 정해지고, 실버 III부터 채집 속도가 오르는 연맹 조각상이 열립니다.",
+     "en": "Alliance stars set your final tier; from Silver III you unlock a statue that boosts gathering."
+    }
+   ],
+   "t": [
+    {
+     "ko": "방패병 50%, 창병 20%, 궁병 30% 비율이 많이 쓰입니다.",
+     "en": "A 50/20/30 mix of infantry, lancers and marksmen is popular."
+    },
+    {
+     "ko": "펫 버프가 켜져 있을 때 등록하세요.",
+     "en": "Register while your pet buffs are active."
+    },
+    {
+     "ko": "강한 40명을 두 길에 몰고 나머지를 한 길에 두면 이기기 쉽습니다.",
+     "en": "Put your strongest 40 in two lanes and everyone else in the third."
+    }
+   ]
   }
  },
  {
@@ -167,6 +538,9 @@
   "w": {
    "ko": "매달 · 6일 반",
    "en": "Monthly · 6.5 days"
+  },
+  "x": {
+   "evi": "showdown"
   }
  },
  {
@@ -184,6 +558,9 @@
   "w": {
    "ko": "약 4주마다 · 10일 · 용광로 16레벨부터",
    "en": "About every 4 weeks · 10 days · Furnace 16+"
+  },
+  "x": {
+   "evi": "svs"
   }
  },
  {
@@ -201,6 +578,9 @@
   "w": {
    "ko": "4주마다 · 7일",
    "en": "Every 4 weeks · 7 days"
+  },
+  "x": {
+   "evi": "koi"
   }
  },
  {
@@ -218,6 +598,48 @@
   "w": {
    "ko": "2일 · 10판 · 용광로 25레벨, 영웅 3세대부터",
    "en": "2 days · 10 matches · Furnace 25+, hero gen 3+"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "왕국이 영웅 3세대에 들어서야 열립니다.",
+     "en": "Opens once your kingdom reaches hero generation 3."
+    },
+    {
+     "ko": "용광로 25레벨부터 참여합니다.",
+     "en": "Furnace 25+."
+    }
+   ],
+   "p": [
+    {
+     "ko": "영주 10명이 한 전장에 모여 10분 동안 겨룹니다.",
+     "en": "Ten chiefs share one battlefield for 10 minutes."
+    },
+    {
+     "ko": "가운데 성채와 요새 세 곳을 차지합니다.",
+     "en": "Capture the central citadel and three fortresses."
+    },
+    {
+     "ko": "트럭의 보급 상자와 하늘에서 떨어지는 아이템을 챙깁니다.",
+     "en": "Grab crates from trucks and items from airdrops."
+    }
+   ],
+   "g": [
+    {
+     "ko": "한 판에서 점수가 가장 높은 영주가 이깁니다.",
+     "en": "The highest score wins the match."
+    },
+    {
+     "ko": "참여 횟수와 점수로 임무 10개를 끝내면 보상을 받습니다.",
+     "en": "Complete 10 missions by playing matches and earning points."
+    }
+   ],
+   "t": [
+    {
+     "ko": "이벤트마다 10판까지 할 수 있으니 판수를 다 채우세요.",
+     "en": "You get 10 matches per event, so use them all."
+    }
+   ]
   }
  },
  {
@@ -235,6 +657,56 @@
   "w": {
    "ko": "",
    "en": ""
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "난이도는 쉬운 단계부터 하나씩 열립니다.",
+     "en": "Difficulties unlock one at a time."
+    },
+    {
+     "ko": "한 번 고른 단계는 그 이벤트가 끝날 때까지 바꿀 수 없습니다.",
+     "en": "The level you choose is locked for that event."
+    }
+   ],
+   "p": [
+    {
+     "ko": "체력 15로 파에톤 용병을 정찰합니다.",
+     "en": "Spend 15 stamina to scout a Phaethon mercenary."
+    },
+    {
+     "ko": "한 시간 안에 혼자, 집결로, 또는 연맹의 도움을 받아 물리칩니다.",
+     "en": "Beat it within an hour, alone, by rally or with alliance help."
+    },
+    {
+     "ko": "연맹원이 많이 잡으면 간부가 대장을 불러낼 수 있습니다. 제한 시간은 30분입니다.",
+     "en": "When members clear enough, officers can summon a Captain with a 30-minute limit."
+    }
+   ],
+   "g": [
+    {
+     "ko": "난이도가 높을수록 금색 만능 영웅 조각과 보석을 더 받습니다.",
+     "en": "Higher levels give more mythic general shards and gems."
+    },
+    {
+     "ko": "대장을 함께 공격하면 확률로 추가 보상이 나옵니다.",
+     "en": "Everyone who hits the Captain has a chance at extra loot."
+    }
+   ],
+   "t": [
+    {
+     "ko": "대장은 먼저 병사 한 명씩만 보내 모두가 한 번씩 때린 뒤 총공격하세요.",
+     "en": "Hit the Captain with one troop each first so everyone gets a turn, then go all in."
+    },
+    {
+     "ko": "지나의 스킬을 올려 두면 체력이 덜 듭니다.",
+     "en": "Gina’s skill lowers the stamina cost."
+    },
+    {
+     "ko": "연맹 도움은 이벤트마다 5번 무료입니다.",
+     "en": "You get 5 free alliance help requests per event."
+    }
+   ]
   }
  },
  {
@@ -250,8 +722,50 @@
    "en": "An early growth contest: earn points from building, heroes, training, gathering and gear."
   },
   "w": {
-   "ko": "새 왕국",
-   "en": "New kingdoms"
+   "ko": "약 2주마다 · 6~7일",
+   "en": "About every 2 weeks · 6–7 days"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "같은 왕국의 영주끼리 겨룹니다.",
+     "en": "You compete with chiefs in your own kingdom."
+    }
+   ],
+   "p": [
+    {
+     "ko": "날마다 주제가 바뀝니다. 첫날은 도시 건설, 다음 날은 영웅 육성 같은 식입니다.",
+     "en": "Each day has a theme, such as city construction or hero development."
+    },
+    {
+     "ko": "주제에 맞는 행동과 아이템으로 점수를 얻습니다.",
+     "en": "Score with matching actions and items."
+    },
+    {
+     "ko": "시즌에 따라 6~7일 동안 이어집니다.",
+     "en": "It runs for 6 to 7 days depending on the season."
+    }
+   ],
+   "g": [
+    {
+     "ko": "하루 목표 점수를 넘으면 보석을 받습니다.",
+     "en": "Reach the daily goal to earn gems."
+    },
+    {
+     "ko": "최종 순위에 따라 영웅 조각을 받습니다. 시즌 1은 제로니모, 시즌 2는 필리입니다.",
+     "en": "Final ranking gives hero shards: Jeronimo in season 1, Philly in season 2."
+    }
+   ],
+   "t": [
+    {
+     "ko": "하루가 바뀌기 직전에 점수를 몰아 쓰면 순위를 지키기 쉽습니다.",
+     "en": "Spend right before the daily reset to protect your rank."
+    },
+    {
+     "ko": "몇 주 동안 재료를 아껴 두었다가 한 시즌에 집중하세요.",
+     "en": "Save resources and focus them on one season."
+    }
+   ]
   }
  },
  {
@@ -267,8 +781,54 @@
    "en": "Use bait to catch fish and complete your collection for rewards."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "매달 · 3일",
+   "en": "Monthly · 3 days"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "한 달에 한 번, 3일 동안 열립니다.",
+     "en": "Held once a month for 3 days."
+    }
+   ],
+   "p": [
+    {
+     "ko": "화면을 끌어 갈고리를 깊이 내립니다.",
+     "en": "Drag to lower your hook as deep as you can."
+    },
+    {
+     "ko": "장애물에 여러 번 닿거나 끝까지 내려가면 올라오면서 물고기를 낚습니다.",
+     "en": "At full depth, or after too many bumps, it rises and catches fish."
+    },
+    {
+     "ko": "점수로 낚싯줄, 갈고리, 추를 10레벨까지 올립니다.",
+     "en": "Use points to upgrade line, hook and sinker to level 10."
+    }
+   ],
+   "g": [
+    {
+     "ko": "하루 점수 250~2,000점 단계마다 가속과 영웅 경험치를 받습니다.",
+     "en": "Daily tiers from 250 to 2,000 points give speedups and hero XP."
+    },
+    {
+     "ko": "물고기 도감을 한 종류씩 채우면 스킨이나 명패를 받습니다.",
+     "en": "Completing a fish collection earns skins or nameplates."
+    }
+   ],
+   "t": [
+    {
+     "ko": "낚싯줄과 갈고리를 먼저 올리세요.",
+     "en": "Upgrade the line and hook first."
+    },
+    {
+     "ko": "미끼는 3시간에 하나씩 차고 10개까지만 쌓이니 넘치기 전에 쓰세요.",
+     "en": "Bait refills every 3 hours up to 10, so don’t let it overflow."
+    },
+    {
+     "ko": "남은 도구는 다음 대회에서도 쓸 수 있습니다.",
+     "en": "Unused gadgets carry over to the next tournament."
+    }
+   ]
   }
  },
  {
@@ -284,8 +844,46 @@
    "en": "Finish tasks to earn Hope points and unlock rewards at each milestone."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "3일",
+   "en": "3 days"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "새 왕국용과 불의 수정 시대용 두 가지가 있습니다.",
+     "en": "There are two versions: one for new kingdoms, one for the Fire Crystal age."
+    }
+   ],
+   "p": [
+    {
+     "ko": "3일 동안 쉬운 임무와 어려운 임무로 희망을 모읍니다.",
+     "en": "Collect Hope from easy and hard missions for 3 days."
+    },
+    {
+     "ko": "희망이 쌓일 때마다 상자를 엽니다. 하루에 34, 모두 102까지 무료로 모을 수 있습니다.",
+     "en": "Open chests as Hope adds up: 34 a day for free, 102 in total."
+    }
+   ],
+   "g": [
+    {
+     "ko": "희망 80이면 끝에서 두 번째 상자까지 열립니다.",
+     "en": "80 Hope opens every chest but the last."
+    },
+    {
+     "ko": "마지막 상자는 게임 안에서 한 번 이상 구매해야 열립니다.",
+     "en": "The final chest needs at least one purchase."
+    }
+   ],
+   "t": [
+    {
+     "ko": "무료로 할 때는 80만 채우면 되니 어려운 임무 몇 개는 건너뛰어도 됩니다.",
+     "en": "Playing free, you only need 80, so skip a few hard missions."
+    },
+    {
+     "ko": "모집 열쇠는 이 이벤트까지 아껴 두면 좋습니다.",
+     "en": "Save recruitment keys for events like this."
+    }
+   ]
   }
  },
  {
@@ -301,8 +899,50 @@
    "en": "Pet missions for chiefs who are just starting to raise pets."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "한 번 · 7일 · 왕국 나이 55일부터",
+   "en": "Once · 7 days · Kingdom age 55+"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "왕국이 열린 지 55일, 용광로 18레벨부터입니다.",
+     "en": "Kingdom age 55 days and Furnace 18."
+    },
+    {
+     "ko": "야수 우리를 짓고 동굴 하이에나를 길들여야 합니다.",
+     "en": "Build the beast cage and tame the Cave Hyena."
+    }
+   ],
+   "p": [
+    {
+     "ko": "한 번만 열리며 7일 동안 이어집니다.",
+     "en": "It happens once and lasts 7 days."
+    },
+    {
+     "ko": "닷새 동안 날마다 새 임무 세 종류가 열립니다.",
+     "en": "Three new kinds of missions open each day for five days."
+    },
+    {
+     "ko": "펫 레벨 올리기, 정보 임무, 극지 폭군, 가속 쓰기 등으로 점수를 모읍니다.",
+     "en": "Earn points by leveling pets, intel missions, Polar Terrors, speedups and more."
+    }
+   ],
+   "g": [
+    {
+     "ko": "점수 70점이면 모든 상자가 열립니다.",
+     "en": "70 points unlocks every chest."
+    },
+    {
+     "ko": "임무마다 펫 먹이와 펫 도감, 야수의 증표를 받습니다.",
+     "en": "Missions give pet food, pet guides and wild marks."
+    }
+   ],
+   "t": [
+    {
+     "ko": "체력과 가속을 미리 모아 두면 하루 만에 많이 끝낼 수 있습니다.",
+     "en": "Save stamina and speedups beforehand to clear missions fast."
+    }
+   ]
   }
  },
  {
@@ -318,8 +958,54 @@
    "en": "Spin the wheel for legendary hero shards, a good chance to build up a new hero."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "화~목요일 · 3일",
+   "en": "Tue–Thu · 3 days"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "화요일부터 목요일까지 3일 동안 열립니다.",
+     "en": "Open for three days, Tuesday to Thursday."
+    }
+   ],
+   "p": [
+    {
+     "ko": "날마다 무료로 한 번 돌립니다.",
+     "en": "Take your free spin every day."
+    },
+    {
+     "ko": "더 돌리려면 보석 1,500개로 한 번, 13,500개로 열 번 돌립니다.",
+     "en": "Extra spins cost 1,500 gems each or 13,500 for ten."
+    },
+    {
+     "ko": "5, 15, 35, 70, 120번째에 영웅 조각을 덤으로 받습니다.",
+     "en": "Spins 5, 15, 35, 70 and 120 give bonus shards."
+    }
+   ],
+   "g": [
+    {
+     "ko": "돌릴 때마다 영웅 조각, 가속, 영웅 경험치, 자원 가운데 하나가 나옵니다.",
+     "en": "Each spin gives hero shards, speedups, hero XP or resources."
+    },
+    {
+     "ko": "120번을 채우면 덤으로 받는 조각만 115개입니다.",
+     "en": "Reaching 120 spins gives 115 bonus shards in total."
+    }
+   ],
+   "t": [
+    {
+     "ko": "보석을 모아 120번을 한 번에 채우는 편이 이득입니다.",
+     "en": "It pays to save gems and reach 120 in one event."
+    },
+    {
+     "ko": "왕국 나이에 따라 나오는 영웅이 다르니 원하는 영웅일 때 돌리세요.",
+     "en": "The featured hero changes with kingdom age, so wait for the one you want."
+    },
+    {
+     "ko": "빙원의 왕과 최강 왕국 준비 기간의 점수로도 인정되니 그날에 맞춰 돌리세요.",
+     "en": "Spins also score in KoI and SvS stages, so time them well."
+    }
+   ]
   }
  },
  {
@@ -335,8 +1021,50 @@
    "en": "Spend stamina to hunt beasts on the map and claim rewards."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "2주마다 · 2일",
+   "en": "Every 2 weeks · 2 days"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "2주에 한 번, 이틀 동안 열립니다.",
+     "en": "Two days, every two weeks."
+    }
+   ],
+   "p": [
+    {
+     "ko": "야수를 잡으면 1점을 얻습니다.",
+     "en": "Each beast is worth 1 point."
+    },
+    {
+     "ko": "집결로 극지 폭군을 잡으면 3점을 얻습니다.",
+     "en": "Each Polar Terror beaten by rally is worth 3."
+    }
+   ],
+   "g": [
+    {
+     "ko": "1, 30, 50, 80점에서 단계 보상을 받습니다.",
+     "en": "Milestones at 1, 30, 50 and 80 points."
+    },
+    {
+     "ko": "왕국 100위까지 순위 보상으로 보석을 받습니다.",
+     "en": "The top 100 also win gems."
+    }
+   ],
+   "t": [
+    {
+     "ko": "지나를 데려가면 야수는 체력 10 대신 8, 극지 폭군은 25 대신 20만 듭니다.",
+     "en": "With Gina, beasts cost 8 stamina instead of 10 and Polar Terrors 20 instead of 25."
+    },
+    {
+     "ko": "체력으로 따지면 극지 폭군이 더 이득입니다.",
+     "en": "Polar Terrors give more points per stamina."
+    },
+    {
+     "ko": "자동 집결 참여를 켜 두세요.",
+     "en": "Turn on auto-join for rallies."
+    }
+   ]
   }
  },
  {
@@ -354,6 +1082,24 @@
   "w": {
    "ko": "",
    "en": ""
+  },
+  "x": {
+   "p": [
+    {
+     "ko": "건물 업그레이드를 끝낼 때마다 진행도가 오릅니다.",
+     "en": "Every finished building upgrade adds progress."
+    },
+    {
+     "ko": "목표에 닿을 때마다 보상을 받습니다.",
+     "en": "Collect a reward at each goal."
+    }
+   ],
+   "t": [
+    {
+     "ko": "오래 걸리는 건설을 이벤트에 맞춰 끝내면 좋습니다.",
+     "en": "Time long upgrades to finish during the event."
+    }
+   ]
   }
  },
  {
@@ -371,6 +1117,34 @@
   "w": {
    "ko": "",
    "en": ""
+  },
+  "x": {
+   "p": [
+    {
+     "ko": "건설, 연구, 병사 훈련과 진급으로 전투력을 올립니다.",
+     "en": "Raise power through building, research and training or promoting troops."
+    },
+    {
+     "ko": "전투력 1이 오를 때마다 1점을 얻습니다.",
+     "en": "Every point of power is worth 1 point."
+    }
+   ],
+   "g": [
+    {
+     "ko": "점수 단계마다 자원과 가속을 받습니다.",
+     "en": "Point tiers give resources and speedups."
+    },
+    {
+     "ko": "왕국 순위 1위는 보석 5만 개, 51~100위도 1,000개를 받습니다.",
+     "en": "Rank 1 wins 50,000 gems, and even ranks 51–100 get 1,000."
+    }
+   ],
+   "t": [
+    {
+     "ko": "끝나기 직전의 건설과 연구를 남겨 두었다가 이벤트 동안 마무리하세요.",
+     "en": "Hold back nearly finished upgrades and complete them during the event."
+    }
+   ]
   }
  },
  {
@@ -386,8 +1160,46 @@
    "en": "Level up heroes and use shards to reach each reward."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "2일",
+   "en": "2 days"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "영웅 1세대 동안 두세 번, 이틀씩 열립니다.",
+     "en": "Two days, two or three times during hero generation 1."
+    }
+   ],
+   "p": [
+    {
+     "ko": "영웅 조각으로 성급을 올리면 점수를 얻습니다.",
+     "en": "Use shards to raise hero stars and earn points."
+    },
+    {
+     "ko": "파랑 조각은 15점, 보라는 50점, 금색은 125점입니다.",
+     "en": "Rare shards are worth 15, epic 50 and mythic 125."
+    }
+   ],
+   "g": [
+    {
+     "ko": "점수 단계 다섯 개를 채울 때마다 보상을 받습니다.",
+     "en": "Five point tiers each give a reward."
+    },
+    {
+     "ko": "1위는 보석 5만 개와 금 열쇠 3개를 받습니다.",
+     "en": "Rank 1 wins 50,000 gems and 3 gold keys."
+    }
+   ],
+   "t": [
+    {
+     "ko": "조각을 쓰지 말고 이벤트까지 모아 두세요.",
+     "en": "Save your shards until the event starts."
+    },
+    {
+     "ko": "그 영웅 전용 조각부터 쓰고, 금색 만능 조각은 나중 영웅을 위해 아끼세요.",
+     "en": "Use hero-specific shards first and keep mythic general shards for later heroes."
+    }
+   ]
   }
  },
  {
@@ -403,8 +1215,46 @@
    "en": "Use speedups to finish construction and research sooner."
   },
   "w": {
-   "ko": "",
-   "en": ""
+   "ko": "2일",
+   "en": "2 days"
+  },
+  "x": {
+   "r": [
+    {
+     "ko": "이틀 동안 열립니다.",
+     "en": "Lasts 2 days."
+    }
+   ],
+   "p": [
+    {
+     "ko": "건설 가속이나 만능 가속을 씁니다.",
+     "en": "Use construction or general speedups."
+    },
+    {
+     "ko": "1분을 앞당길 때마다 1점을 얻습니다.",
+     "en": "Every minute is worth 1 point."
+    }
+   ],
+   "g": [
+    {
+     "ko": "점수 단계마다 자원과 가속을 받습니다.",
+     "en": "Point tiers give resources and speedups."
+    },
+    {
+     "ko": "1위는 보석 5만 개와 금 열쇠 3개를 받습니다.",
+     "en": "Rank 1 wins 50,000 gems and 3 gold keys."
+    }
+   ],
+   "t": [
+    {
+     "ko": "평소에 가속을 모아 두었다가 이때 쓰세요.",
+     "en": "Save up speedups and spend them here."
+    },
+    {
+     "ko": "오래 걸리는 건설을 미리 걸어 두면 가속을 쓸 곳이 생깁니다.",
+     "en": "Queue a long upgrade so you have somewhere to spend them."
+    }
+   ]
   }
  },
  {
@@ -422,6 +1272,20 @@
   "w": {
    "ko": "",
    "en": ""
+  },
+  "x": {
+   "p": [
+    {
+     "ko": "병사를 훈련하고 자원과 업그레이드를 갖추며 임무를 끝냅니다.",
+     "en": "Finish missions by training troops and stocking up on resources and upgrades."
+    }
+   ],
+   "t": [
+    {
+     "ko": "병사 훈련은 자기 전에 길게 걸어 두면 좋습니다.",
+     "en": "Queue long troop training before you log off."
+    }
+   ]
   }
  },
  {
@@ -439,6 +1303,42 @@
   "w": {
    "ko": "",
    "en": ""
+  },
+  "x": {
+   "p": [
+    {
+     "ko": "하루 임무를 끝내 수수께끼 보석을 모읍니다.",
+     "en": "Finish daily missions to collect Gems of Enigma."
+    },
+    {
+     "ko": "보석으로 은, 금, 빨강 상자를 엽니다. 상자 목록은 세 번까지 무료로 바꿉니다.",
+     "en": "Spend them on silver, gold and red chests. The first 3 refreshes are free."
+    },
+    {
+     "ko": "상자에서 나온 가시를 상점에서 원하는 보상으로 바꿉니다.",
+     "en": "Trade the Thorns you find for rewards in the shop."
+    }
+   ],
+   "g": [
+    {
+     "ko": "상자 5, 10, 20, 30, 50개를 열 때마다 추가 보상을 받습니다.",
+     "en": "Bonus rewards at 5, 10, 20, 30 and 50 chests."
+    },
+    {
+     "ko": "남은 가시는 끝나면 자원으로 바뀝니다.",
+     "en": "Leftover Thorns turn into resources."
+    }
+   ],
+   "t": [
+    {
+     "ko": "스킨이 목표라면 첫 이벤트에는 보석을 쓰지 말고 다음까지 모으세요.",
+     "en": "If you want a skin, save your gems across events instead of spending them right away."
+    },
+    {
+     "ko": "금색과 빨강 상자가 나올 때까지 목록을 바꾸는 방법도 있습니다.",
+     "en": "Refreshing until gold or red chests appear is a popular approach."
+    }
+   ]
   }
  },
  {
@@ -456,6 +1356,38 @@
   "w": {
    "ko": "",
    "en": ""
+  },
+  "x": {
+   "p": [
+    {
+     "ko": "게임 곳곳의 임무를 끝내 봉투를 받습니다.",
+     "en": "Finish missions around the game to earn envelopes."
+    },
+    {
+     "ko": "봉투에서 나온 조각으로 퍼즐을 맞춥니다.",
+     "en": "Open them for puzzle pieces and complete puzzles."
+    }
+   ],
+   "g": [
+    {
+     "ko": "퍼즐을 완성할 때마다 보상과 버프를 받습니다.",
+     "en": "Each finished puzzle grants rewards and buffs."
+    }
+   ],
+   "t": [
+    {
+     "ko": "금색 봉투는 별 다섯 개 조각만 남았을 때 여세요.",
+     "en": "Keep gold envelopes until only five-star pieces are missing."
+    },
+    {
+     "ko": "남는 조각은 연맹원과 바꾸거나 토큰으로 바꾸세요.",
+     "en": "Trade spare pieces with your alliance or recycle them into tokens."
+    },
+    {
+     "ko": "퍼즐 10개를 직접 맞추면 자동 완성이 열립니다.",
+     "en": "Auto-complete unlocks after you finish 10 puzzles by hand."
+    }
+   ]
   }
  },
  {
@@ -473,6 +1405,38 @@
   "w": {
    "ko": "",
    "en": ""
+  },
+  "x": {
+   "p": [
+    {
+     "ko": "힘 나는 빵을 써서 권투 상대를 때립니다.",
+     "en": "Spend Energized Bread to punch brawlers."
+    },
+    {
+     "ko": "상대를 쓰러뜨리면 20% 확률로 거대한 북극 파괴자가 나타납니다.",
+     "en": "Each win has a 20% chance to summon the Arctic Crusher."
+    },
+    {
+     "ko": "얼음을 깨 고양이를 구하는 미니게임도 있습니다.",
+     "en": "There is also a minigame where you break ice to rescue kittens."
+    }
+   ],
+   "g": [
+    {
+     "ko": "하루에 300점을 모으면 매일 상자를 받습니다.",
+     "en": "Earn 300 points a day for the daily chest."
+    },
+    {
+     "ko": "7일 동안 날마다의 순위와 전체 성적으로 보상을 받습니다.",
+     "en": "Daily rankings and your total over seven stages both earn rewards."
+    }
+   ],
+   "t": [
+    {
+     "ko": "빵은 남기지 마세요. 끝나면 값싼 상자로 바뀝니다.",
+     "en": "Use up your bread: leftovers turn into cheap chests."
+    }
+   ]
   }
  }
 ]

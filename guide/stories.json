@@ -1,11 +1,11 @@
 {
  "Smith": {
-  "ko": "평범해 보이는 대장장이지만 무기 솜씨는 최고입니다. 어릴 때 잠수함 ‘넵튠’에 끌려가 일하다 쇠의 목소리를 듣게 되었고, 몰래 만든 무기로 탈출했습니다. 그래서 바다와 좁은 곳을 싫어합니다.",
-  "en": "A quiet blacksmith with a gift for weapons. Kidnapped as a boy to work aboard the submarine Neptune, he learned to hear the metal and escaped with a weapon forged in secret."
+  "ko": "변두리 도시에서 평범한 대장간을 꾸리는 사람처럼 보이지만, 그의 무기를 사려고 온 설원에서 손님이 찾아옵니다. 총이든 칼이든 손에 꼭 맞게 만들어 주고, 그중에서도 손에 쥐고 싸우는 무기를 가장 좋아합니다.\n\n어릴 때 납치되어 증기 잠수함 넵튠에서 강제로 쇠를 두드렸습니다. 어느 날 쇠가 속삭이는 소리를 듣고 솜씨가 트였고, 몰래 만든 무기로 경비를 쓰러뜨려 탈출했습니다. 그래서 바다와 좁은 곳을 지금도 무서워합니다.\n\n술친구 유진과는 무기 이야기로 밤을 새우지만, 공들여 만든 도끼로 장작을 패는 것만은 말리고 싶어 합니다.",
+  "en": "He looks like an ordinary small-town blacksmith, yet customers cross the tundra for his weapons. He fits guns and swords to their owners, and loves close-combat blades most of all.\n\nKidnapped as a boy, he was forced to forge aboard the steam submarine Neptune. One night he heard the metal whisper, and his gift awoke. He escaped with a secret weapon of his own making, but still fears the sea and tight spaces.\n\nHe and his drinking friend Eugene can talk weapons all night, though he wishes Eugene would stop chopping firewood with his finest axes."
  },
  "Sergey": {
-  "ko": "솔라리스 근위대의 고참이었습니다. 후퇴 명령을 어기고 주민 곁에 남아 도시를 지킨 탓에 사형을 선고받았지만, 아이가 준 병뚜껑 ‘훈장’이 총알을 막아 살아남았습니다. 지금은 도시의 질서를 맡고 있습니다.",
-  "en": "A former royal guard sentenced to death for refusing to abandon a city. A bottle cap, given to him by a grateful child, stopped the bullet. Today he keeps order in the city."
+  "ko": "솔라리스 근위대의 고참 대장이었습니다. 약탈자가 예상보다 빨리 들이닥친 도시에서 근위대는 사흘을 버텼지만, 상관은 주민을 두고 물러나라고 명령했습니다. 세르게이는 난생처음 명령을 어기고 끝까지 남아 도시를 지켜 냈습니다.\n\n고마워한 아이가 병뚜껑을 ‘훈장’이라며 건넸고, 얼마 뒤 그는 명령 불복종으로 총살형을 받았습니다. 그날 총알을 막아 준 것이 가슴 주머니 속 병뚜껑이었습니다.\n\n지금은 여명 연맹에서 도시의 질서를 맡고 있습니다. 농담을 모르는 성격이라 친구는 적지만, 그날의 선택을 후회한 적은 없습니다.",
+  "en": "A senior captain of the Solaris guard. When raiders reached a city sooner than expected, his men held out for three days, until he was ordered to retreat and leave the people behind. For the first time in his life he disobeyed, stayed, and saved the city.\n\nA grateful child gave him a bottle cap as a medal. Soon after, he faced a firing squad for insubordination, and the bottle cap in his breast pocket stopped the bullet.\n\nToday he keeps order for the Dawn Alliance. He is too stern to have many friends, but he has never regretted that day."
  },
  "Jessie": {
   "ko": "온수기부터 증기 톱까지 못 만드는 것이 없는 기계공입니다. 살던 도시 아르카디아가 하루 만에 무너져 도망쳐야 했습니다. 늘 웃지만 그 웃음은 상처를 가리는 방패이기도 하며, 동료를 지킬 때는 누구보다 사납습니다.",
@@ -32,8 +32,8 @@
   "en": "Hailed as the greatest architect of the Sunfire Castle era. After years of absence he returned as the Dawn Alliance’s chief architect, improving defenses and furnaces. He still hopes to build the greenhouse his late daughter dreamed of."
  },
  "Jeronimo": {
-  "ko": "몰락한 귀족 집안 출신의 검술 대가입니다. 사치로 빚을 져 파에톤 용병단에서 지휘관 노릇을 했지만, 배신으로 고립된 싸움에서 여명 연맹의 도움을 받고 그쪽에 합류했습니다. 취미는 연애시 쓰기인데 평은 좋지 않습니다.",
-  "en": "A sword master from a noble house. Debt pushed him into commanding for the Phaethon mercenaries, until they abandoned him in battle and the Dawn Alliance answered his call. He writes love poems that nobody enjoys."
+  "ko": "옛 제국 공작 가문의 후계자로 태어나 황실 군사 학교에서 검과 지휘를 배웠습니다. 세상이 얼어붙은 뒤에도 옷차림과 말투는 여전히 귀족입니다.\n\n비싼 취향 탓에 큰 빚을 지고 파에톤 용병단의 지휘관이자 검술 교관이 되었지만, 비겁한 방식이 싫어 떠나려 했습니다. 도적과 싸우던 날 약속한 지원군은 오지 않았고, 그의 구조 요청에 답한 것은 여명 연맹이었습니다.\n\n싸움이 없을 때는 시인이 됩니다. 클로리스에게 사랑의 시를 바쳐 왔지만, 돌아온 것은 시가 가장 형편없다는 핀잔뿐입니다.",
+  "en": "Heir to a duke of the old empire, trained in sword and command at the imperial academy. The world froze, but his noble manners never did.\n\nExpensive tastes left him deep in debt, so he became a commander and duel master for the Phaethon mercenaries. Their dirty methods disgusted him. The day bandits surrounded him, the promised reinforcements never came; the Dawn Alliance did.\n\nOff the battlefield he is a poet. He has written Cloris many love poems, and she has told him exactly how bad they are."
  },
  "Flint": {
   "ko": "부대와 떨어져 헤매다 학자들의 도시 아르카디아에 닿은 장교로, 그곳에서 기계공 제시를 사랑하게 되었습니다. 파에톤이 도시를 불태울 때 홀로 맞섰고, 그 뒤로 복수에 매달리다 제시와도 멀어졌습니다.",
@@ -145,7 +145,7 @@
  },
  "Eleonora": {
   "ko": "갓난아기 때 나라를 잃은 솔라리스 왕조의 후계자입니다. 충성스러운 기사들 손에 자라 뛰어난 기사이자 용병이 되었고, 평등한 나라를 다시 세우는 것이 꿈입니다. 누명을 벗으려고 제로니모에게 결투를 신청한 적도 있습니다.",
-  "en": "Heir to the Solaris Dynasty, which fell when she was a baby. Raised in exile by loyal knights, she fights as a mercenary and dreams of rebuilding a fairer kingdom."
+  "en": "Heir to the Solaris Dynasty, which fell when she was a baby. Raised in exile by loyal knights, she fights as a mercenary and dreams of rebuilding a fairer kingdom. She once challenged Jeronimo to a duel to clear her name."
  },
  "Lloyd": {
   "ko": "장인의 도시 오스터모어에서 시계 명가의 외아들로 태어났습니다. 어릴 때부터 로봇 친구를 만들던 발명가로, 파에톤이 쳐들어오자 반격을 이끌며 에디스와 미스터 틴을 구했습니다. 다친 아버지를 위한 외골격을 만드는 것이 꿈입니다.",
