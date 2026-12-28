@@ -1,0 +1,478 @@
+[
+ {
+  "id": "bear-hunt",
+  "t": "a",
+  "img": "🐻",
+  "n": {
+   "ko": "곰 사냥",
+   "en": "Bear Hunt"
+  },
+  "d": {
+   "ko": "간부가 함정을 열면 연맹 전체가 집결해 성난 곰을 공격합니다. 준 피해가 클수록 보상이 좋고, 병력을 잃지 않아 부담이 적습니다.",
+   "en": "Officers open the trap and the whole alliance rallies against a raging bear. More damage means better rewards, and no troops are lost."
+  },
+  "w": {
+   "ko": "약 이틀마다 · 30분",
+   "en": "About every 2 days · 30 min"
+  }
+ },
+ {
+  "id": "crazy-joe",
+  "t": "a",
+  "img": "💣",
+  "n": {
+   "ko": "크레이지 조",
+   "en": "Crazy Joe"
+  },
+  "d": {
+   "ko": "도적 떼가 20번에 걸쳐 도시와 연맹 본부로 몰려옵니다. 서로 지원 병력을 보내며 끝까지 버티는 방어전입니다.",
+   "en": "Twenty waves of bandits attack your cities and the alliance HQ. Send each other reinforcements and hold out to the end."
+  },
+  "w": {
+   "ko": "40분 · 용광로 7레벨부터",
+   "en": "40 min · Furnace 7+"
+  }
+ },
+ {
+  "id": "foundry-battle",
+  "t": "a",
+  "img": "🏭",
+  "n": {
+   "ko": "무기 공장 쟁탈전",
+   "en": "Foundry Battle"
+  },
+  "d": {
+   "ko": "연맹에서 뽑힌 최대 40명(출전 30명, 후보 10명)이 상대 연맹과 제국 공장의 거점을 두고 싸웁니다.",
+   "en": "Up to 40 members (30 fighters, 10 substitutes) battle a rival alliance over the Imperial Foundry."
+  },
+  "w": {
+   "ko": "2주마다 · 60분 · 용광로 16레벨부터",
+   "en": "Every 2 weeks · 60 min · Furnace 16+"
+  }
+ },
+ {
+  "id": "canyon-clash",
+  "t": "a",
+  "img": "🏔️",
+  "n": {
+   "ko": "협곡 전투",
+   "en": "Canyon Clash"
+  },
+  "d": {
+   "ko": "서로 다른 왕국의 세 연맹이 협곡의 건물을 빼앗습니다. 움직일 때마다 연료를 쓰므로 언제 나아갈지 잘 정해야 합니다.",
+   "en": "Three alliances from different kingdoms fight over canyon buildings. Every move burns fuel, so timing matters."
+  },
+  "w": {
+   "ko": "매달 · 1시간 · 왕국 전투력 상위 20개 연맹",
+   "en": "Monthly · 1 hour · Top 20 alliances by power"
+  }
+ },
+ {
+  "id": "frostfire-mine",
+  "t": "s",
+  "img": "⛏️",
+  "n": {
+   "ko": "서리불꽃 광산",
+   "en": "Frostfire Mine"
+  },
+  "d": {
+   "ko": "광산에서 오리칼쿰을 캐며 다른 영주의 공격을 막는 개인전입니다. 많이 모을수록 순위가 오릅니다.",
+   "en": "Mine Orichalcum while fending off other chiefs. The more you collect, the higher you rank."
+  },
+  "w": {
+   "ko": "2주마다 · 30분",
+   "en": "Every 2 weeks · 30 min"
+  }
+ },
+ {
+  "id": "frostdragon-tyrant",
+  "t": "a",
+  "img": "🐉",
+  "n": {
+   "ko": "서리용 폭군",
+   "en": "Frostdragon Tyrant"
+  },
+  "d": {
+   "ko": "연맹끼리 수도와 첨탑을 차지하려고 겨룹니다. 거점을 잡으면 연맹 전체가 강화 효과를 받습니다.",
+   "en": "Alliances compete for the Capital and its Spires. Holding them grants bonuses to the whole alliance."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "fortress-battle",
+  "t": "a",
+  "img": "🏯",
+  "n": {
+   "ko": "요새 전투",
+   "en": "Fortress Battle"
+  },
+  "d": {
+   "ko": "지도 곳곳의 요새를 빼앗아 지키는 연맹 전투입니다.",
+   "en": "Seize the fortresses across the map and hold them for your alliance."
+  },
+  "w": {
+   "ko": "매주 금요일",
+   "en": "Every Friday"
+  }
+ },
+ {
+  "id": "alliance-mobilization",
+  "t": "a",
+  "img": "calendar/img/alliance-mobilization.webp",
+  "n": {
+   "ko": "연맹 총동원",
+   "en": "Alliance Mobilization"
+  },
+  "d": {
+   "ko": "연맹원이 과제를 나눠 끝내며 개인 점수와 연맹 점수를 함께 쌓습니다.",
+   "en": "Members split up missions and earn personal and alliance points at once."
+  },
+  "w": {
+   "ko": "매달 · 6일",
+   "en": "Monthly · 6 days"
+  }
+ },
+ {
+  "id": "alliance-championship",
+  "t": "a",
+  "img": "🥇",
+  "n": {
+   "ko": "연맹 챔피언십",
+   "en": "Alliance Championship"
+  },
+  "d": {
+   "ko": "여섯 연맹이 왼쪽, 가운데, 오른쪽 길에 병력을 나눠 맞붙습니다. 세 길 가운데 두 길을 이기면 그 판을 가져갑니다.",
+   "en": "Six alliances assign troops to the left, middle and right lanes. Win two of the three to take the round."
+  },
+  "w": {
+   "ko": "매주",
+   "en": "Weekly"
+  }
+ },
+ {
+  "id": "alliance-showdown",
+  "t": "a",
+  "img": "calendar/img/alliance-showdown.webp",
+  "n": {
+   "ko": "연맹 대결",
+   "en": "Alliance Showdown"
+  },
+  "d": {
+   "ko": "상대 연맹과 날마다 과제 점수로 겨루고, 그날그날의 승패를 쌓아 최종 승자를 가립니다.",
+   "en": "Face a rival alliance every day by completing tasks, and pile up daily wins."
+  },
+  "w": {
+   "ko": "매달 · 6일 반",
+   "en": "Monthly · 6.5 days"
+  }
+ },
+ {
+  "id": "state-of-power",
+  "t": "k",
+  "img": "calendar/img/svs.webp",
+  "n": {
+   "ko": "최강 왕국 (SvS)",
+   "en": "State of Power (SvS)"
+  },
+  "d": {
+   "ko": "짝지어진 두 왕국이 준비 과제로 점수를 겨룬 뒤 왕국을 넘나드는 전투로 승부를 냅니다. 이긴 쪽에서 최고 집행관이 나옵니다.",
+   "en": "Two paired kingdoms compete in preparation tasks, then settle it in a cross-kingdom battle for the Supreme President title."
+  },
+  "w": {
+   "ko": "약 4주마다 · 10일 · 용광로 16레벨부터",
+   "en": "About every 4 weeks · 10 days · Furnace 16+"
+  }
+ },
+ {
+  "id": "king-of-icefield",
+  "t": "k",
+  "img": "calendar/img/king-of-icefield.webp",
+  "n": {
+   "ko": "빙원의 왕",
+   "en": "King of Icefield"
+  },
+  "d": {
+   "ko": "여섯 왕국의 영주가 날마다 바뀌는 과제로 명예 훈장을 모읍니다.",
+   "en": "Chiefs from six kingdoms collect Medals of Honor through a new task every day."
+  },
+  "w": {
+   "ko": "4주마다 · 7일",
+   "en": "Every 4 weeks · 7 days"
+  }
+ },
+ {
+  "id": "wild-brawl",
+  "t": "s",
+  "img": "👊",
+  "n": {
+   "ko": "야생 난투",
+   "en": "Wild Brawl"
+  },
+  "d": {
+   "ko": "영주 10명이 저마다 싸우는 10분짜리 난투입니다. 건물 네 곳과 보급 트럭, 하늘에서 떨어지는 아이템으로 점수를 얻습니다.",
+   "en": "A 10-minute free-for-all for ten chiefs. Score by holding four buildings, looting supply trucks and grabbing airdrops."
+  },
+  "w": {
+   "ko": "2일 · 10판 · 용광로 25레벨, 영웅 3세대부터",
+   "en": "2 days · 10 matches · Furnace 25+, hero gen 3+"
+  }
+ },
+ {
+  "id": "mercenary-prestige",
+  "t": "s",
+  "img": "🎖️",
+  "n": {
+   "ko": "용병의 명예",
+   "en": "Mercenary Prestige"
+  },
+  "d": {
+   "ko": "파에톤 정찰병을 찾아 점점 강해지는 적을 단계별로 물리칩니다. 높은 난이도까지 갈수록 보상이 커집니다.",
+   "en": "Scout Phaethon forces and beat ever stronger enemies. The higher the difficulty, the better the rewards."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "hall-of-chiefs",
+  "t": "s",
+  "img": "👑",
+  "n": {
+   "ko": "영주의 전당",
+   "en": "Hall of Chiefs"
+  },
+  "d": {
+   "ko": "건설, 영웅 육성, 훈련, 채집, 장비로 점수를 얻는 초반 성장 대회입니다.",
+   "en": "An early growth contest: earn points from building, heroes, training, gathering and gear."
+  },
+  "w": {
+   "ko": "새 왕국",
+   "en": "New kingdoms"
+  }
+ },
+ {
+  "id": "fishing-tournament",
+  "t": "s",
+  "img": "🎣",
+  "n": {
+   "ko": "낚시 대회",
+   "en": "Fishing Tournament"
+  },
+  "d": {
+   "ko": "미끼로 물고기를 낚아 도감을 채우고 보상을 받습니다.",
+   "en": "Use bait to catch fish and complete your collection for rewards."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "vision-of-dawn",
+  "t": "s",
+  "img": "🌅",
+  "n": {
+   "ko": "여명의 비전",
+   "en": "Vision of Dawn"
+  },
+  "d": {
+   "ko": "과제를 끝내 희망 점수를 모으고, 단계마다 보상을 받습니다.",
+   "en": "Finish tasks to earn Hope points and unlock rewards at each milestone."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "beast-whisperer",
+  "t": "s",
+  "img": "🐾",
+  "n": {
+   "ko": "야수 조련사",
+   "en": "Beast Whisperer"
+  },
+  "d": {
+   "ko": "펫을 막 키우기 시작할 때 열리는 펫 과제 이벤트입니다.",
+   "en": "Pet missions for chiefs who are just starting to raise pets."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "lucky-wheel",
+  "t": "s",
+  "img": "🎡",
+  "n": {
+   "ko": "행운의 룰렛",
+   "en": "Lucky Wheel"
+  },
+  "d": {
+   "ko": "룰렛을 돌려 금색 영웅의 조각을 모읍니다. 새 영웅을 키울 때 노려볼 만합니다.",
+   "en": "Spin the wheel for legendary hero shards, a good chance to build up a new hero."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "nearby-beasts",
+  "t": "s",
+  "img": "🐺",
+  "n": {
+   "ko": "주변 야수 처치",
+   "en": "Defeat Nearby Beasts"
+  },
+  "d": {
+   "ko": "체력을 써서 지도에 있는 야수를 잡으면 보상을 받습니다.",
+   "en": "Spend stamina to hunt beasts on the map and claim rewards."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "city-development",
+  "t": "n",
+  "img": "🏗️",
+  "n": {
+   "ko": "도시 발전",
+   "en": "City Development"
+  },
+  "d": {
+   "ko": "건물을 올려 도시의 기초를 다지는 초보 영주 과제입니다.",
+   "en": "Upgrade buildings to lay the foundations of a new city."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "power-up",
+  "t": "n",
+  "img": "💪",
+  "n": {
+   "ko": "전투력 상승",
+   "en": "Power Up"
+  },
+  "d": {
+   "ko": "건설, 병사, 영웅, 장비, 연구 등 무엇으로든 전투력을 올리면 보상을 받습니다.",
+   "en": "Raise your power any way you like: buildings, troops, heroes, gear or research."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "grow-your-heroes",
+  "t": "n",
+  "img": "🦸",
+  "n": {
+   "ko": "영웅 키우기",
+   "en": "Grow Your Heroes"
+  },
+  "d": {
+   "ko": "영웅 조각을 쓰고 레벨을 올려 단계별 보상을 받습니다.",
+   "en": "Level up heroes and use shards to reach each reward."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "working-overtime",
+  "t": "n",
+  "img": "⏱️",
+  "n": {
+   "ko": "야근 시간",
+   "en": "Working Overtime"
+  },
+  "d": {
+   "ko": "가속을 써서 건설과 연구를 앞당기는 성장 과제입니다.",
+   "en": "Use speedups to finish construction and research sooner."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "war-preparation",
+  "t": "n",
+  "img": "🛡️",
+  "n": {
+   "ko": "전쟁 준비",
+   "en": "War Preparation"
+  },
+  "d": {
+   "ko": "다가올 전투에 대비해 병사와 자원, 업그레이드를 갖춥니다.",
+   "en": "Ready your troops, resources and upgrades for the battles ahead."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "frosty-fortune",
+  "t": "h",
+  "img": "🎁",
+  "n": {
+   "ko": "서리의 행운",
+   "en": "Frosty Fortune"
+  },
+  "d": {
+   "ko": "행사 화폐를 모아 상점에서 한정 보상으로 바꿉니다.",
+   "en": "Collect event currency and trade it for limited rewards in the shop."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "tundra-album",
+  "t": "h",
+  "img": "🧩",
+  "n": {
+   "ko": "설원 앨범",
+   "en": "Tundra Album"
+  },
+  "d": {
+   "ko": "퍼즐 조각을 모으고 다른 영주와 교환해 앨범을 완성합니다.",
+   "en": "Collect puzzle pieces and trade them with other chiefs to fill the album."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ },
+ {
+  "id": "tundra-games",
+  "t": "h",
+  "img": "🏅",
+  "n": {
+   "ko": "설원 대회",
+   "en": "Tundra Games"
+  },
+  "d": {
+   "ko": "여러 작은 이벤트가 한꺼번에 열리는 기간 한정 축제입니다.",
+   "en": "A limited-time festival with several smaller events running together."
+  },
+  "w": {
+   "ko": "",
+   "en": ""
+  }
+ }
+]

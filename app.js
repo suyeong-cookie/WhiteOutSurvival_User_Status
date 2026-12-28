@@ -1253,7 +1253,7 @@ async function pageMap() {
   cv.onpointerdown = e => { inp.blur(); open(false); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) { moved = false; start = [e.clientX, e.clientY]; } else { moved = true; gap = spread(); } };
   cv.onpointermove = e => {
     if (go) return; const p = ptr.get(e.pointerId);
-    if (!p) { const k = e.pointerType === 'mouse' ? under(e) : 0; const m = k && cityAt(e, k), ab = m && real[k].W.al[m.a]?.abbr; tip.hidden = !k; cv.style.cursor = m || k && 1200 * bw / cam[2] < 1400 ? 'pointer' : ''; if (k) tip.innerHTML = `<b>#${k}</b> ${m?.n ? esc((ab ? `[${ab}] ` : '') + m.n) : U.kRank(K.by[k].rank.toLocaleString())}`; return; }
+    if (!p) { const k = e.pointerType === 'mouse' ? under(e) : 0; const m = k && cityAt(e, k), ab = m && real[k].W.al[m.a]?.abbr; tip.hidden = !k; cv.style.cursor = m || k && 1200 * bw / cam[2] < 1400 ? 'var(--hand)' : ''; if (k) tip.innerHTML = `<b>#${k}</b> ${m?.n ? esc((ab ? `[${ab}] ` : '') + m.n) : U.kRank(K.by[k].rank.toLocaleString())}`; return; }
     if (ptr.size === 1) { if (!moved && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6) return; if (!moved) { moved = true; cv.setPointerCapture(e.pointerId); } const k = cam[2] / bw; cam[0] -= (e.clientX - p[0]) * k; cam[1] -= (e.clientY - p[1]) * k; }
     ptr.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptr.size === 2) { const s = spread(), r = cv.getBoundingClientRect(), [a, b] = [...ptr.values()]; if (gap && s) zoom(gap / s, ((a[0] + b[0]) / 2 - r.left) / r.width, ((a[1] + b[1]) / 2 - r.top) / r.height); gap = s; } else later();
@@ -1567,17 +1567,16 @@ let seq = 0, last = '';
 // ── 영웅 도감 (data/heroes.json 은 scripts/heroes.py 가 만든다) ──
 const HD = { q: '', gen: '', cls: '', sort: 'use', kg: '' };
 const SHARD = [1, 1, 2, 2, 2, 2, 5, 5, 5, 5, 5, 15, 15, 15, 15, 15, 15, 40, 40, 40, 40, 40, 40, 100, 100, 100, 100, 100, 100, 100]; // 성급마다 여섯 단계, 모든 영웅이 같다
-const WIKI = { Cloris: 'cloris-2', 'Ling Xue': 'ling-shuang', Gwen: 'gwen-2', Hank: 'hank-2', Viveca: 'viveca-2', Seigel: 'seigel-6', Balor: '', Luca: '', Aurora: '' };
 const hName = n => KO[n] || HERO[n] || n, hGen = g => g === 'R' ? '희귀' : g === 'E' ? '에픽' : 'S' + g, hQ = g => g === 'R' ? 3 : g === 'E' ? 4 : 5;
 const useP = (a, b) => b ? (a / b * 100).toFixed(a / b < .1 ? 1 : 0) + '%' : '–';
 const useBar = (a, b) => `<span class="ubar"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></span>`;
 const hPic = (h, c = '') => `<span class="hpic q${hQ(h[1])} ${c}">${img(h[3], '', PERSON)}${armBadge(ARM[h[2]])}</span>`;
 async function pageHero(name) {
-  const D = await get('heroes.json');
+  const [D, ST] = await Promise.all([get('heroes.json'), guide('stories.json').catch(() => null)]);
   if (!D) { main.innerHTML = `<section class="hero"><h1>영웅 도감</h1></section>${none('아직 데이터가 없습니다.')}`; return; }
   const basis = `<p class="sub">플레이어 ${D.n.toLocaleString()} · ${when(D.at)}</p>`;
   const i = name ? D.h.findIndex(h => h[0] === name) : -1;
-  if (i >= 0) return pageHeroOne(D, i, basis);
+  if (i >= 0) return pageHeroOne(D, i, basis, say2(ST?.[name]));
   const gens = [...new Set(D.h.map(h => h[1]))].filter(g => g !== 'R' && g !== 'E').sort((a, b) => b - a).concat('E', 'R');
   const sel = (k, label, list) => `<select data-hd="${k}" aria-label="${label}">${list.map(([v, t]) => `<option value="${v}"${String(HD[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   main.innerHTML = `<section class="hero"><h1>영웅 도감</h1><p>전투력 상위 플레이어가 경기장에서 실제로 쓰는 영웅을 모았습니다.</p></section>
@@ -1596,21 +1595,38 @@ async function pageHero(name) {
   main.querySelectorAll('[data-hd]').forEach(s => s.onchange = () => { HD[s.dataset.hd] = s.value; draw(); });
   draw();
 }
-function pageHeroOne(D, i, basis) {
-  const h = D.h[i], slug = WIKI[h[0]] ?? h[0].toLowerCase().replace(/ /g, '-'), st = cstore('hero') || [0, 30];
+function pageHeroOne(D, i, basis, story) {
+  const h = D.h[i], st = cstore('hero') || [0, 30];
   const opts = v => Array.from({ length: 31 }, (_, k) => `<option value="${k}"${k === v ? ' selected' : ''}>★${Math.floor(k / 6)}${k % 6 ? ` + ${k % 6}/6` : ''}</option>`).join('');
   const gens = Object.entries(D.g).filter(([, [n, c]]) => c[i] / n >= .001);
   main.innerHTML = `<section class="hero center"><a class="back" href="#/hero" aria-label="영웅 도감">←</a>${hPic(h, 'big')}<h1>${esc(hName(h[0]))}</h1><p>${hGen(h[1])} · ${ARM[h[2]][0]}</p></section>
     <section class="card"><dl class="stats"><div><dt>사용률</dt><dd>${useP(h[4], D.n)}</dd></div><div><dt>평균 성급</dt><dd>${h[5] == null ? '–' : '★ ' + h[5]}</dd></div>${h[6] == null ? '' : `<div><dt>전용 장비 평균 레벨</dt><dd>${h[6]}</dd></div>`}</dl></section>
+    ${story ? `<section class="card"><h2>이야기</h2><p class="story">${esc(story)}</p></section>` : ''}
     <div class="two"><section class="card"><h2>왕국 세대별 사용률</h2>${gens.length ? `<div class="ug">${gens.map(([g, [n, c]]) => `<b>S${g}</b>${useBar(c[i], n)}<span>${useP(c[i], n)}</span>`).join('')}</div>` : none('아직 데이터가 없습니다.')}</section>
     <div><section class="card"><h2>함께 많이 쓰는 영웅</h2><div class="mates">${(D.m[i] || []).map(([j, c]) => `<a href="#/hero/${encodeURIComponent(D.h[j][0])}">${hPic(D.h[j])}<b>${esc(hName(D.h[j][0]))}</b><small>${useP(c, h[4])}</small></a>`).join('') || none('아직 데이터가 없습니다.')}</div></section>
     <section class="card"><h2>영웅 조각 계산기</h2><div class="shc"><label>지금 <select id="sh0">${opts(st[0])}</select></label><span>→</span><label>목표 <select id="sh1">${opts(st[1])}</select></label></div><p class="shr"><span>필요한 조각</span> <b id="shn"></b></p></section></div></div>
-    ${slug ? `<p><a class="lnk" href="https://whiteoutsurvival.wiki/hero/${slug}" target="_blank" rel="noopener">스킬 설명은 공식 위키에서 보기 ↗</a></p>` : ''}${basis}`;
+    ${basis}`;
   const calc = () => { const a = +$('#sh0').value, b = +$('#sh1').value; cstore('hero', [a, b]); $('#shn').textContent = SHARD.slice(a, Math.max(a, b)).reduce((s, v) => s + v, 0).toLocaleString(); };
   $('#sh0').onchange = $('#sh1').onchange = calc; calc();
 }
 
-const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', emperor: 'emperor', analysis: 'analysis', cal: 'cal', calc: 'calc', hero: 'hero' };
+// ── 이벤트 도감 (guide/events.json, 영웅 이야기는 guide/stories.json. 한국어와 영어가 있고 다른 언어는 영어로 보인다) ──
+const guide = f => cache['guide/' + f] ??= fetch('guide/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }).catch(e => { delete cache['guide/' + f]; throw e; });
+const say2 = o => o?.[LANG] ?? o?.en ?? '';
+const EVT = { a: '연맹', s: '개인', k: '왕국 대전', n: '신규 영주', h: '시즌' }, ET = { t: '' };
+async function pageEvent() {
+  const E = await guide('events.json');
+  main.innerHTML = `<section class="hero"><h1>이벤트 도감</h1><p>이벤트마다 무엇을 하는지 짧게 정리했습니다.</p></section>
+    <div class="chips" role="group" aria-label="이벤트 종류">${[['', '전체'], ...Object.entries(EVT)].map(([k, n]) => `<button class="btn" data-et="${k}">${n}</button>`).join('')}</div><div class="evg" id="evg"></div>`;
+  const draw = () => {
+    main.querySelectorAll('[data-et]').forEach(b => b.setAttribute('aria-pressed', b.dataset.et === ET.t));
+    $('#evg').innerHTML = E.filter(e => !ET.t || e.t === ET.t).map(e => `<article class="ecd e-${e.t}"><div class="eim">${e.img.includes('.') ? `<img src="${esc(e.img)}" alt="" loading="lazy">` : `<span>${esc(e.img)}</span>`}</div><div class="etx"><small>${EVT[e.t]}</small><h2>${esc(say2(e.n))}</h2>${LANG === 'ko' ? `<i>${esc(e.n.en)}</i>` : ''}<p>${esc(say2(e.d))}</p>${say2(e.w) ? `<b>⏰ ${esc(say2(e.w))}</b>` : ''}</div></article>`).join('');
+  };
+  main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { ET.t = b.dataset.et; draw(); });
+  draw();
+}
+
+const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', emperor: 'emperor', analysis: 'analysis', cal: 'cal', calc: 'calc', hero: 'hero', event: 'event' };
 let menu = null;
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -1618,14 +1634,14 @@ async function route() {
   if (menu === null) try { menu = sessionStorage.menu ?? null; } catch { } // 새로고침해도 이어 간다
   menu = pg in MENU ? MENU[pg] : menu ?? (pg === 'k' && r[1] === 'a' ? 'ally' : ''); // 링크로 바로 연 연맹 화면은 연맹 현황
   try { sessionStorage.menu = menu; } catch { }
-  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + menu));
+  document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/' + menu)); setTimeout(navIn);
   document.body.classList.toggle('emv', menu === 'emperor' && (pg === 'p' || (pg === 'k' && r[1] === 'a'))); // 엠페러 탭에서 들어간 연맹·영주 화면은 엠페러 탭처럼 남색으로
   const key = pg === 'analysis' || pg === 'emperor' ? pg : pg + r[0] + r[1]; if (key !== last) { main.innerHTML = none('불러오는 중…'); scrollTo(0, 0); } last = key;
   try {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'emperor' ? pageEmperor(...r) : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pg === 'hero' ? pageHero(r[0]) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'emperor' ? pageEmperor(...r) : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pg === 'hero' ? pageHero(r[0]) : pg === 'event' ? pageEvent() : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };
@@ -1635,7 +1651,9 @@ const LANGS = { ko: '\uD55C\uAD6D\uC5B4', en: 'English', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; if (!document.documentElement.dataset.lang) document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '연맹 현황', '전체 순위', '엠페러 예측', '비교', '일정', '계산기', '영웅 도감', '데이터 분석'][i]; });
+const navIn = () => { const n = $('.top nav'), a = n.querySelector('[aria-current]'); if (a) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; }; // 좁은 화면에서 고른 메뉴가 보이게 옆으로 민다
+setTimeout(navIn);
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '연맹 현황', '전체 순위', '엠페러 예측', '비교', '일정', '이벤트', '계산기', '영웅 도감', '데이터 분석'][i]; });
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
 $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch { } if (document.documentElement.dataset.lang) location.href = e.target.value + location.hash; else location.reload(); };

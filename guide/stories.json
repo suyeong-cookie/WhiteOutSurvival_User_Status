@@ -1,0 +1,58 @@
+{
+ "Jeronimo": {
+  "ko": "몰락한 귀족 집안 출신의 검술 대가입니다. 사치로 빚을 져 파에톤 용병단에서 지휘관 노릇을 했지만, 배신으로 고립된 싸움에서 여명 연맹의 도움을 받고 그쪽에 합류했습니다. 취미는 연애시 쓰기인데 평은 좋지 않습니다.",
+  "en": "A sword master from a noble house. Debt pushed him into commanding for the Phaethon mercenaries, until they abandoned him in battle and the Dawn Alliance answered his call. He writes love poems that nobody enjoys."
+ },
+ "Sergey": {
+  "ko": "솔라리스 근위대의 고참이었습니다. 후퇴 명령을 어기고 주민 곁에 남아 도시를 지킨 탓에 사형을 선고받았지만, 아이가 준 병뚜껑 ‘훈장’이 총알을 막아 살아남았습니다. 지금은 도시의 질서를 맡고 있습니다.",
+  "en": "A former royal guard sentenced to death for refusing to abandon a city. A bottle cap, given to him by a grateful child, stopped the bullet. Today he keeps order in the city."
+ },
+ "Smith": {
+  "ko": "평범해 보이는 대장장이지만 무기 솜씨는 최고입니다. 어릴 때 잠수함 ‘넵튠’에 끌려가 일하다 쇠의 목소리를 듣게 되었고, 몰래 만든 무기로 탈출했습니다. 그래서 바다와 좁은 곳을 싫어합니다.",
+  "en": "A quiet blacksmith with a gift for weapons. Kidnapped as a boy to work aboard the submarine Neptune, he learned to hear the metal and escaped with a weapon forged in secret."
+ },
+ "Natalia": {
+  "ko": "행성 생태학자 아버지 밑에서 자란 자연 과학 천재로, 회색곰 카샤와 남매처럼 지냅니다. 파에톤에게 아버지를 잃은 뒤 불의 수정 연구 노트를 물려받아 그 뜻을 잇고 있습니다.",
+  "en": "A science prodigy who grew up beside Kasia, a grizzly bear. After Phaethon killed her father, she inherited his notes on fire crystals and carries on the work."
+ },
+ "Molly": {
+  "ko": "눈으로 덮인 세상밖에 모르지만 그 세상을 좋아하는 소녀입니다. 파에톤의 전투원으로 길러지던 중 바히티를 만났고, 바히티가 다치자 경비병을 쓰러뜨리고 함께 여명 연맹으로 달아났습니다.",
+  "en": "A girl who has only ever known snow, and loves it. Phaethon was raising her to fight, but when Bahiti was hurt she took down the guards and fled with the Dawn Alliance."
+ },
+ "Bradley": {
+  "ko": "이름난 군인 집안에서 자란 포병 전문가이자 전략가입니다. 원정에서 부대가 통째로 사라졌을 때 혼자 돌아왔지만 그날의 기억이 없습니다. 답을 찾으려고 지금도 그 골짜기를 찾아갑니다.",
+  "en": "An artillery expert from a military family. His whole battalion vanished on an expedition and only he came back, with no memory of it. He still returns to the valley for answers."
+ },
+ "Hector": {
+  "ko": "가난한 마을에서 홀로 자라다 굶주린 늑대를 이긴 일로 아이스브레이커 연맹 족장의 눈에 띄었습니다. 투기장의 무패 챔피언이 되었지만, 큰 눈보라를 겪고 함께하는 힘이 더 강하다는 것을 배웠습니다.",
+  "en": "An orphan who beat a starving wolf and was taken in by an alliance chief. He became the arena’s undisputed champion, then learned in a great blizzard that people working together are stronger."
+ },
+ "Blanchette": {
+  "ko": "아버지가 세운 고아원을 이어받은 명사수입니다. 후임자가 재산을 훔쳐 달아난 뒤 아이들을 직접 돌봤고, 어린 나이에 도적 떼도 막아 냈습니다. 겉은 차갑지만 아이들 앞에서는 다정합니다.",
+  "en": "A sharpshooter who took over her late father’s orphanage after its funds were stolen, and held off a bandit raid while still young. Cold to strangers, warm to the children."
+ },
+ "Rufus": {
+  "ko": "옛 왕국의 불평등에 맞섰던 용병 대장으로, 지나도 그를 따랐습니다. 수상한 의뢰인을 데리고 지하의 고대 유물을 깨우러 갔다가 사라졌고, 몇 해를 지하 마을에서 보낸 뒤에야 돌아왔습니다.",
+  "en": "A mercenary captain who once rebelled against the old kingdom’s nobles. He vanished while guiding a strange client to an ancient relic, and spent years in an underground settlement before returning."
+ },
+ "Gwen": {
+  "ko": "책을 좋아하고 싸움은 꺼리는 발명가로, 하늘에서 적의 움직임을 살피는 비행 장치를 만들었습니다. 파에톤이 쳐들어왔을 때 비행선을 몰고 돌아와 폭탄을 떨어뜨려 언니 노라에게 실력을 인정받았습니다.",
+  "en": "A bookish inventor of flying machines who would rather avoid a fight. When Phaethon invaded, she came back in an airship and bombed them, finally proving herself to her sister Norah."
+ },
+ "Eleonora": {
+  "ko": "갓난아기 때 나라를 잃은 솔라리스 왕조의 후계자입니다. 충성스러운 기사들 손에 자라 뛰어난 기사이자 용병이 되었고, 평등한 나라를 다시 세우는 것이 꿈입니다. 누명을 벗으려고 제로니모에게 결투를 신청한 적도 있습니다.",
+  "en": "Heir to the Solaris Dynasty, which fell when she was a baby. Raised in exile by loyal knights, she fights as a mercenary and dreams of rebuilding a fairer kingdom."
+ },
+ "Fred": {
+  "ko": "솔라리스 수도에서 가장 젊은 소방대장이었습니다. 그를 기리는 행사 전날 불의 수정이 폭발해 수도가 무너졌고, 막지 못했다는 죄책감을 안고 삽니다. 지금은 여명 연맹에서 전쟁의 불길과 싸웁니다.",
+  "en": "Once the youngest fire chief of the Solaris capital. The Fire Crystal exploded the night before he was to be honored, and the guilt never left. Now he fights the flames of war."
+ },
+ "Gregory": {
+  "ko": "옛 솔라리스 제국의 군인으로, 태양성이 무너지던 날 화살을 맞으면서도 어린 여제를 업고 빠져나왔습니다. 엄격해 보이지만 여제에게는 삼촌이자 조언자, 집사이자 경호원입니다.",
+  "en": "A soldier of the fallen empire who got the young Empress out of Sunfire Castle despite his arrow wounds. Stern to everyone else, he is her uncle, adviser, butler and bodyguard in one."
+ },
+ "Lynn": {
+  "ko": "작은 마을 아이라의 음악가였지만 도적에게 고향을 잃고 용병이 되었습니다. 어느 노인이 연주한 고향 노래에 눈물을 흘린 뒤 칼을 내려놓았고, 무기로도 쓰는 악기 ‘아이라의 눈물’을 들고 떠도는 음유시인이 되었습니다.",
+  "en": "A musician who became a mercenary after bandits destroyed her town, Aira. An old man’s song from home changed her heart; now she is a bard whose instrument, Aira’s Tear, is also a weapon."
+ }
+}
