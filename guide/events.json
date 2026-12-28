@@ -2,7 +2,7 @@
  {
   "id": "bear-hunt",
   "t": "a",
-  "img": "🐻",
+  "img": "mapart/trap.webp",
   "n": {
    "ko": "곰 사냥",
    "en": "Bear Hunt"
@@ -19,7 +19,7 @@
  {
   "id": "crazy-joe",
   "t": "a",
-  "img": "💣",
+  "img": "mapart/hq.webp",
   "n": {
    "ko": "크레이지 조",
    "en": "Crazy Joe"
@@ -36,7 +36,7 @@
  {
   "id": "foundry-battle",
   "t": "a",
-  "img": "🏭",
+  "img": "mapart/facility_1.webp",
   "n": {
    "ko": "무기 공장 쟁탈전",
    "en": "Foundry Battle"
@@ -53,7 +53,7 @@
  {
   "id": "canyon-clash",
   "t": "a",
-  "img": "🏔️",
+  "img": "mapart/stronghold.webp",
   "n": {
    "ko": "협곡 전투",
    "en": "Canyon Clash"
@@ -70,7 +70,7 @@
  {
   "id": "frostfire-mine",
   "t": "s",
-  "img": "⛏️",
+  "img": "calc/img/amber.webp",
   "n": {
    "ko": "서리불꽃 광산",
    "en": "Frostfire Mine"
@@ -87,7 +87,7 @@
  {
   "id": "frostdragon-tyrant",
   "t": "a",
-  "img": "🐉",
+  "img": "emperor/frost-dragon.jpg",
   "n": {
    "ko": "서리용 폭군",
    "en": "Frostdragon Tyrant"
@@ -104,7 +104,7 @@
  {
   "id": "fortress-battle",
   "t": "a",
-  "img": "🏯",
+  "img": "mapart/fortress.webp",
   "n": {
    "ko": "요새 전투",
    "en": "Fortress Battle"
@@ -138,7 +138,7 @@
  {
   "id": "alliance-championship",
   "t": "a",
-  "img": "🥇",
+  "img": "mapart/banner.webp",
   "n": {
    "ko": "연맹 챔피언십",
    "en": "Alliance Championship"
@@ -206,7 +206,7 @@
  {
   "id": "wild-brawl",
   "t": "s",
-  "img": "👊",
+  "img": "mapart/facility_3.webp",
   "n": {
    "ko": "야생 난투",
    "en": "Wild Brawl"
@@ -223,7 +223,7 @@
  {
   "id": "mercenary-prestige",
   "t": "s",
-  "img": "🎖️",
+  "img": "data/img/soldier_avatar_11100.png",
   "n": {
    "ko": "용병의 명예",
    "en": "Mercenary Prestige"
@@ -240,7 +240,7 @@
  {
   "id": "hall-of-chiefs",
   "t": "s",
-  "img": "👑",
+  "img": "data/img/lord_man_pic_01.png",
   "n": {
    "ko": "영주의 전당",
    "en": "Hall of Chiefs"
@@ -308,7 +308,7 @@
  {
   "id": "lucky-wheel",
   "t": "s",
-  "img": "🎡",
+  "img": "data/img/hero_headpic_50011.png",
   "n": {
    "ko": "행운의 룰렛",
    "en": "Lucky Wheel"
@@ -342,7 +342,7 @@
  {
   "id": "city-development",
   "t": "n",
-  "img": "🏗️",
+  "img": "mapart/castle.webp",
   "n": {
    "ko": "도시 발전",
    "en": "City Development"
@@ -359,7 +359,7 @@
  {
   "id": "power-up",
   "t": "n",
-  "img": "💪",
+  "img": "data/img/lordsequipment_icon_3007.png",
   "n": {
    "ko": "전투력 상승",
    "en": "Power Up"
@@ -376,7 +376,7 @@
  {
   "id": "grow-your-heroes",
   "t": "n",
-  "img": "🦸",
+  "img": "data/img/hero_headpic_50012.png",
   "n": {
    "ko": "영웅 키우기",
    "en": "Grow Your Heroes"
@@ -393,7 +393,7 @@
  {
   "id": "working-overtime",
   "t": "n",
-  "img": "⏱️",
+  "img": "data/img/lordsequipment_icon_2004.png",
   "n": {
    "ko": "야근 시간",
    "en": "Working Overtime"
@@ -410,7 +410,7 @@
  {
   "id": "war-preparation",
   "t": "n",
-  "img": "🛡️",
+  "img": "data/img/soldier_avatar_10700.png",
   "n": {
    "ko": "전쟁 준비",
    "en": "War Preparation"

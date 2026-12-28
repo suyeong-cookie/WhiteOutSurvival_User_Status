@@ -53,6 +53,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           export GIT_DIR="$PWD/.git" GIT_WORK_TREE="$PWD/data" GIT_INDEX_FILE="$RUNNER_TEMP/data.index"
           cd data
+          # Vercel 이 data 브랜치까지 배포하려다 실패 메일을 보내지 않게 한다
+          mkdir -p site && echo '{"git":{"deploymentEnabled":false}}' > site/vercel.json
           git add -A -f .
           commit=$(git commit-tree "$(git write-tree)" -m "update data")
           git push -qf origin "$commit:refs/heads/data"
