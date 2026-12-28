@@ -13,10 +13,12 @@ app.js 는 한국어로 쓰고, 올릴 때 이 스크립트가 언어마다 app.
 import json
 import re
 import sys
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "i18n"
+URL = "https://wos-status.vercel.app/"  # 구글에 보일 대표 주소
 LANGS = ["en", "es", "pt", "fr", "de", "ru", "tr", "zh-CN", "zh-TW", "ja", "it", "pl", "th", "id", "ar"]  # ko 는 원문
 HANGUL = r"[가-힣]"
 FRAG = re.compile(r"[^<>`'\"{}$\n]*" + HANGUL + r"[^<>`'\"{}$\n]*")
@@ -61,6 +63,35 @@ def build(src, lang):
     js = "".join(out)
     js = BLOCK.sub(lambda m: block, js, count=1)
     return js, missing
+
+
+def pages(site):
+    """언어별 주소(/en, /es …)로 열리는 <언어>.html 과 sitemap.xml 을 만든다. 구글이 언어마다 따로 찾게 한다."""
+    meta = json.loads((I18N / "meta.json").read_text(encoding="utf-8"))
+    html = (site / "index.html").read_text(encoding="utf-8")
+    links = "".join(f'<link rel="alternate" hreflang="{l}" href="{URL}{l}">' for l in meta)
+    links += f'<link rel="alternate" hreflang="x-default" href="{URL}">'
+
+    def swap(s, pattern, new):
+        s, n = re.subn(pattern, lambda m: m.group(1) + new + m.group(2), s, count=1)
+        if n != 1:
+            raise SystemExit(f"index.html 에서 찾지 못함: {pattern}")
+        return s
+
+    html = swap(html, r'(<link rel="canonical" href="[^"]*">)()', links)
+    (site / "index.html").write_text(html, encoding="utf-8")
+    for lang, m in meta.items():
+        title, desc = escape(m["title"]), escape(m["desc"])
+        s = swap(html, r'(<html lang=")[^"]*(")', f'{lang}" data-lang="{lang}')
+        s = swap(s, r"(<title>)[^<]*(</title>)", title)
+        s = swap(s, r'(<meta name="description" content=")[^"]*(")', desc)
+        s = swap(s, r'(<link rel="canonical" href=")[^"]*(")', URL + lang)
+        s = swap(s, r'(<meta property="og:url" content=")[^"]*(")', URL + lang)
+        s = swap(s, r'(<meta property="og:title" content=")[^"]*(")', title)
+        s = swap(s, r'(<meta property="og:description" content=")[^"]*(")', desc)
+        (site / f"{lang}.html").write_text(s, encoding="utf-8")
+    urls = "".join(f"<url><loc>{URL}{l}</loc><changefreq>daily</changefreq></url>\n" for l in ["", *meta])
+    (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
 
 
 def text_diff(a, b, at=""):
@@ -124,6 +155,7 @@ def main():
         (site / f"app.{lang}.js").write_text(js, encoding="utf-8")
         if miss:
             print(f"  {lang}: 번역 없는 문구 {len(set(miss))}개 (한국어로 둠)")
+    pages(site)
     print("  언어별 사이트", len(LANGS) + 1, "개")
 
 

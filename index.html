@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>화이트아웃 서바이벌 왕국 현황 · Whiteout Survival Kingdom Stats</title>
 <meta name="description" content="화이트아웃 서바이벌 모든 왕국·플레이어·연맹 순위와 전투력, 영주 장비·보석 계산기, 이벤트 일정. Every Whiteout Survival kingdom, player and alliance in one place.">
-<link rel="canonical" href="https://suyeong-cookie.github.io/WhiteOutSurvival_User_Status/">
-<meta property="og:type" content="website"><meta property="og:url" content="https://suyeong-cookie.github.io/WhiteOutSurvival_User_Status/"><meta property="og:title" content="화이트아웃 서바이벌 왕국 현황"><meta property="og:description" content="모든 왕국·플레이어·연맹 순위, 계산기, 이벤트 일정"><meta property="og:image" content="https://suyeong-cookie.github.io/WhiteOutSurvival_User_Status/planet.jpg">
+<link rel="canonical" href="https://wos-status.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wos-status.vercel.app/"><meta property="og:title" content="화이트아웃 서바이벌 왕국 현황"><meta property="og:description" content="모든 왕국·플레이어·연맹 순위, 계산기, 이벤트 일정"><meta property="og:image" content="https://wos-status.vercel.app/planet.jpg">
 <script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link rel="icon" href="planet.jpg"><link rel="apple-touch-icon" href="planet.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -288,11 +288,23 @@ body.emv .cityv{background:radial-gradient(ellipse at 50% 62%,#4d93e0 0,#1d55a0 
 <main class="wrap" id="main"><p class="sub">…</p></main>
 <footer class="wrap"></footer>
 <script>
-// 언어 고르기: 고른 적이 있으면 그 언어, 없으면 한국어. 언어마다 scripts/i18n.py 가 만든 app.<언어>.js 를 읽는다
+// 언어 고르기: 언어별 주소(/en, /es …)면 그 언어, 아니면 고른 적이 있는 언어, 없으면 브라우저 언어, 그것도 없으면 영어. 언어마다 scripts/i18n.py 가 만든 app.<언어>.js 를 읽는다
 (function () {
   var L = ['en', 'ko', 'es', 'pt', 'fr', 'de', 'ru', 'tr', 'zh-CN', 'zh-TW', 'ja', 'it', 'pl', 'th', 'id', 'ar'], l;
-  try { l = localStorage.lang; } catch (e) { }
-  if (L.indexOf(l) < 0) l = 'ko';
+  l = document.documentElement.dataset.lang;
+  if (!l) try { l = localStorage.lang; } catch (e) { }
+  if (L.indexOf(l) < 0) {
+    l = '';
+    (navigator.languages || [navigator.language || '']).forEach(function (n) {
+      if (l) return;
+      n = n.toLowerCase();
+      var b = n.split('-')[0];
+      if (b === 'zh') l = /hant|tw|hk|mo/.test(n) ? 'zh-TW' : 'zh-CN';
+      else if (b === 'in') l = 'id';
+      else if (L.indexOf(b) >= 0) l = b;
+    });
+    l = l || 'en';
+  }
   document.documentElement.lang = l;
   var s = document.createElement('script'); s.src = 'app.' + l + '.js?v=__V__'; document.body.appendChild(s);
 })();
