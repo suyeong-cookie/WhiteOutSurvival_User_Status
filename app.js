@@ -1564,7 +1564,53 @@ async function pageEmperor(n) {
 // ── 주소와 테마 ───────────────────────────
 let seq = 0, last = '';
 // 메뉴의 주황색 표시. 왕국·연맹·플레이어처럼 메뉴에 없는 화면은 들어오기 전에 있던 메뉴를 그대로 둔다(연맹 현황 → 연맹 → 연맹원)
-const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', emperor: 'emperor', analysis: 'analysis', cal: 'cal', calc: 'calc' };
+// ── 영웅 도감 (data/heroes.json 은 scripts/heroes.py 가 만든다) ──
+const HD = { q: '', gen: '', cls: '', sort: 'use', kg: '' };
+const SHARD = [1, 1, 2, 2, 2, 2, 5, 5, 5, 5, 5, 15, 15, 15, 15, 15, 15, 40, 40, 40, 40, 40, 40, 100, 100, 100, 100, 100, 100, 100]; // 성급마다 여섯 단계, 모든 영웅이 같다
+const WIKI = { Cloris: 'cloris-2', 'Ling Xue': 'ling-shuang', Gwen: 'gwen-2', Hank: 'hank-2', Viveca: 'viveca-2', Seigel: 'seigel-6', Balor: '', Luca: '', Aurora: '' };
+const hName = n => KO[n] || HERO[n] || n, hGen = g => g === 'R' ? '희귀' : g === 'E' ? '에픽' : 'S' + g, hQ = g => g === 'R' ? 3 : g === 'E' ? 4 : 5;
+const useP = (a, b) => b ? (a / b * 100).toFixed(a / b < .1 ? 1 : 0) + '%' : '–';
+const useBar = (a, b) => `<span class="ubar"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></span>`;
+const hPic = (h, c = '') => `<span class="hpic q${hQ(h[1])} ${c}">${img(h[3], '', PERSON)}${armBadge(ARM[h[2]])}</span>`;
+async function pageHero(name) {
+  const D = await get('heroes.json');
+  if (!D) { main.innerHTML = `<section class="hero"><h1>영웅 도감</h1></section>${none('아직 데이터가 없습니다.')}`; return; }
+  const basis = `<p class="sub">플레이어 ${D.n.toLocaleString()} · ${when(D.at)}</p>`;
+  const i = name ? D.h.findIndex(h => h[0] === name) : -1;
+  if (i >= 0) return pageHeroOne(D, i, basis);
+  const gens = [...new Set(D.h.map(h => h[1]))].filter(g => g !== 'R' && g !== 'E').sort((a, b) => b - a).concat('E', 'R');
+  const sel = (k, label, list) => `<select data-hd="${k}" aria-label="${label}">${list.map(([v, t]) => `<option value="${v}"${String(HD[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  main.innerHTML = `<section class="hero"><h1>영웅 도감</h1><p>전투력 상위 플레이어가 경기장에서 실제로 쓰는 영웅을 모았습니다.</p></section>
+    <section class="card"><div class="bar-f"><input type="search" id="hq" placeholder="영웅 검색" aria-label="영웅 검색" value="${esc(HD.q)}">
+    ${sel('gen', '영웅 세대', [['', '모든 세대'], ...gens.map(g => [g, hGen(g)])])}${sel('cls', '병종', [['', '모든 병종'], ...[1, 2, 3].map(c => [c, ARM[c][0]])])}
+    ${sel('sort', '정렬 기준', [['use', '사용률 높은 순'], ['new', '최신 세대 순']])}</div>
+    <label class="hkg"><b>내 왕국의 영웅 세대</b> ${sel('kg', '내 왕국의 영웅 세대', [['', '전체'], ...Object.keys(D.g).map(g => [g, 'S' + g])])}</label>
+    <p class="sub">고르면 같은 세대 왕국의 사용률이 나옵니다.</p></section><div class="dex" id="dex"></div>${basis}`;
+  const draw = () => {
+    const [n, c] = HD.kg ? D.g[HD.kg] : [D.n, null], use = j => c ? c[j] || 0 : D.h[j][4], q = HD.q.trim().toLowerCase(), ord = g => g === 'R' ? -1 : g === 'E' ? 0 : g;
+    const rows = D.h.map((h, j) => [h, j]).filter(([h]) => (!HD.gen || String(h[1]) === HD.gen) && (!HD.cls || String(h[2]) === HD.cls) && (!q || h[0].toLowerCase().includes(q) || hName(h[0]).toLowerCase().includes(q)))
+      .sort((a, b) => (HD.sort === 'new' ? ord(b[0][1]) - ord(a[0][1]) : 0) || use(b[1]) - use(a[1]));
+    $('#dex').innerHTML = rows.map(([h, j]) => `<a class="dc" href="#/hero/${encodeURIComponent(h[0])}">${hPic(h)}<b>${esc(hName(h[0]))}</b><small>${hGen(h[1])} · ${ARM[h[2]][0]}</small>${useBar(use(j), n)}<span class="du">${useP(use(j), n)}</span></a>`).join('') || none('조건에 맞는 영웅이 없습니다.');
+  };
+  $('#hq').oninput = e => { HD.q = e.target.value; draw(); };
+  main.querySelectorAll('[data-hd]').forEach(s => s.onchange = () => { HD[s.dataset.hd] = s.value; draw(); });
+  draw();
+}
+function pageHeroOne(D, i, basis) {
+  const h = D.h[i], slug = WIKI[h[0]] ?? h[0].toLowerCase().replace(/ /g, '-'), st = cstore('hero') || [0, 30];
+  const opts = v => Array.from({ length: 31 }, (_, k) => `<option value="${k}"${k === v ? ' selected' : ''}>★${Math.floor(k / 6)}${k % 6 ? ` + ${k % 6}/6` : ''}</option>`).join('');
+  const gens = Object.entries(D.g).filter(([, [n, c]]) => c[i] / n >= .001);
+  main.innerHTML = `<section class="hero center"><a class="back" href="#/hero" aria-label="영웅 도감">←</a>${hPic(h, 'big')}<h1>${esc(hName(h[0]))}</h1><p>${hGen(h[1])} · ${ARM[h[2]][0]}</p></section>
+    <section class="card"><dl class="stats"><div><dt>사용률</dt><dd>${useP(h[4], D.n)}</dd></div><div><dt>평균 성급</dt><dd>${h[5] == null ? '–' : '★ ' + h[5]}</dd></div>${h[6] == null ? '' : `<div><dt>전용 장비 평균 레벨</dt><dd>${h[6]}</dd></div>`}</dl></section>
+    <div class="two"><section class="card"><h2>왕국 세대별 사용률</h2>${gens.length ? `<div class="ug">${gens.map(([g, [n, c]]) => `<b>S${g}</b>${useBar(c[i], n)}<span>${useP(c[i], n)}</span>`).join('')}</div>` : none('아직 데이터가 없습니다.')}</section>
+    <div><section class="card"><h2>함께 많이 쓰는 영웅</h2><div class="mates">${(D.m[i] || []).map(([j, c]) => `<a href="#/hero/${encodeURIComponent(D.h[j][0])}">${hPic(D.h[j])}<b>${esc(hName(D.h[j][0]))}</b><small>${useP(c, h[4])}</small></a>`).join('') || none('아직 데이터가 없습니다.')}</div></section>
+    <section class="card"><h2>영웅 조각 계산기</h2><div class="shc"><label>지금 <select id="sh0">${opts(st[0])}</select></label><span>→</span><label>목표 <select id="sh1">${opts(st[1])}</select></label></div><p class="shr"><span>필요한 조각</span> <b id="shn"></b></p></section></div></div>
+    ${slug ? `<p><a class="lnk" href="https://whiteoutsurvival.wiki/hero/${slug}" target="_blank" rel="noopener">스킬 설명은 공식 위키에서 보기 ↗</a></p>` : ''}${basis}`;
+  const calc = () => { const a = +$('#sh0').value, b = +$('#sh1').value; cstore('hero', [a, b]); $('#shn').textContent = SHARD.slice(a, Math.max(a, b)).reduce((s, v) => s + v, 0).toLocaleString(); };
+  $('#sh0').onchange = $('#sh1').onchange = calc; calc();
+}
+
+const MENU = { '': '', vs: 'vs', vsp: 'vs', ally: 'ally', top: 'top', emperor: 'emperor', analysis: 'analysis', cal: 'cal', calc: 'calc', hero: 'hero' };
 let menu = null;
 async function route() {
   const my = ++seq, [pg = '', ...r] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -1579,7 +1625,7 @@ async function route() {
     // 늦게 끝난 이전 화면이 새 화면을 덮지 않게, 데이터부터 받아 둔다
     if (pg === 'k' || pg === 'p') await world(r[0]); else if (pg !== 'analysis') await kingdoms();
     if (my !== seq) return;
-    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'emperor' ? pageEmperor(...r) : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pageKingdoms());
+    await (pg === 'k' ? pageKingdom(...r) : pg === 'p' ? pagePlayer(...r) : pg === 'vs' ? pageVs(...r) : pg === 'vsp' ? pageVsp(...r) : pg === 'ally' ? pageAlly() : pg === 'top' ? pageTop() : pg === 'emperor' ? pageEmperor(...r) : pg === 'find' ? pageFind(...r) : pg === 'map' ? pageMap() : pg === 'analysis' ? pageAnalysis(r[0], () => my === seq) : pg === 'cal' ? pageCal(...r) : pg === 'calc' ? pageCalc(...r) : pg === 'hero' ? pageHero(r[0]) : pageKingdoms());
   } catch (e) { console.error(e); if (my === seq) main.innerHTML = `<section class="card">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</section>`; }
 }
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.theme = t; } catch { } };
@@ -1589,7 +1635,7 @@ const LANGS = { ko: '\uD55C\uAD6D\uC5B4', en: 'English', es: 'Español', pt: 'Po
 document.documentElement.lang = LANG; if (!document.documentElement.dataset.lang) document.title = '화이트아웃 왕국 현황';
 $('.logo').innerHTML = `${LANG === 'ko' ? '<img src="wordmark.png" alt="화이트아웃 서바이벌" width="115" height="44">' : '<img src="wordmark-en.png" alt="Whiteout Survival" width="165" height="44">'}<span>왕국 현황<small>화이트아웃 서바이벌 유저 사이트</small></span>`;
 $('.top nav').setAttribute('aria-label', '메뉴');
-[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '연맹 현황', '전체 순위', '엠페러 예측', '비교', '일정', '계산기', '데이터 분석'][i]; });
+[...$('.top nav').children].forEach((a, i) => { a.textContent = ['왕국 목록', '연맹 현황', '전체 순위', '엠페러 예측', '비교', '일정', '계산기', '영웅 도감', '데이터 분석'][i]; });
 $('#theme').setAttribute('aria-label', '밝은 화면, 어두운 화면 바꾸기');
 $('#theme').insertAdjacentHTML('beforebegin', `<select id="lang" aria-label="Language">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${n}</option>`).join('')}</select>`);
 $('#lang').onchange = e => { try { localStorage.lang = e.target.value; } catch { } if (document.documentElement.dataset.lang) location.href = e.target.value + location.hash; else location.reload(); };
